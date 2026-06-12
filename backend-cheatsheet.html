@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Backend Interview Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+
+  .section-label:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+
+  .grid.collapsed { display: none; }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-api         { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-data        { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-arch        { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-security    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-ops         { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+    }
+    .card-body code { background: #2a2a28; }
+    .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Backend interview cheatsheet</h1>
+    <p>API design, data, architecture, security, and operations</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('api')">API</button>
+    <button class="btn" onclick="filterBy('data')">Data</button>
+    <button class="btn" onclick="filterBy('arch')">Architecture</button>
+    <button class="btn" onclick="filterBy('security')">Security</button>
+    <button class="btn" onclick="filterBy('ops')">Ops</button>
+  </div>
+<main class="page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>API design</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🛣️</div>
+        <span class="card-title">REST API design</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Resources as nouns, HTTP verbs as actions: <code>GET /orders/42</code>, <code>POST /orders</code></li>
+          <li>Status codes correctly: 200/201/204, 400 validation, 401 unauthenticated, 403 forbidden, 404, 409 conflict, 429 rate limit, 5xx server</li>
+          <li><strong>Idempotency:</strong> GET/PUT/DELETE idempotent by design; POST needs idempotency keys for safe retries</li>
+          <li>Pagination: cursor-based over offset (stable under writes); filtering and sorting via query params</li>
+          <li>Version via URL (<code>/v1/</code>) or header; never break existing clients silently</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔀</div>
+        <span class="card-title">REST vs GraphQL vs gRPC</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>REST:</strong> simple, cacheable (HTTP semantics), universal — default for public APIs</li>
+          <li><strong>GraphQL:</strong> client-driven queries — solves over/under-fetching, aggregates services; costs: complexity, caching harder, N+1 resolvers (dataloader)</li>
+          <li><strong>gRPC:</strong> binary protobuf over HTTP/2, typed contracts, streaming — internal service-to-service; not browser-native</li>
+          <li>Senior answer: pick per boundary — gRPC inside, REST/GraphQL at the edge</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⏱️</div>
+        <span class="card-title">Rate limiting & resilience</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Algorithms: token bucket (bursts OK), sliding window — per user/IP/API-key</li>
+          <li>Return 429 + <code>Retry-After</code></li>
+          <li><strong>Resilience patterns:</strong> timeouts everywhere, retries with exponential backoff + jitter, circuit breakers to stop cascades</li>
+          <li>Bulkheads: isolate resource pools so one failing dependency cannot exhaust everything</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data & storage</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗄️</div>
+        <span class="card-title">SQL vs NoSQL</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>SQL (Postgres, MySQL):</strong> relations, ACID transactions, ad-hoc queries — default choice for most business data</li>
+          <li><strong>Document (Mongo):</strong> flexible schema, nested data — when shape varies or maps 1:1 to aggregates</li>
+          <li><strong>Key-value (Redis):</strong> caching, sessions, queues, rate counters</li>
+          <li><strong>Wide-column / search:</strong> Cassandra (write-heavy time series), Elasticsearch (full-text)</li>
+          <li>Choose for access patterns, not hype — Postgres covers 90% of cases (even JSONB)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔒</div>
+        <span class="card-title">Transactions & ACID</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>ACID:</strong> Atomicity (all-or-nothing), Consistency (constraints hold), Isolation (concurrent txs do not interfere), Durability (committed survives crash)</li>
+          <li>Isolation levels: read committed (default) → repeatable read → serializable; weaker = faster, anomalies possible</li>
+          <li><strong>Optimistic locking</strong> (version column) vs pessimistic (<code>SELECT FOR UPDATE</code>)</li>
+          <li>Keep transactions short — long ones hold locks and bloat</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📇</div>
+        <span class="card-title">Indexing & query performance</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>B-tree index: O(log n) lookups on indexed columns — covers equality and range</li>
+          <li>Composite index column order matters: leftmost prefix rule</li>
+          <li><code>EXPLAIN ANALYZE</code> — find seq scans on big tables</li>
+          <li>Indexes cost writes + storage — index what you query, not everything</li>
+          <li>N+1 queries: the classic ORM trap — eager-load or batch</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⚡</div>
+        <span class="card-title">Caching strategies</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Cache-aside:</strong> app checks cache, on miss reads DB and fills — most common</li>
+          <li><strong>Write-through / write-behind:</strong> writes go through the cache</li>
+          <li><strong>Invalidation:</strong> TTL (simple), event-driven purge (precise)</li>
+          <li>Layers: CDN → HTTP cache headers → Redis → in-process</li>
+          <li>Stampede protection: lock/single-flight on hot key miss, stale-while-revalidate</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📨</div>
+        <span class="card-title">Queues & async processing</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Decouple slow work from request path: email, exports, webhooks → queue + workers</li>
+          <li><strong>At-least-once</strong> delivery is the norm — consumers must be idempotent</li>
+          <li>Dead-letter queues for poison messages; retries with backoff</li>
+          <li>Tools: SQS, RabbitMQ, BullMQ (Redis); Kafka for event streaming / replay / fan-out at scale</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Architecture & scalability</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🏛️</div>
+        <span class="card-title">Monolith vs microservices</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Start with a modular monolith</strong> — one deploy, in-process calls, easy refactors across boundaries</li>
+          <li>Split when: independent scaling needs, team deploy contention, isolation requirements</li>
+          <li>Microservices cost: network failure modes, distributed transactions, observability, infra overhead</li>
+          <li>Distributed monolith = worst of both — services coupled by sync call chains</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📏</div>
+        <span class="card-title">Scalability fundamentals</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Vertical</strong> (bigger box) vs <strong>horizontal</strong> (more boxes) — horizontal needs stateless services</li>
+          <li>State out of process: sessions → Redis, files → object storage</li>
+          <li>Load balancing: round-robin/least-connections; health checks eject bad instances</li>
+          <li>DB scaling ladder: indexes → read replicas → caching → partitioning/sharding (last resort)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🧩</div>
+        <span class="card-title">CAP & consistency</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Under network partition choose: <strong>Consistency</strong> (reject writes) or <strong>Availability</strong> (serve possibly-stale)</li>
+          <li><strong>Eventual consistency:</strong> replicas converge — fine for feeds/counters, not for balances</li>
+          <li>Sagas for cross-service workflows: sequence of local transactions + compensating actions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🎯</div>
+        <span class="card-title">System design interview method</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>1. Requirements:</strong> functional + scale numbers (RPS, data size, latency targets)</li>
+          <li><strong>2. API + data model:</strong> core entities, endpoints</li>
+          <li><strong>3. High-level design:</strong> LB → services → DB/cache/queue — draw the boxes</li>
+          <li><strong>4. Deep dive:</strong> bottlenecks — hot partitions, fan-out, consistency</li>
+          <li><strong>5. Trade-offs stated out loud</strong> — the senior signal</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Security</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔐</div>
+        <span class="card-title">AuthN & AuthZ</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Authentication</strong> (who) vs <strong>authorization</strong> (what they may do)</li>
+          <li>OAuth2 flows: authorization code + PKCE for apps; client credentials for service-to-service</li>
+          <li>OIDC = identity layer on OAuth2 (ID token)</li>
+          <li>JWT: signed claims, stateless — short TTL + refresh rotation; sessions for easy revocation</li>
+          <li>RBAC (roles) vs ABAC (attributes) — enforce server-side on every request</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🛡️</div>
+        <span class="card-title">OWASP essentials</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Injection:</strong> parameterized queries, never string-build SQL</li>
+          <li><strong>Broken auth:</strong> rate-limit login, strong hashing (argon2/bcrypt), MFA</li>
+          <li><strong>Broken access control:</strong> check ownership on every object access (IDOR)</li>
+          <li><strong>SSRF:</strong> validate/allowlist outbound URLs from user input</li>
+          <li>Secrets management, dependency scanning, security headers, TLS everywhere</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Operations</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="ops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📊</div>
+        <span class="card-title">Observability</span>
+        <span class="tag tag-ops">Ops</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Logs</strong> (structured JSON, correlation IDs), <strong>metrics</strong> (RED: rate/errors/duration), <strong>traces</strong> (OpenTelemetry across services)</li>
+          <li>Alert on symptoms (error rate, latency p99) not causes (CPU)</li>
+          <li>SLI/SLO: define targets, error budgets drive priorities</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🚀</div>
+        <span class="card-title">Deployment & CI/CD</span>
+        <span class="tag tag-ops">Ops</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>CI: lint, tests, build, scan on every PR; CD: automated deploy on merge</li>
+          <li>Strategies: rolling (default), blue-green (instant rollback), canary (gradual + metrics gate)</li>
+          <li>Migrations decoupled from deploy: expand → migrate → contract</li>
+          <li>Feature flags: ship dark, enable gradually, kill switch</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Expand all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('api')">API</button>
+    <button class="btn" onclick="qaFilter('data')">Data</button>
+    <button class="btn" onclick="qaFilter('arch')">Architecture</button>
+    <button class="btn" onclick="qaFilter('security')">Security</button>
+    <button class="btn" onclick="qaFilter('ops')">Ops</button>
+  </div>
+  <div class="qa-page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>API design</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What makes an API RESTful?</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Resources identified by URLs; standard HTTP verbs with correct semantics; stateless requests</li>
+          <li>Representations (JSON) decoupled from storage; cacheable via HTTP semantics</li>
+          <li>In practice: predictable resource-oriented HTTP JSON API</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">What is idempotency and why does it matter?</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Same request repeated = same result — safe to retry</li>
+          <li>GET/PUT/DELETE naturally idempotent; POST is not</li>
+          <li>Payments/orders: client sends <strong>idempotency key</strong>, server dedupes — prevents double-charge on retry</li>
+          <li>Network failures make retries inevitable — design for them</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">How do you version an API?</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>URL path <code>/v1/</code> — visible, simple, most common</li>
+          <li>Header-based (<code>Accept</code>) — cleaner URLs, harder to debug</li>
+          <li>Additive changes do not need versions — never remove/rename without one</li>
+          <li>Deprecation: sunset headers, docs, migration window</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">How would you design pagination?</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Offset:</strong> <code>?page=3&limit=20</code> — simple; breaks under concurrent writes, slow at depth</li>
+          <li><strong>Cursor:</strong> opaque token from last item — stable, fast (indexed seek); no jump-to-page</li>
+          <li>Default: cursor for feeds/infinite scroll, offset for small admin tables</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">How do webhooks work and what are the pitfalls?</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Server pushes events to consumer URL via POST</li>
+          <li>Sign payloads (HMAC) so receivers verify authenticity</li>
+          <li>Retries with backoff for failed deliveries → consumers must be idempotent</li>
+          <li>Receivers: respond 200 fast, process async</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data & storage</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">When SQL vs NoSQL?</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Relational data, transactions, flexible querying → SQL (default)</li>
+          <li>Massive write throughput / simple key access → NoSQL</li>
+          <li>Caching/sessions → Redis; full-text → Elasticsearch</li>
+          <li>Postgres JSONB covers many Mongo use cases</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">Explain database indexing</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>B-tree on a column = O(log n) lookups instead of full scan</li>
+          <li>Composite indexes: leftmost prefix rule — <code>(a, b)</code> serves WHERE a, WHERE a AND b; not WHERE b alone</li>
+          <li>Cost: every write updates indexes; check usage with EXPLAIN ANALYZE</li>
+          <li>Covering index: query satisfied entirely from index — no table fetch</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">What is the N+1 query problem?</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Fetch list (1 query) then loop fetching relation per row (N queries)</li>
+          <li>ORM lazy loading is the usual cause</li>
+          <li>Fix: eager loading (JOIN / include), batched IN queries, dataloader in GraphQL</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">Explain caching and invalidation strategies</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Cache-aside: check cache → miss → DB → fill cache</li>
+          <li>TTL = simple, accepts staleness window; event-driven purge = precise, complex</li>
+          <li>Stampede: many misses on hot key at once — lock/single-flight, stale-while-revalidate</li>
+          <li>Cache only read-heavy + expensive — measure hit rate</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">What is a message queue and when do you use one?</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Buffer between producer and consumer — decouples speed and availability</li>
+          <li>Use: slow work off the request path, load leveling, retries, fan-out</li>
+          <li>At-least-once delivery → idempotent consumers; DLQ for poison messages</li>
+          <li>Queue (one consumer per message) vs pub/sub (all subscribers)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">What are transactions and isolation levels?</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Group of statements committing or rolling back atomically</li>
+          <li>Levels: read committed → repeatable read → serializable; stronger = slower</li>
+          <li>Anomalies: dirty read, non-repeatable read, phantom read</li>
+          <li>Money movement = serializable/locking; analytics = read committed</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Architecture & scaling</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">Monolith vs microservices — how do you decide?</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Monolith first: one deploy, simple ops, refactor freely</li>
+          <li>Split on real pressure: team deploy contention, independent scaling, fault isolation</li>
+          <li>Microservices tax: network failures, distributed data, observability, infra</li>
+          <li>Modular monolith = boundaries without the tax — extract later along seams</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">How do you scale a backend that's slowing down?</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Measure first</strong> — APM/profiler, find the actual bottleneck</li>
+          <li>Usual order: missing indexes → N+1 queries → caching → read replicas → horizontal app scaling → partition data</li>
+          <li>Move slow work to queues; CDN for static assets</li>
+          <li>Do not shard until everything cheaper is exhausted</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">Explain CAP theorem practically</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>During network partition: consistency XOR availability</li>
+          <li>CP example: bank transfer rejects writes when uncertain; AP example: shopping cart accepts and reconciles later</li>
+          <li>Normal operation: trade-off is latency vs consistency (PACELC)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">How do you handle distributed transactions?</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Avoid when possible — keep operations within one DB</li>
+          <li><strong>Saga:</strong> sequence of local transactions + compensating rollbacks</li>
+          <li><strong>Outbox pattern:</strong> event written in same DB transaction, relay publishes — no dual-write inconsistency</li>
+          <li>2PC exists but blocks on coordinator failure — rarely used</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">What is a load balancer and which strategies exist?</span>
+        <span class="tag tag-arch">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Distributes traffic across instances; health checks eject dead ones</li>
+          <li>Round-robin, least-connections, IP-hash (stickiness)</li>
+          <li>L4 (TCP, fast) vs L7 (HTTP-aware: path routing, TLS termination)</li>
+          <li>Avoid sticky sessions — keep services stateless instead</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Security</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">How does OAuth2 / OIDC work?</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>OAuth2 = delegated authorization: user grants app limited access without sharing password</li>
+          <li>Authorization code + PKCE flow: redirect → consent → code → tokens</li>
+          <li>OIDC adds ID token (JWT) = authentication layer on top</li>
+          <li>Access token short-lived; refresh token rotates</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">How do you store passwords?</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Slow adaptive hash: <strong>argon2id</strong> (preferred) or bcrypt — never MD5/SHA, never plaintext, never reversible encryption</li>
+          <li>Salt built into these algorithms — unique per password</li>
+          <li>Rate-limit + lockout on login</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">How do you prevent SQL injection?</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Parameterized queries / prepared statements</strong> — always, no exceptions</li>
+          <li>ORMs do this by default — danger is raw query string building</li>
+          <li>Defense in depth: least-privilege DB user, input validation, WAF</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">What is CORS, actually?</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Browser mechanism — blocks cross-origin reads unless server opts in via headers</li>
+          <li>Preflight OPTIONS for non-simple requests; server answers <code>Access-Control-Allow-Origin</code></li>
+          <li><strong>Not</strong> server-side security — curl ignores it; protect with auth</li>
+          <li>Never wildcard origin together with credentials</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Operations</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="ops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">What do you monitor in a production backend?</span>
+        <span class="tag tag-ops">Ops</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>RED per endpoint: request rate, error rate, duration (p50/p95/p99)</li>
+          <li>Saturation: CPU, memory, connection pools, queue depth</li>
+          <li>Structured logs with correlation IDs; distributed traces for cross-service latency</li>
+          <li>Alert on user-facing symptoms; SLOs + error budgets</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">How do you deploy without downtime?</span>
+        <span class="tag tag-ops">Ops</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Rolling deploy behind LB with health checks — old and new run simultaneously</li>
+          <li>Code must be backwards-compatible one version each way</li>
+          <li>DB migrations: expand → deploy → migrate data → contract</li>
+          <li>Canary + automatic rollback on metric regression for risky changes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">What is Docker and why use containers?</span>
+        <span class="tag tag-ops">Ops</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Image = app + deps + runtime, immutable; container = running instance — same artifact dev to prod</li>
+          <li>Fast start vs VMs (shared kernel); solves works-on-my-machine</li>
+          <li>Multi-stage build, slim base, non-root user, one process per container</li>
+          <li>Kubernetes adds scheduling, scaling, self-healing, service discovery</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => { c.style.display = c.getAttribute(attr) === tag ? '' : 'none'; });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>

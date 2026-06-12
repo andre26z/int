@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Node.js interview cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+
+  .section-label:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+
+  .grid.collapsed { display: none; }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-async       { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-performance { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-patterns    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-ecosystem   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+    }
+    .card-body code { background: #2a2a28; }
+    .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Node.js interview cheatsheet</h1>
+    <p>Runtime, async model, APIs, performance, and ops</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Core</button>
+    <button class="btn" onclick="filterBy('async')">Async</button>
+    <button class="btn" onclick="filterBy('patterns')">Patterns</button>
+    <button class="btn" onclick="filterBy('performance')">Performance</button>
+    <button class="btn" onclick="filterBy('ecosystem')">Ecosystem</button>
+  </div>
+<main class="page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Runtime & core</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🟩</div>
+        <span class="card-title">Node.js runtime model</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>JavaScript runtime on V8 — <strong>single-threaded event loop</strong> + libuv thread pool for I/O</li>
+          <li>Non-blocking I/O: thousands of concurrent connections on one thread — great for I/O-bound (APIs, proxies, real-time), bad for CPU-bound work</li>
+          <li>CPU-heavy work blocks the loop for <em>everyone</em> — offload to <code>worker_threads</code> or separate service</li>
+          <li>Modern runtime alternatives: Deno, Bun — same model, different trade-offs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔁</div>
+        <span class="card-title">Event loop phases</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Phases:</strong> timers → pending callbacks → poll (I/O) → check (setImmediate) → close callbacks</li>
+          <li><strong>Microtasks</strong> (promises, queueMicrotask) drain between every phase — before next macrotask</li>
+          <li><code>process.nextTick</code> runs before microtasks — easy to starve the loop, avoid in hot paths</li>
+          <li>Order: sync code → nextTick → promises → timers/immediates</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📦</div>
+        <span class="card-title">Modules: CJS vs ESM</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CommonJS:</strong> <code>require/module.exports</code> — synchronous, dynamic, default for .js without <code>"type": "module"</code></li>
+          <li><strong>ESM:</strong> <code>import/export</code> — static (tree-shakeable), async loading, .mjs or <code>"type": "module"</code></li>
+          <li>ESM can import CJS; CJS needs dynamic <code>import()</code> for ESM</li>
+          <li>New projects: ESM; ecosystem still mixed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌊</div>
+        <span class="card-title">Streams & buffers</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Process data in chunks instead of loading whole payload in memory — files, network, compression</li>
+          <li>Types: Readable, Writable, Duplex, Transform</li>
+          <li><code>pipeline(src, transform, dest, cb)</code> over <code>.pipe()</code> — proper error handling and cleanup</li>
+          <li><strong>Backpressure:</strong> writable signals slow-down, readable pauses — pipeline handles automatically</li>
+          <li>Buffer = raw binary memory; avoid string-concat on binary data</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Async & concurrency</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⏳</div>
+        <span class="card-title">Promises & async/await</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>async/await</code> = sugar over promises — always handle rejections (try/catch or .catch)</li>
+          <li><strong>Unhandled rejection crashes Node</strong> (since v15)</li>
+          <li>Parallel: <code>Promise.all</code> (fail-fast), <code>allSettled</code> (collect all), <code>race</code>, <code>any</code></li>
+          <li>Common bug: sequential awaits in loop where <code>Promise.all(items.map(...))</code> would parallelize</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🚨</div>
+        <span class="card-title">Error handling patterns</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Async errors don't propagate to outer try/catch unless awaited</li>
+          <li>Express 4: async route errors need wrapper or next(err); Express 5 handles rejected promises</li>
+          <li>Centralized error middleware: classify operational vs programmer errors</li>
+          <li><code>process.on('uncaughtException'/'unhandledRejection')</code> — log, flush, exit; never continue on unknown state</li>
+          <li>Graceful shutdown: stop accepting connections, drain in-flight, close DB pools, then exit</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧵</div>
+        <span class="card-title">worker_threads, cluster, child_process</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>worker_threads:</strong> real threads sharing memory (SharedArrayBuffer) — CPU-bound work (hashing, image processing)</li>
+          <li><strong>cluster / PM2:</strong> fork N processes sharing the server port — use all cores for an HTTP server</li>
+          <li><strong>child_process:</strong> spawn external programs — <code>spawn</code> (stream), <code>exec</code> (buffer, shell)</li>
+          <li>Rule: I/O scales free on the loop; only parallelize CPU</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>APIs & patterns</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🛣️</div>
+        <span class="card-title">Express / Fastify essentials</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Middleware pipeline:</strong> <code>(req, res, next)</code> — order matters; auth → validation → handler → error middleware (4 args) last</li>
+          <li><strong>Fastify:</strong> ~2× Express throughput, schema-based validation (JSON Schema), TS-friendly — better default for new services</li>
+          <li>Validate all input at the edge: zod / JSON Schema; never trust req.body</li>
+          <li>Helmet (security headers), CORS config, rate limiting at middleware level</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🗄️</div>
+        <span class="card-title">Data layer patterns</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Connection pooling</strong> mandatory — one client per request kills the DB</li>
+          <li>ORMs: Prisma (DX, types), Drizzle (SQL-first, light); raw SQL via pg for hot paths</li>
+          <li>Transactions for multi-step writes; idempotency keys for retried operations</li>
+          <li>Migrations versioned in repo — never hand-edit production schema</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔐</div>
+        <span class="card-title">Auth & security</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>JWT:</strong> stateless, short-lived access + refresh rotation; <strong>sessions:</strong> server-side store (Redis), easy revocation</li>
+          <li>Hash passwords with bcrypt/argon2 — never SHA/MD5</li>
+          <li>Secrets in env/secret manager — never in code; validate env at boot</li>
+          <li>OWASP basics: parameterized queries (SQLi), output encoding (XSS), rate limit login, CSRF tokens for cookie auth</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧪</div>
+        <span class="card-title">Testing Node services</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Vitest/Jest for unit; <strong>supertest</strong> for HTTP endpoints without binding port</li>
+          <li>Testcontainers for real DB in integration tests — beats mocking the data layer</li>
+          <li>Contract tests for service boundaries; load tests (k6, autocannon) before launch</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Performance & real-time</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📈</div>
+        <span class="card-title">Performance & scaling</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Measure first: <code>clinic.js</code>, <code>--inspect</code> + Chrome DevTools profiler, <code>autocannon</code> for load</li>
+          <li><strong>Event loop lag</strong> is the health metric — monitor it; >100ms = trouble</li>
+          <li>Cache: Redis for hot data, HTTP caching headers, memoize expensive pure functions</li>
+          <li>Horizontal scale: stateless processes behind LB; sticky sessions only if unavoidable</li>
+          <li>Memory leaks: global caches without bounds, listeners never removed, closures holding large objects — heap snapshots diff to find</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📡</div>
+        <span class="card-title">Real-time: WebSocket, SSE</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>WebSocket</strong> (ws, socket.io): bidirectional — chat, games, collab editing</li>
+          <li><strong>SSE:</strong> server→client only, plain HTTP, auto-reconnect — notifications, live feeds; simpler than WS when one-way</li>
+          <li>Scale-out needs pub/sub backplane (Redis) so any instance can push to any client</li>
+          <li>Heartbeats + reconnect logic mandatory in production</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Ecosystem</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧰</div>
+        <span class="card-title">Tooling & ops</span>
+        <span class="tag tag-ecosystem">Ecosystem</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Package managers: npm / pnpm (fast, strict) / yarn; lockfile always committed</li>
+          <li><code>npm audit</code>, Dependabot/Renovate for dependency security</li>
+          <li>TypeScript standard for services; tsx/ts-node dev, compiled or bundled (esbuild) prod</li>
+          <li>Observability: pino (structured logs), OpenTelemetry traces, health endpoints</li>
+          <li>Docker: multi-stage builds, non-root user, <code>node:slim</code> base; envs via 12-factor config</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Expand all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('core')">Core</button>
+    <button class="btn" onclick="qaFilter('async')">Async</button>
+    <button class="btn" onclick="qaFilter('patterns')">APIs</button>
+    <button class="btn" onclick="qaFilter('performance')">Performance</button>
+  </div>
+  <div class="qa-page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core & runtime</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is Node.js and when is it a good choice?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>JS runtime on V8 with event-driven, non-blocking I/O</li>
+          <li>Great: I/O-bound APIs, real-time apps, proxies/BFFs, streaming, serverless</li>
+          <li>Bad: CPU-bound work (video encoding, heavy crypto) — blocks the single-threaded loop</li>
+          <li>Bonus: one language across stack, huge npm ecosystem</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">Explain the event loop</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Single thread executes JS; libuv handles I/O in background, queues callbacks</li>
+          <li>Phases: timers → pending → poll → check (setImmediate) → close</li>
+          <li>Microtasks (promises) drain between phases; <code>process.nextTick</code> before even those</li>
+          <li>Blocking the loop (sync CPU work) freezes all requests</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">setImmediate vs setTimeout(fn, 0) vs process.nextTick?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>nextTick</code>: before any I/O continues — same operation tail</li>
+          <li><code>setTimeout(0)</code>: timers phase, min ~1ms</li>
+          <li><code>setImmediate</code>: check phase, after poll — fires before timeout when called inside I/O callback</li>
+          <li>Prefer setImmediate for 'after I/O'; avoid nextTick recursion (starves loop)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">What are streams and why use them?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Chunked data processing — constant memory regardless of payload size</li>
+          <li>1GB file: <code>fs.readFile</code> loads 1GB to RAM; stream pipes it in 64KB chunks</li>
+          <li><code>pipeline()</code> for error-safe composition; backpressure handled automatically</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">CommonJS vs ES Modules?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>CJS: <code>require</code>, sync, dynamic paths OK; ESM: <code>import</code>, static analysis, tree-shaking, top-level await</li>
+          <li>ESM enabled by <code>"type": "module"</code> or .mjs</li>
+          <li>Interop: ESM imports CJS fine; CJS needs <code>await import()</code> for ESM</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">What is the Buffer class?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Fixed-size raw binary memory outside V8 heap</li>
+          <li>Used by fs, net, crypto for binary data</li>
+          <li><code>Buffer.from(str, 'utf8')</code>, <code>buf.toString('base64')</code> — encoding conversions</li>
+          <li>Use <code>Buffer.alloc</code> not deprecated <code>new Buffer</code> (security)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Async & concurrency</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">How do you handle CPU-intensive tasks?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>worker_threads</code> — parallel JS with shared memory for hash/compress/transform</li>
+          <li>Offload to queue + separate worker service (BullMQ + Redis) for big jobs</li>
+          <li>Chunk work with setImmediate yields if it must stay on the loop (last resort)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">cluster module vs worker_threads?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>cluster:</strong> separate processes, no shared memory, share server port — scale HTTP across cores</li>
+          <li><strong>worker_threads:</strong> threads in one process, shared memory possible — parallel computation</li>
+          <li>Production: often PM2/container orchestration instead of raw cluster</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">How do you avoid callback hell?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Promises + async/await — flat sequential-looking code</li>
+          <li><code>util.promisify</code> for legacy callback APIs; <code>fs/promises</code> built in</li>
+          <li>Split into small named functions; parallelize with Promise.all</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">What happens on unhandled promise rejection?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Node ≥15: process crashes (exit code 1)</li>
+          <li>Always await/catch; add <code>process.on('unhandledRejection')</code> as last-resort logger then exit</li>
+          <li>Don't swallow errors silently — log with context, rethrow or respond 500</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">How do you implement graceful shutdown?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>process.on('SIGTERM', async () => {
+  server.close();          // stop new connections
+  await drainInflight();   // finish current requests
+  await db.end();          // close pools
+  process.exit(0);
+});</pre>
+        <ul><li>Kubernetes sends SIGTERM then SIGKILL after grace period — must exit in time</li></ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>APIs & security</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">What is middleware in Express?</span>
+        <span class="tag tag-patterns">APIs</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Functions <code>(req, res, next)</code> executing in registration order</li>
+          <li>Each can modify req/res, end the response, or call next()</li>
+          <li>Error middleware has 4 args <code>(err, req, res, next)</code> — registered last</li>
+          <li>Examples: body parsing, auth, logging, rate limiting</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">How do you secure a Node.js API?</span>
+        <span class="tag tag-patterns">APIs</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Validate every input (zod/JSON Schema); parameterized queries against SQLi</li>
+          <li>Helmet for headers; CORS allowlist; rate limiting (login especially)</li>
+          <li>bcrypt/argon2 password hashing; JWT short expiry + refresh rotation or server sessions</li>
+          <li>Secrets in env/secret manager; <code>npm audit</code> + lockfile; run as non-root</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">JWT vs sessions?</span>
+        <span class="tag tag-patterns">APIs</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>JWT:</strong> stateless, scales free, but revocation is hard — keep TTL short, rotate via refresh token</li>
+          <li><strong>Sessions:</strong> server store (Redis) — instant revocation, simpler invalidation, one lookup per request</li>
+          <li>Cookie storage (httpOnly, Secure, SameSite) safer than localStorage for either</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">How do you handle file uploads?</span>
+        <span class="tag tag-patterns">APIs</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>multer/busboy — stream multipart to disk or cloud, don't buffer whole file in memory</li>
+          <li>Limit size + type; never trust client filename/mimetype — validate magic bytes for critical cases</li>
+          <li>Production: presigned URLs — client uploads direct to S3/GCS, API never touches bytes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">How do you structure a Node project?</span>
+        <span class="tag tag-patterns">APIs</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Layered: routes → controllers → services (business logic) → data access</li>
+          <li>Feature folders at scale: <code>features/orders/</code> owns its routes/service/repo/tests</li>
+          <li>Config from env, validated at boot (zod); dependency injection for testability</li>
+          <li>Keep framework (Express/Fastify) at the edge — business logic framework-free</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Performance & ops</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">How do you find a memory leak?</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Symptom: heap grows across requests, GC can't reclaim</li>
+          <li><code>--inspect</code> → Chrome DevTools → heap snapshots before/after load → diff retained objects</li>
+          <li>Usual suspects: unbounded caches/maps, event listeners never removed, closures over large data, global arrays</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">How do you monitor a Node service in production?</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Event loop lag</strong> — the canary metric</li>
+          <li>Structured logs (pino) → aggregation; OpenTelemetry traces across services</li>
+          <li>RED metrics: rate, errors, duration per endpoint; heap + RSS memory trends</li>
+          <li>Health endpoints: liveness (process up) vs readiness (deps reachable)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">How does Node handle thousands of concurrent connections?</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Connections are mostly idle waiting on I/O — the loop only runs callbacks when data arrives</li>
+          <li>No thread-per-connection cost (vs classic Java/Apache model)</li>
+          <li>Limit: CPU work per request and memory per connection — keep handlers thin</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">What is npm vs npx? package.json vs lockfile?</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>npm</code> installs/manages packages; <code>npx</code> executes a package binary without global install</li>
+          <li><code>package.json</code>: declared ranges (^1.2.0); lockfile: exact resolved tree — commit it for reproducible builds</li>
+          <li><code>dependencies</code> vs <code>devDependencies</code> — prod images skip dev deps</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">process.env and configuration best practices?</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>12-factor: config via environment, not code</li>
+          <li>Validate at boot with schema (zod) — fail fast on missing/invalid</li>
+          <li>dotenv only for local dev; real envs from platform/secret manager</li>
+          <li>Never commit .env; provide .env.example</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => { c.style.display = c.getAttribute(attr) === tag ? '' : 'none'; });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>

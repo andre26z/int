@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Read(//tmp/tk/**)",
+      "Bash(python3)",
+      "Bash(awk '/<script>/{f=1;next}/<\\\\/script>/{f=0}f' /mnt/c/Users/Job/Desktop/int/accessibility-cheatsheet.html)",
+      "Bash(node --check /tmp/voice.js)",
+      "Bash(python3 *)",
+      "Bash(node --check /tmp/check.js)"
+    ]
+  }
+}

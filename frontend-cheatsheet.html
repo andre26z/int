@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frontend Architecture Interview Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+
+  .section-label:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+
+  .grid.collapsed { display: none; }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-scalability { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-performance { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-network     { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-quality     { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-security    { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+    }
+    .card-body code { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Frontend architecture cheatsheet</h1>
+    <p>Scalability, performance, networking, quality, and security</p>
+  </div>
+  <div class="controls">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('scalability')">Scalability</button>
+    <button class="btn" onclick="filterBy('performance')">Performance</button>
+    <button class="btn" onclick="filterBy('network')">Network</button>
+    <button class="btn" onclick="filterBy('quality')">Quality</button>
+    <button class="btn" onclick="filterBy('security')">Security</button>
+  </div>
+</header>
+
+<main class="page">
+
+  <button class="section-label" data-section="scalability" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Scalability & architecture</button>
+  <div class="grid" data-section="scalability">
+
+    <div class="card open" data-tag="scalability">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🏗️</div>
+        <span class="card-title">Scaling a frontend codebase</span>
+        <span class="tag tag-scalability">Scalability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Feature-based architecture:</strong> vertical slices own their components/state/api — teams work without colliding</li>
+          <li><strong>Design system:</strong> shared UI library with tokens — consistency and a11y enforced once</li>
+          <li><strong>Module boundaries:</strong> enforce import rules (ESLint boundaries, dependency-cruiser) — prevent the big ball of mud</li>
+          <li><strong>Monorepo</strong> (Turborepo, Nx, pnpm workspaces): shared packages, atomic cross-project changes, cached builds</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="scalability">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧱</div>
+        <span class="card-title">Micro-frontends</span>
+        <span class="tag tag-scalability">Scalability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Independent teams ship independent slices of UI (Module Federation, iframes, web components). <strong>Know the trade-offs:</strong></p>
+        <ul>
+          <li>Pros: independent deploys, team autonomy, tech heterogeneity</li>
+          <li>Cons: bundle duplication, design drift, shared-state complexity, ops overhead</li>
+          <li>Honest answer: most orgs need a well-modularized monolith, not micro-frontends — reach for them at many-team scale with real deploy contention</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="scalability">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🗃️</div>
+        <span class="card-title">State architecture at scale</span>
+        <span class="tag tag-scalability">Scalability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Classify state:</strong> server cache (TanStack Query/SWR), URL state (filters, pagination), local UI state, true global client state (auth, theme)</li>
+          <li>Most "global state problems" disappear once server cache is handled by a dedicated layer with caching and invalidation</li>
+          <li>Normalize relational data; avoid duplicating server data into stores</li>
+          <li>Optimistic updates + rollback for snappy UX on mutations</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="scalability">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📡</div>
+        <span class="card-title">API layer & data fetching design</span>
+        <span class="tag tag-scalability">Scalability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Centralize HTTP client: base URL, auth headers, error normalization, retry policy in one place</li>
+          <li><strong>REST vs GraphQL:</strong> GraphQL solves over/under-fetching and aggregates services; costs schema/tooling overhead. BFF (backend-for-frontend) is the middle path</li>
+          <li>Type-safe contracts: OpenAPI codegen or tRPC/zod schemas — break builds, not production</li>
+          <li>Handle: race conditions (abort stale requests), pagination (cursor over offset), error and empty states explicitly</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="performance" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Performance & delivery</button>
+  <div class="grid" data-section="performance">
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📊</div>
+        <span class="card-title">Core Web Vitals</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>LCP</strong> (&lt; 2.5s): largest content paint — optimize hero image (preload, modern formats, CDN), server response (TTFB)</li>
+          <li><strong>INP</strong> (&lt; 200ms): interaction responsiveness — break up long JS tasks, less main-thread work (replaced FID in 2024)</li>
+          <li><strong>CLS</strong> (&lt; 0.1): layout stability — dimensions on images/embeds, reserve space for dynamic content, <code>font-display: swap</code> with size-adjust fallbacks</li>
+          <li>Measure: Lighthouse (lab) + CrUX/RUM (field) — field data is what Google ranks on</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📦</div>
+        <span class="card-title">Bundle & loading strategy</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Code split</strong> by route, then by heavy component; tree-shaking needs ES modules and side-effect-free packages</li>
+          <li>Audit: bundle analyzer — usual suspects: moment, lodash full import, duplicate dependencies</li>
+          <li><code>defer</code>/<code>async</code> scripts; dynamic <code>import()</code> on interaction/idle</li>
+          <li>Resource hints: <code>preload</code> critical assets, <code>preconnect</code> to API/CDN origins, <code>prefetch</code> likely next routes</li>
+          <li>Fonts: subset, woff2, self-host, preload</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🖼️</div>
+        <span class="card-title">Images & media</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Modern formats: AVIF/WebP with fallback; responsive <code>srcset</code> + <code>sizes</code></li>
+          <li><code>loading="lazy"</code> below the fold; <strong>never</strong> lazy-load the LCP image — preload it with <code>fetchpriority="high"</code></li>
+          <li>Always <code>width</code>/<code>height</code> (or aspect-ratio) to prevent CLS</li>
+          <li>Image CDN for on-the-fly resizing/format negotiation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🎬</div>
+        <span class="card-title">Runtime & rendering performance</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Long tasks:</strong> chunk work (yield to main thread), web workers for heavy computation</li>
+          <li>Animate only <code>transform</code> and <code>opacity</code> — compositor-only, no layout/paint</li>
+          <li>Avoid layout thrashing: batch DOM reads then writes; <code>content-visibility: auto</code> for long pages</li>
+          <li>Virtualize long lists; debounce input-driven work; <code>IntersectionObserver</code> over scroll listeners</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="network">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🌍</div>
+        <span class="card-title">Caching & delivery</span>
+        <span class="tag tag-network">Network</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Hashed immutable assets:</strong> <code>Cache-Control: max-age=31536000, immutable</code>; HTML: <code>no-cache</code> (revalidate)</li>
+          <li>CDN at the edge for static assets and cacheable pages; <code>stale-while-revalidate</code> for freshness without latency</li>
+          <li><strong>Service worker:</strong> offline support, cache strategies (cache-first for assets, network-first for API)</li>
+          <li>Compression: Brotli &gt; gzip; HTTP/2 multiplexing kills the old bundling-everything rationale</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="network">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🖥️</div>
+        <span class="card-title">Rendering strategies (CSR/SSR/SSG/ISR)</span>
+        <span class="tag tag-network">Network</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CSR:</strong> simple hosting, bad first paint and SEO — fine for logged-in dashboards</li>
+          <li><strong>SSR:</strong> fast first paint, SEO, per-request data — server cost, hydration complexity</li>
+          <li><strong>SSG:</strong> prebuilt static — fastest, but stale; <strong>ISR:</strong> static with timed/on-demand regeneration</li>
+          <li>Modern frameworks mix per route: static marketing, SSR product pages, CSR dashboard</li>
+          <li>Hydration cost is the trade-off SSR introduces — islands/RSC reduce shipped JS</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="quality" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Quality, security & interviews</button>
+  <div class="grid" data-section="quality">
+
+    <div class="card open" data-tag="quality">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧪</div>
+        <span class="card-title">Testing strategy</span>
+        <span class="tag tag-quality">Quality</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Pyramid:</strong> many unit/component, some integration, few E2E on revenue-critical flows</li>
+          <li>Test behavior through accessible queries — refactors shouldn't break tests</li>
+          <li>MSW for network mocking; visual regression (Chromatic/Percy) for design systems</li>
+          <li>CI gates: lint, types, tests, bundle-size budget, Lighthouse threshold</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="quality">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📈</div>
+        <span class="card-title">Monitoring & observability</span>
+        <span class="tag tag-quality">Quality</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RUM:</strong> real-user Core Web Vitals (web-vitals lib → analytics)</li>
+          <li><strong>Error tracking:</strong> Sentry with source maps, release tagging, user context</li>
+          <li>Performance budgets enforced in CI — regressions blocked before merge</li>
+          <li>Feature flags for gradual rollouts and instant kill switches</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔒</div>
+        <span class="card-title">Frontend security essentials</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>XSS:</strong> frameworks escape by default — danger zones: <code>dangerouslySetInnerHTML</code>/<code>v-html</code>, URL params into DOM; sanitize with DOMPurify; set CSP</li>
+          <li><strong>Auth tokens:</strong> httpOnly cookies beat localStorage (XSS can't read them); CSRF protection via SameSite + tokens when using cookies</li>
+          <li><strong>Dependencies:</strong> audit (npm audit, Dependabot/Renovate), lockfiles, watch for supply-chain attacks</li>
+          <li>Security headers: CSP, X-Frame-Options/frame-ancestors, HSTS</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="quality">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🗣️</div>
+        <span class="card-title">Answering system-design questions</span>
+        <span class="tag tag-quality">Quality</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Framework for "design X frontend" interviews:</p>
+        <ul>
+          <li><strong>1. Clarify:</strong> users, scale, devices, SEO needs, offline?</li>
+          <li><strong>2. Architecture:</strong> rendering strategy, framework, state/data layers, folder structure</li>
+          <li><strong>3. Data:</strong> API shape, caching, pagination, real-time (WebSocket/SSE/polling)</li>
+          <li><strong>4. Deep-dive:</strong> performance, accessibility, error handling — name concrete numbers (CWV targets, bundle budgets)</li>
+          <li><strong>5. Trade-offs:</strong> always state what you're giving up — that's the senior signal</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  const toggleAllBtn = document.getElementById('toggleAll');
+  toggleAllBtn.addEventListener('click', function () {
+    const visible = Array.from(document.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+    const anyOpen = visible.some(c => c.classList.contains('open'));
+    visible.forEach(c => {
+      if (anyOpen) {
+        c.classList.remove('open');
+        c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
+      } else {
+        c.classList.add('open');
+        c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+      }
+    });
+    this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+  });
+
+  function filterAll() {
+    document.querySelectorAll('.card').forEach(c => c.style.display = '');
+    document.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+    setActive(event.target);
+  }
+
+  function filterBy(tag) {
+    document.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.dataset.tag === tag ? '' : 'none';
+    });
+    document.querySelectorAll('.grid').forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) {
+        label.style.display = visible ? '' : 'none';
+      }
+    });
+    setActive(event.target);
+  }
+
+  function setActive(btn) {
+    document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle(header);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

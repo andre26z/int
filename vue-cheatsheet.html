@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vue.js Interview Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+
+  .section-label:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+
+  .grid.collapsed { display: none; }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-reactivity  { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-performance { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-patterns    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-ecosystem   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+    }
+    .card-body code { background: #2a2a28; }
+    .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Vue.js interview cheatsheet</h1>
+    <p>Composition API, reactivity, performance, and ecosystem</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Core</button>
+    <button class="btn" onclick="filterBy('reactivity')">Reactivity</button>
+    <button class="btn" onclick="filterBy('performance')">Performance</button>
+    <button class="btn" onclick="filterBy('patterns')">Patterns</button>
+    <button class="btn" onclick="filterBy('ecosystem')">Ecosystem</button>
+  </div>
+<main class="page">
+
+  <button class="section-label" data-section="core" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core concepts</button>
+  <div class="grid" data-section="core">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🟢</div>
+        <span class="card-title">Vue overview & SFCs</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Progressive framework — adoptable from a script tag to full SPA. <strong>Single File Components</strong> (.vue) combine template, script, and scoped styles.</p>
+        <ul>
+          <li><strong>Options API:</strong> <code>data</code>, <code>methods</code>, <code>computed</code> — organized by option type</li>
+          <li><strong>Composition API:</strong> <code>setup()</code> / <code>&lt;script setup&gt;</code> — organized by logical concern, better TS support, reusable composables</li>
+          <li>Vue 3 default: <code>&lt;script setup&gt;</code> — less boilerplate, compile-time optimized</li>
+          <li><code>scoped</code> styles: CSS isolated per component via attribute selectors</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📐</div>
+        <span class="card-title">Template syntax & directives</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>v-bind (:)</strong> attribute binding, <strong>v-on (@)</strong> events, <strong>v-model</strong> two-way binding</li>
+          <li><strong>v-if vs v-show:</strong> v-if removes from DOM (cheap toggle = v-show; rarely shown = v-if)</li>
+          <li><strong>v-for</strong> always with <code>:key</code> — stable unique id, not index; never v-if on same element as v-for</li>
+          <li><strong>Modifiers:</strong> <code>@click.stop</code>, <code>@submit.prevent</code>, <code>v-model.trim/.number</code>, <code>@keyup.enter</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔗</div>
+        <span class="card-title">Component communication</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Props down, events up:</strong> <code>defineProps</code> + <code>defineEmits</code> — one-way data flow, never mutate props</li>
+          <li><strong>v-model on components:</strong> sugar for <code>:modelValue</code> + <code>@update:modelValue</code>; multiple models supported</li>
+          <li><strong>provide / inject:</strong> deep tree data without prop drilling — Vue's context equivalent</li>
+          <li><strong>Slots:</strong> default, named (<code>#header</code>), scoped slots (child passes data back to parent's template) — Vue's composition superpower</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔁</div>
+        <span class="card-title">Lifecycle hooks</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>onMounted</code> — DOM ready: fetch data, init libraries, measure elements</li>
+          <li><code>onUnmounted</code> — cleanup: timers, listeners, subscriptions</li>
+          <li><code>onUpdated</code>, <code>onBeforeUnmount</code>; <code>onActivated/onDeactivated</code> for <code>&lt;KeepAlive&gt;</code></li>
+          <li>Composition API has no <code>created</code> — code in <code>setup</code> runs at that point</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="reactivity" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Reactivity system</button>
+  <div class="grid" data-section="reactivity">
+
+    <div class="card open" data-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⚡</div>
+        <span class="card-title">ref vs reactive</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>ref:</strong> any value, access via <code>.value</code> (auto-unwrapped in templates) — the recommended default</li>
+          <li><strong>reactive:</strong> objects only, no <code>.value</code> — but <strong>loses reactivity on destructure</strong> and can't be reassigned</li>
+          <li>Under the hood: <strong>Proxy-based</strong> tracking (Vue 3) — get traps track dependencies, set traps trigger effects</li>
+          <li>This is why Vue doesn't need memoization the way React does — dependencies tracked automatically at property level</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧮</div>
+        <span class="card-title">computed vs watch</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>computed:</strong> derived value, <strong>cached</strong> until dependencies change — use for any value derivable from other state</li>
+          <li><strong>watch:</strong> side effects on state change (fetch, save, log) — explicit sources, options: <code>immediate</code>, <code>deep</code>, <code>once</code></li>
+          <li><strong>watchEffect:</strong> auto-tracks whatever it reads, runs immediately</li>
+          <li>Anti-pattern: using watch to compute state that computed could derive</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧩</div>
+        <span class="card-title">Composables</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Functions using Composition API to encapsulate reusable stateful logic — Vue's answer to custom hooks.</p>
+        <ul>
+          <li>Convention: <code>useX</code> naming, return refs (often as object) so consumers can destructure with reactivity intact</li>
+          <li><strong>VueUse:</strong> 200+ ready composables — <code>useLocalStorage</code>, <code>useIntersectionObserver</code>, <code>useDebounceFn</code></li>
+          <li>State inside a composable is per-call; module-scope state makes it shared (simple global store)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="performance" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Performance</button>
+  <div class="grid" data-section="performance">
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🚄</div>
+        <span class="card-title">Vue performance toolkit</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Compiler does heavy lifting:</strong> static hoisting, patch flags — only dynamic bindings get diffed</li>
+          <li><code>v-once</code> render once; <code>v-memo</code> skip re-render unless deps change (big lists)</li>
+          <li><code>shallowRef</code>: large objects/lists where only replacement matters — skips deep proxy cost</li>
+          <li><code>&lt;KeepAlive&gt;</code> caches component state across tab/route switches</li>
+          <li>Async components: <code>defineAsyncComponent</code> + route-level code splitting (dynamic import in router config)</li>
+          <li>Virtual scrolling for huge lists: <code>vue-virtual-scroller</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🖥️</div>
+        <span class="card-title">SSR & Nuxt</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Nuxt 3:</strong> SSR/SSG/hybrid per route, file-based routing, auto-imports, <code>useFetch/useAsyncData</code> for hydration-safe data</li>
+          <li><strong>Server routes:</strong> <code>server/api/</code> — full-stack in one project (Nitro engine)</li>
+          <li>Hydration mismatch pitfalls same as React: browser-only APIs guarded with <code>&lt;ClientOnly&gt;</code> or <code>onMounted</code></li>
+          <li>Rendering modes per route via <code>routeRules</code>: prerender marketing pages, SSR app pages</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="patterns" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Patterns & architecture</button>
+  <div class="grid" data-section="patterns">
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🗃️</div>
+        <span class="card-title">State management — Pinia</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Pinia</strong> is the official store (Vuex successor): no mutations, full TS inference, devtools, modular by design</li>
+          <li>Stores = <code>defineStore</code> with state/getters/actions, or setup-style with refs and functions</li>
+          <li>Same decision tree as React: local state first, server-cache lib (TanStack Query for Vue, or Nuxt's useFetch), Pinia for true global client state</li>
+          <li><code>storeToRefs</code> to destructure state without losing reactivity</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🛣️</div>
+        <span class="card-title">Vue Router essentials</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Dynamic routes <code>/users/:id</code>, nested routes + <code>&lt;RouterView&gt;</code>, lazy-loaded route components</li>
+          <li><strong>Navigation guards:</strong> <code>beforeEach</code> for auth checks, per-route <code>beforeEnter</code></li>
+          <li>Route meta fields for permissions/layout; scroll behavior config</li>
+          <li>Composables: <code>useRoute()</code> (current route), <code>useRouter()</code> (navigate)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧪</div>
+        <span class="card-title">Testing Vue</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Vitest + Vue Test Utils</strong> or Testing Library for Vue — same behavior-over-implementation philosophy</li>
+          <li>Test composables by mounting a host component or with <code>withSetup</code> helper</li>
+          <li>Pinia: <code>createTestingPinia()</code> stubs actions, allows initial state injection</li>
+          <li>E2E: Playwright/Cypress on critical flows</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="ecosystem" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Ecosystem</button>
+  <div class="grid" data-section="ecosystem">
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🆚</div>
+        <span class="card-title">Vue vs React (interview classic)</span>
+        <span class="tag tag-ecosystem">Ecosystem</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Reactivity:</strong> Vue tracks at property level via proxies — no manual memoization; React re-runs component functions and diffs</li>
+          <li><strong>Templates vs JSX:</strong> Vue templates are compile-time optimizable and approachable; JSX is plain JS, more flexible</li>
+          <li><strong>Two-way binding:</strong> v-model built in; React is explicitly one-way</li>
+          <li>Both: component model, virtual DOM, rich ecosystem — choice is usually team experience and ecosystem fit</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧰</div>
+        <span class="card-title">Vue 3 ecosystem & migration</span>
+        <span class="tag tag-ecosystem">Ecosystem</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Vite</strong> (made by Evan You) — default tooling; <strong>Nuxt 3</strong> for full-stack</li>
+          <li>Vue 2 EOL since end of 2023 — migrations: compat build, incremental Options→Composition rewrite, Vuex→Pinia</li>
+          <li>Breaking changes 2→3: <code>v-model</code> API, filters removed, multiple root nodes allowed (fragments), global API via app instance</li>
+        </ul>
+        <div class="pills">
+          <span class="pill">Nuxt 3</span>
+          <span class="pill">Pinia</span>
+          <span class="pill">VueUse</span>
+          <span class="pill">Vite</span>
+          <span class="pill">Vitest</span>
+          <span class="pill">Vuetify / PrimeVue</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Expand all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('core')">Basics</button>
+    <button class="btn" onclick="qaFilter('reactivity')">Reactivity</button>
+    <button class="btn" onclick="qaFilter('patterns')">Components</button>
+    <button class="btn" onclick="qaFilter('ecosystem')">Router/State</button>
+    <button class="btn" onclick="qaFilter('performance')">Advanced</button>
+  </div>
+  <div class="qa-page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Basics</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is Vue.js?</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Progressive JavaScript framework for building UIs — adoptable incrementally, from a script tag to full SPA</li>
+          <li><strong>Core features:</strong> declarative templates, reactive data binding, component system, Virtual DOM</li>
+          <li>Official ecosystem: Vue Router (routing), Pinia (state), Vite (tooling), Nuxt (full-stack)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">What are Vue lifecycle hooks?</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>onBeforeMount</code> / <code>onMounted</code> — before/after DOM insertion; fetch data and init libraries in <code>onMounted</code></li>
+          <li><code>onBeforeUpdate</code> / <code>onUpdated</code> — around reactive re-renders</li>
+          <li><code>onBeforeUnmount</code> / <code>onUnmounted</code> — cleanup: timers, listeners, subscriptions</li>
+          <li>Options API names: <code>created</code>, <code>mounted</code>, <code>destroyed</code> (Vue 2) → <code>unmounted</code> (Vue 3)</li>
+          <li>Composition API has no <code>created</code> — code in <code>setup()</code> runs at that point</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">What is the difference between v-if and v-show?</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>v-if:</strong> conditionally renders — element added/removed from DOM; lazy, higher toggle cost</li>
+          <li><strong>v-show:</strong> always rendered, toggles <code>display: none</code> — higher initial cost, cheap toggle</li>
+          <li>Frequent toggling → v-show; rarely true / expensive subtree → v-if</li>
+          <li>v-if works on <code>&lt;template&gt;</code> and with v-else/v-else-if; v-show doesn't</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">What is v-model and how does it work?</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Two-way binding sugar: <code>:value</code> + <code>@input</code> (or per-element equivalent)</li>
+          <li>On components: <code>:modelValue</code> + <code>@update:modelValue</code>; multiple models: <code>v-model:title</code></li>
+          <li>Modifiers: <code>.lazy</code> (sync on change), <code>.number</code> (cast), <code>.trim</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">Why does v-for need :key and why not index?</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Keys let Vue track node identity across re-renders — patch/reorder instead of rebuild</li>
+          <li>Index as key breaks when list reorders: component state stays with position, not item</li>
+          <li>Use stable unique IDs from data; never combine v-if and v-for on same element (v-if has higher priority in Vue 3)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">What are directives? Name the built-in ones</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Special attributes prefixed <code>v-</code> applying reactive behavior to the DOM</li>
+          <li><code>v-bind</code>(:), <code>v-on</code>(@), <code>v-model</code>, <code>v-if/v-else/v-show</code>, <code>v-for</code>, <code>v-html</code>, <code>v-text</code>, <code>v-once</code>, <code>v-memo</code>, <code>v-pre</code>, <code>v-cloak</code></li>
+          <li>Custom directives: object with lifecycle hooks (<code>mounted</code>, <code>updated</code>) — for low-level DOM access like autofocus</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">What are event modifiers?</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@click.stop</code> — stopPropagation; <code>@submit.prevent</code> — preventDefault</li>
+          <li><code>.self</code> — only if target is element itself; <code>.once</code> — single fire; <code>.passive</code> — scroll perf</li>
+          <li>Key modifiers: <code>@keyup.enter</code>, <code>@keyup.esc</code>; system: <code>.ctrl</code>, <code>.exact</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">Options API vs Composition API?</span>
+        <span class="tag tag-core">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Options:</strong> code organized by option type (<code>data</code>, <code>methods</code>, <code>computed</code>) — approachable, but logic for one feature scatters</li>
+          <li><strong>Composition:</strong> organized by logical concern in <code>setup()</code> / <code>&lt;script setup&gt;</code> — better TS inference, reusable composables, tree-shakeable</li>
+          <li>Composition API is the Vue 3 recommendation for non-trivial apps; both fully supported</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Reactivity</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">How does Vue reactivity work under the hood?</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Vue 3 wraps state in <strong>JS Proxies</strong> — get traps record which effect read which property (dependency tracking), set traps trigger those effects</li>
+          <li>Tracking is property-level — only components reading the changed property re-render</li>
+          <li>Vue 2 used <code>Object.defineProperty</code> — couldn't detect added/deleted properties or array index sets (needed <code>Vue.set</code>); Proxies fixed that</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">ref vs reactive — when to use which?</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>ref:</strong> any value type, access via <code>.value</code> (auto-unwrapped in templates) — recommended default</li>
+          <li><strong>reactive:</strong> objects only, no <code>.value</code> — but loses reactivity on destructuring and can't be reassigned</li>
+          <li><code>toRefs(reactiveObj)</code> to destructure reactive object safely</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">What are computed properties and why use them over methods?</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Derived reactive values — <strong>cached</strong> until dependencies change</li>
+          <li>Method call re-executes on every render; computed re-evaluates only when its deps change</li>
+          <li>Use for any value derivable from other state; writable computed possible with get/set</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">watch vs watchEffect?</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>watch:</strong> explicit sources, gets old + new values, lazy by default — options: <code>immediate</code>, <code>deep</code>, <code>once</code></li>
+          <li><strong>watchEffect:</strong> auto-tracks whatever it reads, runs immediately, no old value</li>
+          <li>Use watch for: side effects on specific change (fetch on id change); watchEffect for: sync effects with multiple deps</li>
+          <li>Anti-pattern: using watch to derive state that computed could compute</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">What is nextTick and when do you need it?</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>DOM updates are batched asynchronously — state change doesn't update DOM immediately</li>
+          <li><code>await nextTick()</code> waits until DOM has been patched — then measure/focus/scroll</li>
+          <li>Typical: set state opening a panel, then focus an input inside it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="reactivity">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">What are composables?</span>
+        <span class="tag tag-reactivity">Reactivity</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Functions using Composition API to encapsulate reusable stateful logic — Vue's custom hooks</li>
+          <li>Convention: <code>useX</code> name, return refs so consumers destructure without losing reactivity</li>
+          <li>State is per-call; module-scope state = shared singleton (lightweight global store)</li>
+          <li><strong>VueUse</strong>: 200+ ready composables</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Components</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">How do components communicate in Vue?</span>
+        <span class="tag tag-patterns">Components</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Parent → child:</strong> props (<code>defineProps</code>) — one-way, never mutate</li>
+          <li><strong>Child → parent:</strong> events (<code>defineEmits</code>, <code>$emit</code>)</li>
+          <li><strong>Deep tree:</strong> provide / inject</li>
+          <li><strong>Anywhere:</strong> Pinia store; template refs for direct child access (sparingly)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">What are slots and scoped slots?</span>
+        <span class="tag tag-patterns">Components</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Slots pass <strong>template content</strong> from parent into child — default, named (<code>#header</code>)</li>
+          <li><strong>Scoped slots:</strong> child passes data back to parent's slot template — <code>&lt;template #item="{ row }"&gt;</code></li>
+          <li>Powers renderless/headless components: child owns logic, parent owns markup</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">What are dynamic components and KeepAlive?</span>
+        <span class="tag tag-patterns">Components</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>&lt;component :is="current"&gt;</code> — swap components at runtime (tabs, wizards)</li>
+          <li><code>&lt;KeepAlive&gt;</code> caches inactive component instances — state survives switching</li>
+          <li><code>include</code>/<code>exclude</code>/<code>max</code> props control cache; <code>onActivated</code>/<code>onDeactivated</code> hooks fire on toggle</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">What is Teleport?</span>
+        <span class="tag tag-patterns">Components</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Renders template content into a different DOM location: <code>&lt;Teleport to="body"&gt;</code></li>
+          <li>Use for modals, toasts, dropdowns escaping <code>overflow: hidden</code> / z-index stacking</li>
+          <li>Component logic/state stays in place — only rendered output moves (Vue's portal)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">How does provide/inject work?</span>
+        <span class="tag tag-patterns">Components</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Ancestor <code>provide('key', value)</code>; any descendant <code>inject('key')</code> — skips intermediate props</li>
+          <li>Provide refs/computed to keep injection reactive; provide readonly() to prevent child mutation</li>
+          <li>Use for: themes, form context, plugin config — not a replacement for a store</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">Props validation — how?</span>
+        <span class="tag tag-patterns">Components</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>defineProps({
+  status: { type: String, required: true,
+            validator: v => ['active','archived'].includes(v) },
+  count:  { type: Number, default: 0 }
+})
+// or with TS: defineProps&lt;{ status: 'active'|'archived'; count?: number }&gt;()</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Router & state</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">What is Vue Router and how do navigation guards work?</span>
+        <span class="tag tag-ecosystem">Router/State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Official SPA router — declarative routes, dynamic segments (<code>/user/:id</code>), nested routes, lazy-loaded route components</li>
+          <li><strong>Guards:</strong> global <code>router.beforeEach</code> (auth), per-route <code>beforeEnter</code>, in-component <code>onBeforeRouteLeave</code> (unsaved changes)</li>
+          <li>Composables: <code>useRoute()</code> current route, <code>useRouter()</code> navigate</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">What is Pinia and why did it replace Vuex?</span>
+        <span class="tag tag-ecosystem">Router/State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Official state management — stores via <code>defineStore</code> with state/getters/actions</li>
+          <li>vs Vuex: <strong>no mutations</strong> (actions mutate directly), full TS inference, no nested modules, lighter API</li>
+          <li><code>storeToRefs()</code> to destructure state reactively; devtools + SSR support built in</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">When do you need a store vs component state?</span>
+        <span class="tag tag-ecosystem">Router/State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Local state first — most state belongs to one component</li>
+          <li>Server data → data-fetching layer (TanStack Query for Vue, Nuxt useFetch) not a store</li>
+          <li>Pinia for true cross-cutting client state: auth session, cart, global UI preferences</li>
+          <li>URL for shareable state: filters, pagination, active tab</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">24</span>
+        <span class="card-title">How do route params and query work?</span>
+        <span class="tag tag-ecosystem">Router/State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>/users/:id</code> → <code>route.params.id</code>; <code>?page=2</code> → <code>route.query.page</code></li>
+          <li>Pass props from params: <code>props: true</code> in route config — component stays router-agnostic</li>
+          <li>Watch <code>() =&gt; route.params.id</code> to refetch when navigating between same-component routes (component is reused!)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Advanced</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">25</span>
+        <span class="card-title">How do you optimize Vue app performance?</span>
+        <span class="tag tag-performance">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Compiler optimizations free:</strong> static hoisting + patch flags — only dynamic bindings diffed</li>
+          <li><code>v-once</code> render-once; <code>v-memo</code> skip subtree updates unless deps change</li>
+          <li><code>shallowRef</code>/<code>shallowReactive</code> for large objects where only replacement matters</li>
+          <li>Lazy routes + <code>defineAsyncComponent</code> for code splitting; virtual scrolling for huge lists</li>
+          <li><code>&lt;KeepAlive&gt;</code> to avoid re-mounting expensive components</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">26</span>
+        <span class="card-title">What is SSR in Vue / what is Nuxt?</span>
+        <span class="tag tag-performance">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>SSR renders HTML on server → faster first paint + SEO; client hydrates to make interactive</li>
+          <li><strong>Nuxt 3:</strong> file-based routing, auto-imports, <code>useFetch</code>/<code>useAsyncData</code> (hydration-safe), server API routes, per-route rendering modes (SSR/SSG/ISR via routeRules)</li>
+          <li>Hydration mismatch: guard browser-only code with <code>onMounted</code> or <code>&lt;ClientOnly&gt;</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">27</span>
+        <span class="card-title">What are async components and Suspense?</span>
+        <span class="tag tag-performance">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>defineAsyncComponent(() =&gt; import('./Heavy.vue'))</code> — chunk loads on first render; options for loading/error components and timeout</li>
+          <li><code>&lt;Suspense&gt;</code> — fallback content while async setup() or async components resolve (experimental but widely used)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">28</span>
+        <span class="card-title">What changed from Vue 2 to Vue 3?</span>
+        <span class="tag tag-performance">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Proxy-based reactivity (detects property add/delete, array index sets)</li>
+          <li>Composition API; <code>&lt;script setup&gt;</code></li>
+          <li>Fragments — multiple root nodes allowed</li>
+          <li>Teleport, Suspense, <code>emits</code> option</li>
+          <li>Breaking: v-model API, filters removed, global API moved to app instance (<code>createApp</code>), lifecycle renames (destroyed → unmounted)</li>
+          <li>Vue 2 EOL Dec 2023 — migration via compat build, Vuex → Pinia</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">29</span>
+        <span class="card-title">How do you test Vue components?</span>
+        <span class="tag tag-performance">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Vitest + Vue Test Utils</strong> (mount, find, trigger) or Testing Library for Vue (behavior-first queries)</li>
+          <li>Composables: test via host component or <code>withSetup</code> helper</li>
+          <li>Pinia: <code>createTestingPinia()</code> — stubbed actions, injectable initial state</li>
+          <li>E2E: Playwright/Cypress on critical flows</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">30</span>
+        <span class="card-title">What are mixins and why are composables preferred?</span>
+        <span class="tag tag-performance">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Mixins merge options into components (Vue 2 reuse pattern)</li>
+          <li>Problems: implicit source (where did this property come from?), name collisions, unclear interactions between multiple mixins</li>
+          <li>Composables fix all three: explicit imports, explicit returns, plain function composition</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">31</span>
+        <span class="card-title">v-html — what is the risk?</span>
+        <span class="tag tag-performance">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Renders raw HTML — <strong>XSS risk</strong> with any user-provided content</li>
+          <li>Only use with trusted content; sanitize with DOMPurify otherwise</li>
+          <li>Vue escapes <code>{{ }}</code> interpolation automatically — v-html bypasses that protection</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => { c.style.display = c.getAttribute(attr) === tag ? '' : 'none'; });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>
