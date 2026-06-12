@@ -560,6 +560,24 @@
       </div>
     </div>
 
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⏭️</div>
+        <span class="card-title">Next.js rendering & Server Components</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Per-route modes:</strong> SSR (dynamic, per request), SSG (build time), ISR (static + revalidate timer/on-demand) — pick per page, not per app</li>
+          <li><strong>Server Components (RSC):</strong> default in App Router — run only on server, ship zero JS; fetch data directly (async components), no client API layer</li>
+          <li><strong>'use client'</strong> marks the interactive boundary — keep it low in the tree so most of the page stays server-only</li>
+          <li><strong>Streaming SSR:</strong> shell renders immediately, <code>Suspense</code> boundaries stream in as data resolves — better TTFB and LCP</li>
+          <li><strong>Server Actions:</strong> mutations without hand-written API routes; caching layers: fetch cache, route cache, <code>revalidatePath/Tag</code></li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
   <!-- PATTERNS -->
@@ -691,13 +709,143 @@
   <div class="qa-page-filters">
     <button class="btn" id="toggleAllQa">Expand all</button>
     <button class="btn active" onclick="qaFilterAll()">All</button>
-    <button class="btn" onclick="qaFilter('core')">Core</button>
+    <button class="btn" onclick="qaFilter('jsx')">JSX &amp; core</button>
     <button class="btn" onclick="qaFilter('hooks')">Hooks</button>
+    <button class="btn" onclick="qaFilter('state')">State &amp; props</button>
+    <button class="btn" onclick="qaFilter('context')">Context</button>
+    <button class="btn" onclick="qaFilter('rendering')">Rendering &amp; VDOM</button>
     <button class="btn" onclick="qaFilter('performance')">Performance</button>
+    <button class="btn" onclick="qaFilter('ssr')">SSR &amp; Suspense</button>
+    <button class="btn" onclick="qaFilter('data')">Data fetching</button>
     <button class="btn" onclick="qaFilter('patterns')">Patterns</button>
-    <button class="btn" onclick="qaFilter('internals')">Internals</button>
+    <button class="btn" onclick="qaFilter('testing')">Testing &amp; debugging</button>
   </div>
   <div class="qa-page">
+
+<!-- chip intro cards — one per keyword filter, shown only while its chip is active -->
+<div class="qa-grid" id="qaIntroGrid" style="display:none">
+
+  <div class="card intro-card" data-intro="jsx" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What are JSX and React’s core ideas?</span>
+      <span class="tag tag-core">JSX & core</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>React = component-based UI library. <strong>JSX</strong> is syntax sugar that compiles to <code>React.createElement</code> calls — JavaScript expressions producing element trees.</p><ul><li>Element = plain object description; component = function returning elements; node = anything renderable</li><li><strong>Declarative:</strong> describe the UI for a given state, React reconciles the DOM</li><li>Fragments group children without extra DOM; portals render outside the parent tree</li><li>One-way data flow: props down, events up</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="hooks" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What are hooks?</span>
+      <span class="tag tag-hooks">Hooks</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Functions starting with <code>use</code> that let function components hold <strong>state and side effects</strong> — replaced class lifecycles.</p><ul><li><strong>Rules:</strong> only call at top level (no conditions/loops), only from components or custom hooks</li><li>State: <code>useState</code>, <code>useReducer</code>; effects: <code>useEffect</code>, <code>useLayoutEffect</code></li><li>Memoization: <code>useMemo</code>, <code>useCallback</code>; refs: <code>useRef</code>; ids: <code>useId</code></li><li>Custom hooks extract reusable stateful logic without HOC/render-prop nesting</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="state" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What are state and props?</span>
+      <span class="tag tag-core">State & props</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p><strong>Props</strong> = read-only inputs from the parent. <strong>State</strong> = component-owned data that triggers re-render when set.</p><ul><li>Never mutate state — replace it (<code>setState</code>/setter with new object/array) so React can detect the change</li><li>Updates are batched and async — use the functional form <code>setX(prev =&gt; ...)</code> when the next value depends on the previous</li><li>Controlled component: React state drives the input; uncontrolled: DOM holds the value, read via ref</li><li>Lift state up to share it; keep it as local as possible</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="context" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What is React Context?</span>
+      <span class="tag tag-core">Context</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Built-in way to pass data through the tree <strong>without prop drilling</strong> — provider above, <code>useContext</code> below.</p><ul><li>Every consumer re-renders when the provider <strong>value</strong> changes — memoize the value object</li><li>Split contexts (state vs dispatch) to limit re-render blast radius</li><li>Good for low-frequency global data: theme, auth, locale</li><li>Not a state manager — for complex/high-frequency state prefer dedicated stores</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="rendering" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">How does React rendering work?</span>
+      <span class="tag tag-internals">Rendering & VDOM</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Render = call components to build a new <strong>virtual DOM</strong> tree; React diffs it against the previous one (<strong>reconciliation</strong>) and patches only real changes.</p><ul><li>Re-render triggers: state set, parent re-render, context value change</li><li><strong>Keys</strong> tell the differ which list items moved vs changed — index keys break state on reorder</li><li><strong>Fiber</strong> = incremental reconciler: splits work into units, can pause/resume/prioritize</li><li>Render phase must be pure; effects/DOM mutations belong to the commit phase</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="performance" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">How do you optimize React performance?</span>
+      <span class="tag tag-performance">Performance</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Most React perf work = <strong>avoiding unnecessary re-renders</strong> and shrinking the bundle.</p><ul><li><code>React.memo</code> + stable props (<code>useMemo</code>/<code>useCallback</code>) skip child re-renders</li><li>Code splitting with <code>React.lazy</code> + <code>Suspense</code> loads routes/heavy widgets on demand</li><li>Push state down; lift expensive subtrees out via <code>children</code> composition</li><li>Measure first — React DevTools Profiler, not guesses</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="ssr" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What are SSR, hydration and Suspense?</span>
+      <span class="tag tag-ecosystem">SSR & Suspense</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Rendering strategies beyond the client: HTML on the server, interactivity attached afterwards.</p><ul><li><strong>SSR:</strong> server renders HTML per request — fast first paint, SEO; then <strong>hydration</strong> attaches listeners to that HTML</li><li><strong>Static generation:</strong> HTML built at deploy time, served from CDN</li><li><strong>Suspense:</strong> declarative loading boundaries — show fallback while children (lazy code, data) aren’t ready; enables streaming SSR</li><li>Hydration mismatch = server/client markup differ — common with dates, random values, browser-only APIs</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="data" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">How is data fetching handled in React?</span>
+      <span class="tag tag-ecosystem">Data fetching</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Async data lives outside the render cycle — fetch in effects, frameworks, or libraries; render the three states: <strong>loading / error / data</strong>.</p><ul><li><code>useEffect</code> fetch pitfalls: race conditions (cleanup or <code>AbortController</code>), missing deps, double-fire in Strict Mode</li><li>Libraries (React Query / SWR) add caching, dedupe, revalidation — usually the right answer</li><li>Suspense-based fetching lets boundaries handle the loading state</li><li>Don’t setState after unmount — cancel in the effect cleanup</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="patterns" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What are the main React patterns?</span>
+      <span class="tag tag-patterns">Patterns</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Recurring shapes for composing and sharing logic — hooks replaced most, but interviews still ask.</p><ul><li><strong>Composition</strong> over inheritance: pass <code>children</code>/slots instead of extending</li><li><strong>HOC</strong> wraps a component to inject props; <strong>render props</strong> share logic via a function child — both largely superseded by custom hooks</li><li><strong>Flux/one-way data flow:</strong> action → store → view; basis of Redux</li><li>Presentational vs container split; anti-patterns: index keys, prop drilling, god components, state duplication</li></ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="testing" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">How do you test and debug React?</span>
+      <span class="tag tag-ecosystem">Testing & debugging</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Test behavior the user sees; debug with the React-specific tooling.</p><ul><li><strong>React Testing Library</strong> + Jest/Vitest: query by role/text, fire events, assert output — not implementation details</li><li>E2E with Playwright/Cypress for full flows</li><li><strong>React DevTools:</strong> inspect props/state, Profiler finds wasted re-renders</li><li><strong>Error boundaries</strong> catch render errors; <strong>Strict Mode</strong> double-invokes to surface impure renders and missing effect cleanup</li></ul>
+    </div>
+  </div>
+
+</div>
 
 
 
@@ -737,11 +885,6 @@
         <li><strong>Element:</strong> plain object describing what to render — <code>{ type, props, key }</code>; immutable, created by <code>React.createElement</code> or JSX</li>
         <li><strong>Component:</strong> function (or class) that accepts props and returns elements</li>
       </ul>
-      <pre>// Element (what JSX compiles to):
-React.createElement('div', { className: 'box' }, 'Hello')
-
-// Component:
-function Box({ children }) { return &lt;div className="box"&gt;{children}&lt;/div&gt; }</pre>
     </div>
   </div>
 
@@ -754,11 +897,6 @@ function Box({ children }) { return &lt;div className="box"&gt;{children}&lt;/di
     </div>
     <div class="card-body">
       <p>Syntax extension letting you write HTML-like code in JS. Babel/SWC compiles it to <code>React.createElement()</code> calls at build time — the browser never sees JSX.</p>
-      <pre>// JSX:
-const el = &lt;button onClick={fn}&gt;Click&lt;/button&gt;
-
-// Compiled:
-const el = React.createElement('button', { onClick: fn }, 'Click')</pre>
       <ul>
         <li>Expressions in <code>{}</code>; attributes use camelCase (<code>className</code>, <code>htmlFor</code>)</li>
         <li>Self-closing required for no-children elements: <code>&lt;img /&gt;</code></li>
@@ -829,12 +967,6 @@ const el = React.createElement('button', { onClick: fn }, 'Click')</pre>
         <li><strong>Uncontrolled:</strong> DOM owns the value; read via <code>ref</code> or <code>FormData</code> on submit — fewer re-renders, simpler for large forms</li>
         <li>React Hook Form uses uncontrolled inputs internally for performance</li>
       </ul>
-      <pre>// Controlled
-&lt;input value={name} onChange={e =&gt; setName(e.target.value)} /&gt;
-
-// Uncontrolled
-const ref = useRef();
-&lt;input ref={ref} defaultValue="initial" /&gt;</pre>
     </div>
   </div>
 
@@ -881,12 +1013,6 @@ const ref = useRef();
     </div>
     <div class="card-body">
       <p>Group multiple elements without adding an extra DOM node. Useful when a wrapper <code>&lt;div&gt;</code> would break layout (flex/grid children, table rows, etc.).</p>
-      <pre>&lt;Fragment&gt; or shorthand &lt;&gt;
-  &lt;dt&gt;Term&lt;/dt&gt;
-  &lt;dd&gt;Definition&lt;/dd&gt;
-&lt;/&gt;
-
-// Use &lt;Fragment key={id}&gt; when you need a key in a list</pre>
     </div>
   </div>
 
@@ -902,8 +1028,6 @@ const ref = useRef();
         <li><strong>From inside:</strong> call setter with initial value — <code>setForm(initialState)</code></li>
         <li><strong>From outside:</strong> change the component's <code>key</code> prop — React unmounts old instance and mounts fresh one, state resets automatically</li>
       </ul>
-      <pre>// Parent forces child reset by changing key
-&lt;UserForm key={userId} userId={userId} /&gt;</pre>
     </div>
   </div>
 
@@ -916,12 +1040,6 @@ const ref = useRef();
     </div>
     <div class="card-body">
       <p>React uses reference equality to detect changes. Mutating an object keeps the same reference — React sees no change and skips the re-render.</p>
-      <pre>// WRONG — same reference, no re-render
-state.items.push(newItem);
-setState(state);
-
-// CORRECT — new reference, triggers re-render
-setState({ ...state, items: [...state.items, newItem] });</pre>
     </div>
   </div>
 
@@ -952,7 +1070,6 @@ setState({ ...state, items: [...state.items, newItem] });</pre>
     </div>
     <div class="card-body">
       <p>Render children into a different DOM node than the component's parent — while keeping React event bubbling intact.</p>
-      <pre>createPortal(&lt;Modal /&gt;, document.body)</pre>
       <ul>
         <li>Use for: modals, tooltips, dropdowns — elements that need to escape <code>overflow: hidden</code> or <code>z-index</code> stacking contexts</li>
         <li>Events still bubble through the React tree, not the DOM tree</li>
@@ -1068,9 +1185,6 @@ setState({ ...state, items: [...state.items, newItem] });</pre>
         <li>Track previous values without triggering re-renders</li>
         <li>"Instance variable" for values that need to persist but don't affect output</li>
       </ul>
-      <pre>const inputRef = useRef(null);
-// &lt;input ref={inputRef} /&gt;
-inputRef.current.focus();</pre>
     </div>
   </div>
 
@@ -1083,11 +1197,6 @@ inputRef.current.focus();</pre>
     </div>
     <div class="card-body">
       <p>When next state depends on current state — avoids stale closure bugs because React passes the guaranteed latest state as the argument.</p>
-      <pre>// WRONG — stale closure if called multiple times quickly
-setCount(count + 1);
-
-// CORRECT — always uses current value
-setCount(c =&gt; c + 1);</pre>
       <ul>
         <li>Critical inside <code>useEffect</code>, <code>useCallback</code>, event handlers called frequently</li>
       </ul>
@@ -1108,9 +1217,6 @@ setCount(c =&gt; c + 1);</pre>
         <li>Use as a dependency of another <code>useEffect</code> / <code>useCallback</code> where function identity matters</li>
         <li>Don't memoize everything — adds memory overhead and cognitive cost; measure first</li>
       </ul>
-      <pre>const handleSubmit = useCallback(() =&gt; {
-  submit(formData);
-}, [formData]); // stable reference when formData unchanged</pre>
     </div>
   </div>
 
@@ -1123,10 +1229,6 @@ setCount(c =&gt; c + 1);</pre>
     </div>
     <div class="card-body">
       <p>Caches the return value of an expensive calculation between renders. Recomputes only when dependencies change.</p>
-      <pre>const sorted = useMemo(
-  () =&gt; [...items].sort(compareFn),
-  [items]
-);</pre>
       <ul>
         <li>Use for: expensive transforms (sort/filter large arrays), computed values passed to memoized children</li>
         <li>Don't use for cheap operations — memoization itself has cost</li>
@@ -1144,8 +1246,6 @@ setCount(c =&gt; c + 1);</pre>
     </div>
     <div class="card-body">
       <p>Alternative to <code>useState</code> for complex state logic. Takes <code>(state, action) =&gt; newState</code>.</p>
-      <pre>const [state, dispatch] = useReducer(reducer, initialState);
-dispatch({ type: 'INCREMENT', payload: 1 });</pre>
       <ul>
         <li>Prefer when: 3+ state values that change together, state transitions have names, logic is complex enough to test</li>
         <li>Reducer is a pure function — easy to test outside React</li>
@@ -1163,9 +1263,6 @@ dispatch({ type: 'INCREMENT', payload: 1 });</pre>
     </div>
     <div class="card-body">
       <p>Generates a stable unique ID that is consistent between server and client renders — avoids SSR hydration mismatches.</p>
-      <pre>const id = useId();
-&lt;label htmlFor={id}&gt;Name&lt;/label&gt;
-&lt;input id={id} /&gt;</pre>
       <ul>
         <li>Use for linking labels to inputs, ARIA relationships (<code>aria-describedby</code>), <code>aria-controls</code></li>
         <li>Don't use as list keys — not designed for that</li>
@@ -1182,14 +1279,6 @@ dispatch({ type: 'INCREMENT', payload: 1 });</pre>
     </div>
     <div class="card-body">
       <p>Lets a parent component pass a <code>ref</code> through a custom component down to a DOM node inside it.</p>
-      <pre>const Input = forwardRef((props, ref) =&gt; (
-  &lt;input ref={ref} {...props} /&gt;
-));
-
-// Parent:
-const ref = useRef();
-&lt;Input ref={ref} /&gt;
-ref.current.focus();</pre>
       <ul>
         <li>React 19: ref is a normal prop — <code>forwardRef</code> wrapper no longer needed</li>
         <li>Pair with <code>useImperativeHandle</code> to expose a limited API instead of raw DOM</li>
@@ -1212,11 +1301,6 @@ ref.current.focus();</pre>
     </div>
     <div class="card-body">
       <p>Divides JS bundle into smaller chunks loaded on demand — reduces initial load time.</p>
-      <pre>const Chart = React.lazy(() =&gt; import('./Chart'));
-
-&lt;Suspense fallback={&lt;Spinner /&gt;}&gt;
-  &lt;Chart /&gt;
-&lt;/Suspense&gt;</pre>
       <ul>
         <li>Split at route level first (biggest wins); then heavy components shown on interaction</li>
         <li>Preload on hover/intent by calling <code>import()</code> early</li>
@@ -1250,16 +1334,6 @@ ref.current.focus();</pre>
       <span class="chevron">▼</span>
     </div>
     <div class="card-body">
-      <pre>useEffect(() =&gt; {
-  let ignore = false;
-  setLoading(true);
-  fetchUser(id).then(data =&gt; {
-    if (!ignore) setUser(data);
-  }).finally(() =&gt; {
-    if (!ignore) setLoading(false);
-  });
-  return () =&gt; { ignore = true; }; // cleanup prevents stale update
-}, [id]);</pre>
       <ul>
         <li>Always handle <strong>loading</strong>, <strong>error</strong>, and <strong>empty</strong> states</li>
         <li>Use <code>AbortController</code> or the <code>ignore</code> flag pattern to avoid race conditions</li>
@@ -1329,9 +1403,6 @@ ref.current.focus();</pre>
     </div>
     <div class="card-body">
       <p>Declarative loading state — show fallback UI while a child component waits for async work (lazy import or data fetch).</p>
-      <pre>&lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;
-  &lt;LazyPage /&gt;
-&lt;/Suspense&gt;</pre>
       <ul>
         <li>Today: works out-of-box with <code>React.lazy</code></li>
         <li>Data fetching via Suspense requires framework support (Next.js App Router) or a library that integrates with it (TanStack Query)</li>
@@ -1425,12 +1496,6 @@ ref.current.focus();</pre>
     </div>
     <div class="card-body">
       <p>Functions that take a component and return a new component with added behavior.</p>
-      <pre>function withAuth(Component) {
-  return function AuthGuard(props) {
-    if (!user) return &lt;Redirect to="/login" /&gt;;
-    return &lt;Component {...props} /&gt;;
-  };
-}</pre>
       <ul>
         <li>Largely replaced by custom hooks — hooks are simpler, compose better, no wrapper hell in DevTools</li>
         <li>Still used in some libraries: <code>connect()</code> (Redux), <code>withRouter</code> (React Router v5)</li>
@@ -1498,7 +1563,6 @@ ref.current.focus();</pre>
     </div>
     <div class="card-body">
       <p>Share code by passing a function as a prop — the component calls it to get what to render.</p>
-      <pre>&lt;Mouse render={({ x, y }) =&gt; &lt;Cursor x={x} y={y} /&gt;} /&gt;</pre>
       <ul>
         <li>Pre-hooks pattern for sharing stateful logic; largely replaced by custom hooks</li>
         <li>Still appear in some library APIs (React Router's <code>Route</code>, Downshift)</li>
@@ -1553,12 +1617,6 @@ ref.current.focus();</pre>
     </div>
     <div class="card-body">
       <p>Build complex UI by combining smaller components — via <code>children</code>, named slot props, or compound components. Prefer over configuration props (prop explosion).</p>
-      <pre>// Compound component pattern
-&lt;Card&gt;
-  &lt;Card.Header&gt;Title&lt;/Card.Header&gt;
-  &lt;Card.Body&gt;Content&lt;/Card.Body&gt;
-  &lt;Card.Footer&gt;Actions&lt;/Card.Footer&gt;
-&lt;/Card&gt;</pre>
       <ul>
         <li>Composition = flexible; configuration = rigid. Don't add a prop for every variant — let callers compose</li>
         <li>React favors composition over inheritance — no class hierarchy needed</li>
@@ -1701,8 +1759,67 @@ ref.current.focus();</pre>
 
   function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
   function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
-  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
-  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+  // Keyword chips: each Q&A card is matched against concept regexes (title +
+  // answer text) once at load. One card can belong to several chips.
+  const QA_KEYWORDS = {
+    jsx:         /jsx|babel|transpil|createelement|fragment|portal|element|what is react\b|main benefits/,
+    hooks:       /\bhooks?\b|\buse[a-z]+\b|dependency array/,
+    state:       /\bstate\b|setstate|\bprops?\b|reducer|redux|zustand|controlled/,
+    context:     /context/,
+    rendering:   /re-?render|virtual dom|reconcil|fiber|\bkey\b|\bdiff/,
+    performance: /performance|optimi[sz]|memo|code splitting|lazy|bundle/,
+    ssr:         /\bssr\b|server-?side|hydrat|static generation|suspense|streaming|next\.js/,
+    data:        /fetch|async|\bdata\b|loading|\bapi\b|race condition/,
+    patterns:    /pattern|\bhocs?\b|higher-order|render props|composition|flux|container|anti-pattern|one-way|localiz|i18n|intl/,
+    testing:     /\btest|debug|devtools|jest|testing library|profiler|vitest|error boundar|strict mode/
+  };
+
+  // Title hit = always in. Body-only hit needs 3+ occurrences, so a card
+  // that merely mentions a term in passing doesn't pollute the chip.
+  document.querySelectorAll('#tab-qa .card:not(.intro-card)').forEach(card => {
+    const title = card.querySelector('.card-title').textContent.toLowerCase();
+    const body = card.querySelector('.card-body').textContent.toLowerCase();
+    card.dataset.kw = Object.keys(QA_KEYWORDS).filter(k => {
+      if (QA_KEYWORDS[k].test(title)) return true;
+      const hits = body.match(new RegExp(QA_KEYWORDS[k].source, 'g'));
+      return hits && hits.length >= 3;
+    }).join(' ');
+  });
+
+  function qaFilterAll() {
+    panelFilterAll('tab-qa', '.qa-grid', event);
+    document.querySelectorAll('#tab-qa .intro-card').forEach(c => c.style.display = 'none');
+    document.getElementById('qaIntroGrid').style.display = 'none';
+  }
+
+  function qaFilter(key) {
+    const panel = document.getElementById('tab-qa');
+    panel.querySelectorAll('.card').forEach(c => {
+      // intro cards: only the one for this chip shows, always first
+      const match = c.classList.contains('intro-card')
+        ? c.dataset.intro === key
+        : (c.dataset.kw || '').split(' ').includes(key);
+      c.style.display = match ? '' : 'none';
+      // chip filter shows few cards — open them all right away
+      c.classList.toggle('open', match);
+      c.querySelector('[aria-expanded]').setAttribute('aria-expanded', String(match));
+    });
+    panel.querySelectorAll('.qa-grid').forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      if (visible && grid.classList.contains('collapsed')) {
+        grid.classList.remove('collapsed');
+        const lbl = grid.previousElementSibling;
+        if (lbl && lbl.classList.contains('section-label')) lbl.setAttribute('aria-expanded', 'true');
+      }
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    const toggleBtn = document.getElementById('toggleAllQa');
+    if (toggleBtn) toggleBtn.textContent = 'Collapse all';
+  }
 
   function bindToggleAll(btnId, panelId) {
     const btn = document.getElementById(btnId);

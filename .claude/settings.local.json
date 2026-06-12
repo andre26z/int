@@ -7,7 +7,20 @@
       "Bash(awk '/<script>/{f=1;next}/<\\\\/script>/{f=0}f' /mnt/c/Users/Job/Desktop/int/accessibility-cheatsheet.html)",
       "Bash(node --check /tmp/voice.js)",
       "Bash(python3 *)",
-      "Bash(node --check /tmp/check.js)"
+      "Bash(node --check /tmp/check.js)",
+      "Bash(awk '/<script>/,/<\\\\/script>/' accessibility-cheatsheet.html)",
+      "Bash(awk '/<script>/,/<\\\\/script>/' react-cheatsheet.html)",
+      "Bash(awk '/<script>/,/<\\\\/script>/' backend-cheatsheet.html)",
+      "Read(//tmp/**)",
+      "Bash(grep -vE '^\\(the|a|an|and|or|of|for|to|in|on|with|what|when|how|why|is|are|you|your|do|does|it|its|s|t|2|1|0|i\\)$')",
+      "Bash(grep -vE '^\\(the|a|an|and|or|of|for|to|in|on|with|what|when|how|why|is|are|you|your|do|does|it|its|s|t|2|1|0|i|me|my|about|tell|some|name\\)$')",
+      "Bash(awk -F: '$1>960 && $1<2400')",
+      "Bash(sed '1d;$d')",
+      "Bash(sed -i 's/\\\\\\(tab-btn.*onclick.*\\\\\\)& /\\\\1\\\\&amp; /; s/\\\\\\(section-label.*chevron\">▼<\\\\/span>[^<]*\\\\\\)& /\\\\1\\\\&amp; /' accessibility-cheatsheet.html)",
+      "Bash(node -e ' *)",
+      "Bash(node --check /dev/stdin)",
+      "Bash(node *)",
+      "Bash(grep -B1 -A2 'card-body\">$')"
     ]
   }
 }

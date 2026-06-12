@@ -83,7 +83,7 @@
   }
 
   .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
-  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn.active { background: #4caf50; color: #000; border-color: #4caf50; font-weight: 700; }
 
   .page { max-width: 1200px; margin: 0 auto; }
 
@@ -962,14 +962,194 @@
   <div style="max-width:900px;margin:0 auto 1.5rem;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" id="toggleAllQa">Expand all</button>
     <button class="btn active" onclick="qaFilterAll()">All</button>
-    <button class="btn" onclick="qaFilter('wcag')">WCAG</button>
-    <button class="btn" onclick="qaFilter('qa-methods')">Methods</button>
-    <button class="btn" onclick="qaFilter('qa-code')">Code</button>
-    <button class="btn" onclick="qaFilter('tools')">Tools</button>
+    <button class="btn" onclick="qaFilter('aria')">ARIA</button>
+    <button class="btn" onclick="qaFilter('sr')">Screen readers</button>
+    <button class="btn" onclick="qaFilter('keyboard')">Keyboard &amp; focus</button>
+    <button class="btn" onclick="qaFilter('images')">Images &amp; alt</button>
+    <button class="btn" onclick="qaFilter('forms')">Forms</button>
+    <button class="btn" onclick="qaFilter('contrast')">Color &amp; contrast</button>
+    <button class="btn" onclick="qaFilter('semantics')">Semantic HTML</button>
+    <button class="btn" onclick="qaFilter('zoom')">Zoom &amp; text size</button>
+    <button class="btn" onclick="qaFilter('mobile')">Mobile</button>
+    <button class="btn" onclick="qaFilter('wcag')">WCAG &amp; law</button>
+    <button class="btn" onclick="qaFilter('testing')">Testing &amp; audits</button>
     <button class="btn" onclick="qaFilter('disability')">Disabilities</button>
-    <button class="btn" onclick="qaFilter('tech')">Technical</button>
+    <button class="btn" onclick="qaFilter('experience')">Experience</button>
   </div>
   <div class="qa-page">
+
+  <!-- chip intro cards — one per keyword filter, shown only while its chip is active -->
+  <div class="qa-grid" id="qaIntroGrid" style="display:none">
+    <div class="card intro-card" data-intro="semantics" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is semantic HTML?</span>
+        <span class="tag tag-code">Semantic HTML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Using HTML elements for their <strong>meaning</strong>, not their looks — the foundation of accessibility, because semantics build the accessibility tree for free.</p>
+        <ul><li><code>&lt;button&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;h1&gt;–&lt;h6&gt;</code> ship keyboard support, roles and structure with zero extra work</li>
+        <li><strong>Headings</strong> express document outline — one <code>&lt;h1&gt;</code>, no skipped levels, never picked for font size</li>
+        <li><strong>Landmarks</strong> (<code>header/nav/main/aside/footer</code>) let SR users jump straight to regions</li>
+        <li>Native first, ARIA only for the gaps — a <code>&lt;div onclick&gt;</code> is invisible to keyboard and AT</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="zoom" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">Why do zoom and text size matter?</span>
+        <span class="tag tag-design">Zoom &amp; text size</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Low-vision users resize text and zoom the page — the layout must survive it.</p>
+        <ul><li>WCAG: text resizable to <strong>200%</strong> without loss; content reflows at <strong>320px width</strong> (400% zoom) with no 2-D scrolling</li>
+        <li>Use <strong>rem/em</strong> instead of px so text follows the user’s browser font-size setting</li>
+        <li>Never block zoom: no <code>user-scalable=no</code> or <code>maximum-scale=1</code> in the viewport meta</li>
+        <li>Test at 200% and 400% zoom — watch for clipped text, overlap and horizontal scroll</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="mobile" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is mobile accessibility?</span>
+        <span class="tag tag-design">Mobile</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Touch interfaces change the rules: no hover, no physical keyboard by default, gesture-driven screen readers.</p>
+        <ul><li><strong>Touch targets</strong> ≥ 44×44px (Apple) / 48×48dp (Android), with spacing between them</li>
+        <li>Test with <strong>VoiceOver</strong> (iOS) and <strong>TalkBack</strong> (Android) — swipe navigation, not tab order</li>
+        <li>Don’t depend on hover or complex gestures; provide single-tap alternatives</li>
+        <li>Support both orientations, respect system font-size, keep zoom enabled</li></ul>
+      </div>
+    </div>
+
+
+    <div class="card intro-card" data-intro="aria" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is ARIA?</span>
+        <span class="tag tag-tech">ARIA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Accessible Rich Internet Applications — a W3C spec of <strong>roles, states and properties</strong> that fill semantic gaps when native HTML isn't enough (custom widgets, live updates, complex relationships).</p><ul><li><strong>First rule of ARIA:</strong> don't use it if a native element does the job (<code>&lt;button&gt;</code> over <code>role="button"</code>)</li><li>Only changes the <strong>accessibility tree</strong> — adds no keyboard behavior or styling; you must implement those</li><li>Three kinds: roles (<code>role="dialog"</code>), properties (<code>aria-label</code>), states (<code>aria-expanded</code>)</li><li>Bad ARIA is worse than no ARIA — it lies to assistive technology</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="sr" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is a screen reader?</span>
+        <span class="tag tag-tools">Screen readers</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Software that converts the UI into <strong>speech or braille</strong>. It reads the accessibility tree (built from DOM + ARIA), not the pixels on screen.</p><ul><li>Main ones: <strong>NVDA, JAWS</strong> (Windows), <strong>VoiceOver</strong> (macOS/iOS), <strong>TalkBack</strong> (Android), <strong>Narrator</strong> (Windows)</li><li>Users navigate by <strong>headings, landmarks, links and form controls</strong> — not linearly</li><li>What gets announced = the element's <strong>accessible name + role + state</strong></li><li>DOM order matters: reading order follows the DOM, not CSS layout</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="keyboard" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is keyboard accessibility?</span>
+        <span class="tag tag-code">Keyboard & focus</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Every interactive element must be <strong>reachable and operable with the keyboard alone</strong> — many users can't use a mouse (motor impairments, SR users, power users).</p><ul><li>Logical <strong>tab order</strong> following the visual flow; visible <strong>focus indicator</strong> always</li><li><code>tabindex="0"</code> joins the tab order, <code>-1</code> allows programmatic focus, <strong>&gt;0 is an anti-pattern</strong></li><li>Manage focus actively: into dialogs (trap), back on close, to new content on SPA route change</li><li>No keyboard traps except intentional modal traps with an escape route</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="images" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is alternative text?</span>
+        <span class="tag tag-code">Images & alt</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Text equivalent for non-text content — what a screen reader announces instead of the image.</p><ul><li><strong>Informative image:</strong> concise description of meaning in context, not appearance</li><li><strong>Decorative image:</strong> <code>alt=""</code> so it's skipped — a <em>missing</em> alt makes SRs read the filename</li><li><strong>SVG:</strong> no alt attribute — use <code>role="img"</code> + <code>aria-label</code> or <code>&lt;title&gt;</code></li><li>Same image can need different alt in different contexts</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="forms" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What makes a form accessible?</span>
+        <span class="tag tag-code">Forms</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Every control needs a <strong>programmatic label</strong>, clear grouping, and errors that assistive technology can find.</p><ul><li><code>&lt;label for&gt;</code> on every input — <strong>placeholder is not a label</strong> (disappears, low contrast)</li><li>Group related controls with <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> (radio groups especially)</li><li>Tie errors to fields with <code>aria-describedby</code>; mark required with <code>required</code>/<code>aria-required</code></li><li>Don't rely on color alone to signal invalid fields</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="contrast" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What are the color & contrast requirements?</span>
+        <span class="tag tag-design">Color & contrast</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Text and UI must stay readable for low vision and color-blind users — and <strong>color can never be the only signal</strong>.</p><ul><li>WCAG AA: <strong>4.5:1</strong> normal text, <strong>3:1</strong> large text (18pt+/14pt bold) and UI components</li><li>~8% of men have some color blindness — deuteranopia (red-green) most common</li><li>Pair color with icons, text or patterns (error = icon + message, not just red border)</li><li>Test with contrast checkers and color-blindness simulators</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="wcag" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What are WCAG and the accessibility laws?</span>
+        <span class="tag tag-wcag">WCAG & law</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>WCAG</strong> is the W3C technical standard; laws around the world point at it.</p><ul><li>WCAG levels: A / <strong>AA (the usual legal target)</strong> / AAA; organized by <strong>POUR</strong> principles</li><li><strong>ADA</strong> (US, civil rights — courts apply it to websites), <strong>Section 508</strong> (US federal procurement, VPAT documents)</li><li><strong>AODA</strong> (Ontario), <strong>EAA</strong> (EU, enforced since June 2025)</li><li>Current versions: WCAG 2.1 (2018) and 2.2 (2023)</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="testing" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">How is accessibility tested?</span>
+        <span class="tag tag-testing">Testing & audits</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Automated tools catch only <strong>~30–40%</strong> of issues — real coverage needs manual keyboard and screen-reader passes.</p><ul><li>Tools: <strong>axe</strong> (engine, also in CI), <strong>WAVE</strong> (visual overlay), <strong>Lighthouse</strong> (score), <strong>Accessibility Insights</strong> (guided assessment)</li><li>Manual pass: keyboard-only walk, SR walk, zoom to 200%, color-blindness simulation</li><li>Audit flow: scope → automated scan → manual test → severity rating → remediation roadmap → retest</li><li>Shift left: axe in CI/CD blocks regressions before they ship</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="disability" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What disability categories does accessibility cover?</span>
+        <span class="tag tag-disability">Disabilities</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>About <strong>15% of the world population</strong> lives with some disability — permanent, temporary or situational.</p><ul><li><strong>Visual:</strong> blindness, low vision, color blindness → SR support, zoom, contrast</li><li><strong>Auditory:</strong> deafness, hearing loss → captions, transcripts</li><li><strong>Motor:</strong> limited dexterity → keyboard support, large targets, no time limits</li><li><strong>Cognitive:</strong> plain language, consistent layout, no distractions; <strong>seizure:</strong> nothing flashing &gt;3×/sec</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="experience" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">My hands-on accessibility experience</span>
+        <span class="tag tag-experience">Experience</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Real project work behind the answers in this chip:</p><ul><li><strong>Cometa Gaming:</strong> accessible KYC/identity verification flows, 50% performance optimization, providers &amp; categories filtering</li><li><strong>TestPilot:</strong> simulated retail environments, multi-platform API integrations (Amazon/Walmart/TikTok alt-text sanitization)</li><li><strong>Fortics:</strong> omnichannel chat interface accessibility</li><li><strong>K13 Agency:</strong> Vue/Nuxt migration — heading conventions, shared accessible modal</li></ul>
+      </div>
+    </div>
+
+  </div>
 
   <!-- WCAG -->
   <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>WCAG standards</button>
@@ -2503,26 +2683,77 @@
   // ── Q&A tab filters ───────────────────────────────────────
   function qaFilterAll() {
     const panel = document.getElementById('tab-qa');
-    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.card:not(.intro-card)').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.intro-card').forEach(c => c.style.display = 'none');
     panel.querySelectorAll('.section-label, .qa-grid').forEach(el => el.style.display = '');
+    document.getElementById('qaIntroGrid').style.display = 'none';
     panel.querySelectorAll('[style*="flex"] .btn').forEach(b => b.classList.remove('active'));
     event.target.classList.add('active');
     updateAllCardInertStates();
   }
 
-  function qaFilter(tag) {
+  // Keyword chips: each card is matched against concept regexes (title +
+  // answer text) once at load. One card can belong to several chips —
+  // e.g. an aria-live question shows under both ARIA and Screen readers.
+  const QA_KEYWORDS = {
+    aria:       /\baria\b|aria-|\brole=|\brole\b|landmark|live region/,
+    sr:         /screen reader|nvda|jaws|voiceover|talkback|narrator|announce|accessibility tree|accessible name/,
+    keyboard:   /keyboard|\bfocus\b|focusable|tabindex|tab order|skip link|focus trap/,
+    images:     /\balt\b|alt text|image|svg|figcaption|decorative|icon font/,
+    forms:      /\bform\b|forms\b|\blabel\b|legend|fieldset|checkbox|placeholder|\binput\b/,
+    contrast:   /contrast|color|colour/,
+    semantics:  /semantic|heading|\bhtml\b|header element|document structure|figure|site map/,
+    zoom:       /zoom|resize|viewport|\brem\b|\brems\b|\bems\b|text size|magnif|reflow/,
+    mobile:     /mobile|touch|gesture|small screen/,
+    wcag:       /wcag|pour|conformance|\bada\b|section 508|vpat|aoda|\beaa\b|lawsuit|legal/,
+    testing:    /\btest|audit|axe|wave|lighthouse|insights|ci\/cd|automated|playwright|cypress|\bbug\b|debug/,
+    disability: /blind|impair|disabilit|cognitive|seizure|deaf|hearing|low vision|motor|zoom|inclusive/,
+    experience: /cometa|testpilot|fortics|k13/
+  };
+
+  // Title hit = always in. Body-only hit needs 3+ occurrences, so a card
+  // that merely mentions a term in passing doesn't pollute the chip.
+  document.querySelectorAll('#tab-qa .card:not(.intro-card)').forEach(card => {
+    const title = card.querySelector('.card-title').textContent.toLowerCase();
+    const body = card.querySelector('.card-body').textContent.toLowerCase();
+    const kws = Object.keys(QA_KEYWORDS).filter(k => {
+      if (QA_KEYWORDS[k].test(title)) return true;
+      const hits = body.match(new RegExp(QA_KEYWORDS[k].source, 'g'));
+      return hits && hits.length >= 3;
+    });
+    // experience stories rarely name the company in the title — trust the tag
+    if (card.dataset.qaTag === 'experience' && !kws.includes('experience')) kws.push('experience');
+    card.dataset.kw = kws.join(' ');
+  });
+
+  function qaFilter(key) {
     const panel = document.getElementById('tab-qa');
     panel.querySelectorAll('.card').forEach(c => {
-      c.style.display = c.dataset.qaTag === tag ? '' : 'none';
+      // intro cards: only the one for this chip shows, always first
+      const match = c.classList.contains('intro-card')
+        ? c.dataset.intro === key
+        : (c.dataset.kw || '').split(' ').includes(key);
+      c.style.display = match ? '' : 'none';
+      // chip filter shows few cards — open them all right away
+      c.classList.toggle('open', match);
+      c.querySelector('[aria-expanded]').setAttribute('aria-expanded', String(match));
+      updateCardInertState(c);
     });
     panel.querySelectorAll('.qa-grid').forEach(grid => {
       const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
       grid.style.display = visible ? '' : 'none';
+      if (visible && grid.classList.contains('collapsed')) {
+        grid.classList.remove('collapsed');
+        const lbl = grid.previousElementSibling;
+        if (lbl && lbl.classList.contains('section-label')) lbl.setAttribute('aria-expanded', 'true');
+      }
       const label = grid.previousElementSibling;
       if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
     });
     panel.querySelectorAll('[style*="flex"] .btn').forEach(b => b.classList.remove('active'));
     event.target.classList.add('active');
+    const toggleBtn = document.getElementById('toggleAllQa');
+    if (toggleBtn) toggleBtn.textContent = 'Collapse all';
     updateAllCardInertStates();
   }
 
@@ -2661,7 +2892,7 @@
   (function buildVoiceIndex() {
     const docFreq = {};
     const cards = [];
-    document.querySelectorAll('#tab-qa .card').forEach(card => {
+    document.querySelectorAll('#tab-qa .card:not(.intro-card)').forEach(card => {
       const num = parseInt(card.querySelector('.q-num').textContent, 10);
       const syn = VOICE_SYNONYMS[num] || { phrases: [], words: [] };
       const words = new Set(voiceTokenize(card.querySelector('.card-title').textContent).concat(syn.words.map(w => w.toLowerCase())));
@@ -2725,8 +2956,9 @@
   function revealMatchedCard(entry, focus = true) {
     switchTab('qa');
     const panel = document.getElementById('tab-qa');
-    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.card:not(.intro-card)').forEach(c => c.style.display = '');
     panel.querySelectorAll('.section-label, .qa-grid').forEach(el => el.style.display = '');
+    document.getElementById('qaIntroGrid').style.display = 'none';
     const grid = entry.card.closest('.qa-grid');
     if (grid && grid.classList.contains('collapsed')) {
       grid.classList.remove('collapsed');
@@ -2844,7 +3076,7 @@
   function titleSearchMatches(query) {
     const terms = voiceTokenize(query);
     if (!terms.length) return [];
-    return Array.from(document.querySelectorAll('#tab-qa .card')).map(card => {
+    return Array.from(document.querySelectorAll('#tab-qa .card:not(.intro-card)')).map(card => {
       const title = card.querySelector('.card-title').textContent.trim();
       const titleText = title.toLowerCase();
       const titleTokens = voiceTokenize(title);
