@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Java / Spring Boot Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+
+  .section-label:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+
+  .grid.collapsed { display: none; }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core    { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-spring  { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-web     { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-data    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-prod    { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+    }
+    .card-body code { background: #2a2a28; }
+    .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Java / Spring Boot cheatsheet</h1>
+    <p>Core Java, Spring &amp; IoC, web/REST, data/JPA, and production</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Core Java</button>
+    <button class="btn" onclick="filterBy('spring')">Spring / IoC</button>
+    <button class="btn" onclick="filterBy('web')">Web / REST</button>
+    <button class="btn" onclick="filterBy('data')">Data / JPA</button>
+    <button class="btn" onclick="filterBy('prod')">Production</button>
+  </div>
+<main class="page">
+
+  <!-- CORE JAVA -->
+  <button class="section-label" data-section="core" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core Java</button>
+  <div class="grid" data-section="core">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">☕</div>
+        <span class="card-title">JVM, JRE & JDK</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>javac</code> compiles source to <strong>bytecode</strong>; the <strong>JVM</strong> executes it, JIT-compiling hot paths to native code.</p>
+        <ul>
+          <li><strong>JVM:</strong> runtime engine — platform independence</li>
+          <li><strong>JRE:</strong> JVM + standard libraries (run apps)</li>
+          <li><strong>JDK:</strong> JRE + compiler & tools (build apps)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧠</div>
+        <span class="card-title">Memory model & GC</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Heap:</strong> objects — young (Eden+survivor) + old gen</li>
+          <li><strong>Stack:</strong> per-thread frames, locals, primitives</li>
+          <li>GC reclaims unreachable objects — <strong>G1</strong> default; <strong>ZGC</strong>/<strong>Shenandoah</strong> low-pause</li>
+          <li>Leaks still happen: static collections, unremoved listeners</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚖️</div>
+        <span class="card-title">equals & hashCode</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>==</code> compares references; <code>.equals()</code> compares value/logic</li>
+          <li>Override <code>equals</code> ⇒ <strong>must</strong> override <code>hashCode</code> (contract)</li>
+          <li>Equal objects must have equal hash codes — else broken <code>HashMap</code> keys</li>
+          <li>Strings interned in a pool; <code>==</code> can deceptively pass</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📚</div>
+        <span class="card-title">Collections</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>List:</strong> <code>ArrayList</code> (random access), <code>LinkedList</code> (rare)</li>
+          <li><strong>Set:</strong> <code>HashSet</code>, <code>LinkedHashSet</code> (order), <code>TreeSet</code> (sorted)</li>
+          <li><strong>Map:</strong> <code>HashMap</code>, <code>ConcurrentHashMap</code> (thread-safe), <code>TreeMap</code></li>
+          <li>HashMap buckets become red-black trees past threshold: O(n)→O(log n)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌊</div>
+        <span class="card-title">Streams & lambdas</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Declarative pipelines — lazy intermediate ops, one terminal op.</p>
+        <ul>
+          <li>Functional interfaces: <code>Function</code>, <code>Predicate</code>, <code>Supplier</code>, <code>Consumer</code></li>
+          <li><code>Optional</code> makes absence explicit — avoid <code>get()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧵</div>
+        <span class="card-title">Concurrency</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Prefer <code>ExecutorService</code> / thread pools over raw threads</li>
+          <li><code>CompletableFuture</code> for async composition</li>
+          <li>Sync primitives: <code>synchronized</code>, <code>ReentrantLock</code>, <code>volatile</code>, atomics</li>
+          <li>Thread-safe collections: <code>ConcurrentHashMap</code>, <code>CopyOnWriteArrayList</code></li>
+          <li><strong>Virtual threads</strong> (Java 21) — cheap blocking concurrency</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">✨</div>
+        <span class="card-title">Modern Java (17–21)</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Records:</strong> immutable data carriers — <code>record User(Long id, String name){}</code></li>
+          <li><strong>Sealed classes:</strong> restrict which types can extend</li>
+          <li><strong>Pattern matching</strong> for <code>switch</code> / <code>instanceof</code></li>
+          <li><code>var</code> local inference; text blocks <code>"""</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚠️</div>
+        <span class="card-title">Exceptions</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Checked</strong> (extend <code>Exception</code>): compiler-enforced, recoverable</li>
+          <li><strong>Unchecked</strong> (<code>RuntimeException</code>): programming bugs</li>
+          <li><strong>Error</strong>: JVM-level — don't catch</li>
+          <li><code>try-with-resources</code> for anything <code>AutoCloseable</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SPRING / IOC -->
+  <button class="section-label" data-section="spring" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Spring core &amp; IoC</button>
+  <div class="grid" data-section="spring">
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔌</div>
+        <span class="card-title">IoC container & DI</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The <code>ApplicationContext</code> creates and wires beans; <strong>DI</strong> hands them their collaborators.</p>
+        <ul>
+          <li>Looser coupling, easy testing (inject mocks)</li>
+          <li><strong>Constructor injection</strong> preferred — final fields, fails fast</li>
+          <li>Avoid field <code>@Autowired</code> — hides deps, hard to test</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🏷️</div>
+        <span class="card-title">Stereotypes</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@Component:</strong> generic scanned bean</li>
+          <li><strong>@Service:</strong> business logic (semantic)</li>
+          <li><strong>@Repository:</strong> persistence + exception translation</li>
+          <li><strong>@Controller / @RestController:</strong> web layer</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">♻️</div>
+        <span class="card-title">Bean scopes & lifecycle</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>singleton</strong> (default, stateless), <strong>prototype</strong>, <strong>request/session</strong></li>
+          <li>Lifecycle: instantiate → inject → <code>@PostConstruct</code> → use → <code>@PreDestroy</code></li>
+          <li><code>BeanPostProcessor</code> hooks apply AOP proxies</li>
+          <li>Prototype into singleton ⇒ use <code>ObjectProvider</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⚙️</div>
+        <span class="card-title">@Configuration & @Bean</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@Component:</strong> your own scanned classes</li>
+          <li><strong>@Bean:</strong> third-party classes you can't annotate</li>
+          <li>CGLIB proxy keeps inter-bean calls singleton</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">✂️</div>
+        <span class="card-title">AOP</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Factor cross-cutting concerns into <strong>aspects</strong> applied via proxies.</p>
+        <ul>
+          <li>Advice: <code>@Before</code>, <code>@After</code>, <code>@Around</code>; pointcut + join point</li>
+          <li>Powers <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code>, security</li>
+          <li><strong>Self-invocation bypasses the proxy</strong> — common gotcha</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🚀</div>
+        <span class="card-title">Auto-configuration</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@SpringBootApplication</code> = <code>@Configuration</code> + <code>@EnableAutoConfiguration</code> + <code>@ComponentScan</code></li>
+          <li>Conditional configs: <code>@ConditionalOnClass</code>, <code>OnMissingBean</code>, <code>OnProperty</code></li>
+          <li>Your bean wins — auto-config backs off</li>
+          <li>Starters bundle curated dependencies</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧭</div>
+        <span class="card-title">Qualifiers & profiles</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@Primary:</strong> default candidate; <strong>@Qualifier:</strong> pick one</li>
+          <li><strong>@Profile:</strong> activate beans per environment</li>
+          <li>Inject <code>List&lt;T&gt;</code> / <code>Map&lt;String,T&gt;</code> to get all impls</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔧</div>
+        <span class="card-title">Properties & @Value</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>application.yml</code> + profile files</li>
+          <li><strong>@ConfigurationProperties</strong> binds groups to typed beans (preferred)</li>
+          <li><code>@Value("${app.timeout}")</code> for single values</li>
+          <li>Override order: CLI &gt; env vars &gt; profile file &gt; defaults</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WEB / REST -->
+  <button class="section-label" data-section="web" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Web &amp; REST</button>
+  <div class="grid" data-section="web">
+
+    <div class="card open" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🌐</div>
+        <span class="card-title">REST controllers</span>
+        <span class="tag tag-web">Web</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@RestController</code> = <code>@Controller</code> + <code>@ResponseBody</code></li>
+          <li><code>ResponseEntity</code> controls status, headers, body</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📥</div>
+        <span class="card-title">Request binding</span>
+        <span class="tag tag-web">Web</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@PathVariable:</strong> URI path — <code>/users/42</code></li>
+          <li><strong>@RequestParam:</strong> query/form — <code>?page=2</code></li>
+          <li><strong>@RequestBody:</strong> deserialize JSON body</li>
+          <li><strong>@RequestHeader</strong> / <strong>@CookieValue</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🚦</div>
+        <span class="card-title">DispatcherServlet flow</span>
+        <span class="tag tag-web">Web</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Front controller — single entry point for every request.</p>
+        <ul>
+          <li><code>HandlerMapping</code> finds the controller method</li>
+          <li><code>HandlerAdapter</code> invokes it; arg resolvers bind params</li>
+          <li><code>HttpMessageConverter</code> (Jackson) serializes result</li>
+          <li><code>HandlerExceptionResolver</code> handles errors</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">✅</div>
+        <span class="card-title">Validation</span>
+        <span class="tag tag-web">Web</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Bean Validation: <code>@NotNull</code>, <code>@Size</code>, <code>@Email</code>, <code>@Min</code> on DTO</li>
+          <li>Trigger with <code>@Valid</code> on the <code>@RequestBody</code> param</li>
+          <li>Failure → <code>MethodArgumentNotValidException</code> → 400</li>
+          <li>Custom: annotation + <code>ConstraintValidator</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🧯</div>
+        <span class="card-title">Exception handling</span>
+        <span class="tag tag-web">Web</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Centralize; consistent error shape</li>
+          <li>RFC 7807 <code>ProblemDetail</code> (Spring 6+)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔐</div>
+        <span class="card-title">Security</span>
+        <span class="tag tag-web">Web</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Configure a <code>SecurityFilterChain</code> bean</li>
+          <li>Stateless REST: <strong>JWT</strong>/OAuth2, disable CSRF, no session</li>
+          <li>Method security: <code>@PreAuthorize("hasRole('ADMIN')")</code></li>
+          <li>Hash passwords with <code>BCryptPasswordEncoder</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📡</div>
+        <span class="card-title">HTTP clients</span>
+        <span class="tag tag-web">Web</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RestClient</strong> (Spring 6.1+) — modern synchronous default</li>
+          <li><strong>WebClient</strong> — reactive, non-blocking, streaming</li>
+          <li><strong>RestTemplate</strong> — legacy, maintenance mode</li>
+          <li>Add timeouts + retries/circuit breaker (Resilience4j)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DATA / JPA -->
+  <button class="section-label" data-section="data" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data &amp; JPA</button>
+  <div class="grid" data-section="data">
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🗂️</div>
+        <span class="card-title">JPA / Hibernate / Spring Data</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>JPA:</strong> the ORM specification</li>
+          <li><strong>Hibernate:</strong> the common implementation</li>
+          <li><strong>Spring Data JPA:</strong> generates repository impls</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📦</div>
+        <span class="card-title">Repositories</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Derived queries from method names</li>
+          <li>Custom JPQL/SQL with <code>@Query</code></li>
+          <li>Built-in CRUD, <code>Pageable</code>, sorting</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔁</div>
+        <span class="card-title">@Transactional</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Proxy opens tx, commits on success, rolls back on <code>RuntimeException</code></li>
+          <li>Set <code>rollbackFor</code> for checked exceptions</li>
+          <li><strong>Self-invocation bypasses</strong> the proxy</li>
+          <li>Put on service layer; keep transactions short</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">⛓️</div>
+        <span class="card-title">Fetching & N+1</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Lazy assoc → 1 + N queries (the N+1 problem)</li>
+          <li>Fix: <code>JOIN FETCH</code>, <code>@EntityGraph</code>, batch size</li>
+          <li>DTO projections fetch only what you need</li>
+          <li>LAZY outside a session ⇒ <code>LazyInitializationException</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔒</div>
+        <span class="card-title">Locking</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Optimistic:</strong> <code>@Version</code> column, conflict at commit — low contention</li>
+          <li><strong>Pessimistic:</strong> DB row locks — high contention, can deadlock</li>
+          <li>Optimistic scales better; pessimistic guarantees</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🚪</div>
+        <span class="card-title">Migrations & pooling</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Flyway / Liquibase:</strong> versioned, reviewable migrations</li>
+          <li>Never <code>ddl-auto=update</code> in prod — use <code>validate</code>/<code>none</code></li>
+          <li><strong>HikariCP</strong> default pool — size for your DB, not huge</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PRODUCTION -->
+  <button class="section-label" data-section="prod" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Production &amp; ops</button>
+  <div class="grid" data-section="prod">
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📊</div>
+        <span class="card-title">Actuator & metrics</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Endpoints: <code>/health</code>, <code>/info</code>, <code>/metrics</code>, <code>/loggers</code></li>
+          <li><strong>Micrometer</strong> → Prometheus, Datadog</li>
+          <li>Liveness/readiness probes for Kubernetes</li>
+          <li>Lock down endpoints with Spring Security</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⚡</div>
+        <span class="card-title">Caching</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@EnableCaching</code> + <code>@Cacheable</code> / <code>@CacheEvict</code></li>
+          <li>Providers: Caffeine (in-memory), Redis (distributed)</li>
+          <li>Cache idempotent reads; evict on writes</li>
+          <li>Self-invocation skips the cache</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⏰</div>
+        <span class="card-title">Async & scheduling</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@EnableAsync</code> + <code>@Async</code> → <code>CompletableFuture</code></li>
+          <li><code>@Scheduled(cron=...)</code> / <code>fixedRate</code></li>
+          <li>Configure a dedicated <code>TaskExecutor</code></li>
+          <li>Multi-instance ⇒ lock (ShedLock) to avoid dup runs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧪</div>
+        <span class="card-title">Testing</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Unit:</strong> JUnit 5 + Mockito — no context, fast</li>
+          <li><strong>Slices:</strong> <code>@WebMvcTest</code>, <code>@DataJpaTest</code></li>
+          <li><strong>Integration:</strong> <code>@SpringBootTest</code>, <code>@MockBean</code></li>
+          <li><strong>Testcontainers</strong> for real DB/broker</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📦</div>
+        <span class="card-title">Packaging & deploy</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>bootJar</code> → executable fat JAR, embedded server</li>
+          <li>Containerize: <code>bootBuildImage</code> (buildpacks, no Dockerfile)</li>
+          <li><strong>GraalVM native image</strong> — fast startup, low memory</li>
+          <li>Externalize config via env vars</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🛡️</div>
+        <span class="card-title">Resilience & scale</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Resilience4j:</strong> circuit breaker, retry, rate limit, bulkhead</li>
+          <li><strong>Virtual threads</strong> (Boot 3.2+): <code>spring.threads.virtual.enabled=true</code></li>
+          <li><strong>WebFlux</strong> for high-concurrency I/O streaming</li>
+          <li>Spring Cloud: config, discovery, gateway, tracing</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Expand all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('core')">Core Java</button>
+    <button class="btn" onclick="qaFilter('spring')">Spring / IoC</button>
+    <button class="btn" onclick="qaFilter('web')">Web / REST</button>
+    <button class="btn" onclick="qaFilter('data')">Data / JPA</button>
+    <button class="btn" onclick="qaFilter('advanced')">Advanced</button>
+  </div>
+  <div class="qa-page">
+
+  <!-- CORE JAVA -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core Java</button>
+  <div class="qa-grid">
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">JDK vs JRE vs JVM — what's the difference?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>JVM:</strong> runtime engine that executes bytecode; provides platform independence</li>
+          <li><strong>JRE:</strong> JVM + standard libraries — enough to run apps</li>
+          <li><strong>JDK:</strong> JRE + compiler (<code>javac</code>), tools — needed to build apps</li>
+          <li>Bytecode is JIT-compiled to native code at runtime</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">What is the difference between == and .equals()?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong><code>==</code>:</strong> compares references for objects, values for primitives</li>
+          <li><strong><code>.equals()</code>:</strong> logical equality; override for value semantics</li>
+          <li>Override <code>equals()</code> ⇒ must override <code>hashCode()</code></li>
+          <li>String literals interned — <code>==</code> can deceptively pass</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">Why are Strings immutable in Java?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Enables the <strong>String pool</strong> — safe sharing saves memory</li>
+          <li>Thread-safe; safe to cache <code>hashCode</code> for map keys</li>
+          <li>Security — paths/URLs/credentials can't be mutated after validation</li>
+          <li>Heavy concat → <code>StringBuilder</code> / <code>StringBuffer</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">Checked vs unchecked exceptions?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Checked</strong> (extend <code>Exception</code>): compiler-enforced, recoverable (IO, SQL)</li>
+          <li><strong>Unchecked</strong> (<code>RuntimeException</code>): programming errors</li>
+          <li><strong>Error</strong>: JVM-level, don't catch</li>
+          <li>Use <code>try-with-resources</code> for <code>AutoCloseable</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">HashMap vs Hashtable vs ConcurrentHashMap?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>HashMap:</strong> not synchronized, one null key — single-threaded default</li>
+          <li><strong>Hashtable:</strong> legacy, fully synchronized — avoid</li>
+          <li><strong>ConcurrentHashMap:</strong> thread-safe, fine-grained locking, no nulls</li>
+          <li>Java 8+ buckets: linked list → red-black tree past threshold</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">What are functional interfaces, lambdas, and streams?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Functional interface:</strong> one abstract method — <code>Function</code>, <code>Predicate</code>, <code>Supplier</code></li>
+          <li><strong>Lambda:</strong> concise instance — <code>x -&gt; x * 2</code></li>
+          <li><strong>Stream:</strong> lazy intermediate ops, one terminal op</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">What is Optional and why use it?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A container that may hold a value — makes absence explicit, reduces NPE.</p>
+        <ul>
+          <li>Build with <code>of</code>, <code>ofNullable</code>, <code>empty</code></li>
+          <li>Consume with <code>map</code>, <code>filter</code>, <code>orElse</code>, <code>orElseThrow</code></li>
+          <li>Use as return types; avoid as fields/params</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">How does garbage collection work?</span>
+        <span class="tag tag-core">Core Java</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Heap split into young (Eden+survivor) and old generations</li>
+          <li>Minor GC clears young; major/full GC handles old (costlier)</li>
+          <li>Collectors: <strong>G1</strong> (default), <strong>ZGC</strong>/<strong>Shenandoah</strong> low-pause</li>
+          <li>Leaks: static collections, listeners holding references</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SPRING / IOC -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Spring core &amp; IoC</button>
+  <div class="qa-grid">
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">What are IoC and Dependency Injection?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>IoC:</strong> framework creates and wires objects. <strong>DI</strong> is how Spring implements it — beans receive collaborators.</p>
+        <ul>
+          <li>Looser coupling, easier testing</li>
+          <li><code>ApplicationContext</code> is the IoC container</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">Constructor vs field vs setter injection?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Constructor (preferred):</strong> required deps, <code>final</code> fields, testable</li>
+          <li><strong>Setter:</strong> optional/reconfigurable deps</li>
+          <li><strong>Field (<code>@Autowired</code>):</strong> hides deps, hard to test — discouraged</li>
+          <li>Single constructor ⇒ <code>@Autowired</code> implicit</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">@Component vs @Service vs @Repository vs @Controller?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>All are <code>@Component</code> stereotypes — auto-scanned</li>
+          <li><strong>@Service:</strong> business logic (semantic)</li>
+          <li><strong>@Repository:</strong> adds exception translation</li>
+          <li><strong>@Controller / @RestController:</strong> web layer</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">What are bean scopes?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>singleton (default):</strong> one per container — must be thread-safe</li>
+          <li><strong>prototype:</strong> new instance per request</li>
+          <li><strong>request / session / application:</strong> web scopes</li>
+          <li>Prototype into singleton ⇒ <code>ObjectProvider</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">@Bean vs @Component, and @Configuration?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@Component:</strong> class-level, scanned — your classes</li>
+          <li><strong>@Bean:</strong> method-level — third-party classes</li>
+          <li><strong>@Configuration:</strong> CGLIB-proxied so inter-bean calls return singleton</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">How do you resolve ambiguous beans?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@Primary:</strong> default candidate</li>
+          <li><strong>@Qualifier("name"):</strong> select specific bean</li>
+          <li><strong>@Profile:</strong> activate beans per environment</li>
+          <li>Inject <code>List&lt;T&gt;</code> / <code>Map&lt;String,T&gt;</code> for all impls</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">What is AOP and where is it used?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Factors cross-cutting concerns into aspects applied via proxies.</p>
+        <ul>
+          <li>Advice (<code>@Before</code>/<code>@Around</code>), pointcut, join point</li>
+          <li>Powers <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code></li>
+          <li>Self-invocation bypasses the advice</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="spring">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">What's the bean lifecycle?</span>
+        <span class="tag tag-spring">Spring</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Instantiate → populate deps → <code>*Aware</code> callbacks</li>
+          <li><code>@PostConstruct</code> / <code>afterPropertiesSet</code> → ready</li>
+          <li><code>@PreDestroy</code> / <code>destroy</code> on shutdown</li>
+          <li><code>BeanPostProcessor</code> applies AOP proxies</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WEB / REST -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Web &amp; REST</button>
+  <div class="qa-grid">
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">What does Spring Boot give you over plain Spring?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Auto-configuration</strong> from the classpath</li>
+          <li><strong>Starters:</strong> curated dependency bundles</li>
+          <li><strong>Embedded server</strong> — runnable fat JAR</li>
+          <li><strong>Actuator</strong> for observability; opinionated defaults</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">How does auto-configuration work?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@SpringBootApplication</code> bundles config + auto-config + scan</li>
+          <li>Auto-config classes load conditionally</li>
+          <li><code>@ConditionalOnClass</code> / <code>OnMissingBean</code> / <code>OnProperty</code> decide</li>
+          <li>Your beans win; debug with <code>--debug</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">@RestController vs @Controller?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@Controller:</strong> returns view names (templates)</li>
+          <li><strong>@RestController</strong> = <code>@Controller</code> + <code>@ResponseBody</code> — JSON</li>
+          <li>Use <code>ResponseEntity</code> for status/headers/body</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">@RequestParam vs @PathVariable vs @RequestBody?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>@PathVariable:</strong> URI path — <code>/users/42</code></li>
+          <li><strong>@RequestParam:</strong> query/form — <code>?page=2</code></li>
+          <li><strong>@RequestBody:</strong> deserialize JSON body</li>
+          <li><strong>@RequestHeader</strong> / <strong>@CookieValue</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">How do you handle exceptions globally?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Centralize with <code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code>.</p>
+        <ul>
+          <li>Thin controllers; consistent error shape</li>
+          <li>RFC 7807 <code>ProblemDetail</code> (Spring 6+)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">How do you validate request data?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Bean Validation: <code>@NotNull</code>, <code>@Size</code>, <code>@Email</code> on DTO</li>
+          <li>Trigger with <code>@Valid</code> on <code>@RequestBody</code></li>
+          <li>Failure → <code>MethodArgumentNotValidException</code> → 400</li>
+          <li>Custom: annotation + <code>ConstraintValidator</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">What is DispatcherServlet?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Front controller — single entry point routing every request.</p>
+        <ul>
+          <li><code>HandlerMapping</code> finds the method</li>
+          <li><code>HandlerAdapter</code> invokes it; arg resolvers bind</li>
+          <li><code>HttpMessageConverter</code> serializes the result</li>
+          <li><code>HandlerExceptionResolver</code> handles errors</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="web">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">24</span>
+        <span class="card-title">How do you secure a Spring Boot API?</span>
+        <span class="tag tag-web">Web/REST</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Configure a <code>SecurityFilterChain</code> bean</li>
+          <li>Stateless REST: validate <strong>JWT</strong>/OAuth2, disable CSRF</li>
+          <li>Method-level: <code>@PreAuthorize("hasRole('ADMIN')")</code></li>
+          <li>Hash passwords with <code>BCryptPasswordEncoder</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DATA / JPA -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data &amp; JPA</button>
+  <div class="qa-grid">
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">25</span>
+        <span class="card-title">JPA vs Hibernate vs Spring Data JPA?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>JPA:</strong> the ORM specification</li>
+          <li><strong>Hibernate:</strong> the common implementation</li>
+          <li><strong>Spring Data JPA:</strong> generates repository impls</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">26</span>
+        <span class="card-title">How do Spring Data repositories work?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Extend <code>JpaRepository&lt;T, ID&gt;</code>; Spring generates the impl.</p>
+        <ul>
+          <li>Derived queries from method names</li>
+          <li>Custom JPQL/SQL with <code>@Query</code>; paging via <code>Pageable</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">27</span>
+        <span class="card-title">What is the N+1 query problem?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Lazy associations trigger one query per parent — 1 + N queries.</p>
+        <ul>
+          <li>Fix: <code>JOIN FETCH</code>, <code>@EntityGraph</code></li>
+          <li>Batch fetching (<code>@BatchSize</code>)</li>
+          <li>DTO projections; detect by logging SQL</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">28</span>
+        <span class="card-title">FetchType.LAZY vs EAGER?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>LAZY:</strong> loaded on access — preferred for collections</li>
+          <li><strong>EAGER:</strong> loaded with parent — risks over-fetching</li>
+          <li><code>@OneToMany</code> default LAZY; <code>@ManyToOne</code> default EAGER</li>
+          <li>LAZY outside session ⇒ <code>LazyInitializationException</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">29</span>
+        <span class="card-title">How does @Transactional work?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Proxy opens tx, commits on success, rolls back on unchecked</li>
+          <li>Default rollback only on <code>RuntimeException</code>/<code>Error</code></li>
+          <li>Self-invocation bypasses the proxy</li>
+          <li>Put on service layer; keep transactions short</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">30</span>
+        <span class="card-title">Transaction propagation and isolation?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Propagation:</strong> <code>REQUIRED</code>, <code>REQUIRES_NEW</code>, <code>NESTED</code>, <code>MANDATORY</code></li>
+          <li><strong>Isolation:</strong> <code>READ_COMMITTED</code>, <code>REPEATABLE_READ</code>, <code>SERIALIZABLE</code></li>
+          <li>Higher isolation prevents dirty/phantom reads, adds locking</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">31</span>
+        <span class="card-title">Optimistic vs pessimistic locking?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Optimistic:</strong> <code>@Version</code>, conflict at commit — low contention</li>
+          <li><strong>Pessimistic:</strong> DB row locks — high contention, can deadlock</li>
+          <li>Optimistic scales better; pessimistic guarantees</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">32</span>
+        <span class="card-title">How do you manage schema migrations?</span>
+        <span class="tag tag-data">Data/JPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Use <strong>Flyway</strong> or <strong>Liquibase</strong> — versioned, reviewable</li>
+          <li>Never <code>ddl-auto=update</code> in prod (<code>validate</code>/<code>none</code>)</li>
+          <li>Migrations run on startup; forward-only, idempotent</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADVANCED -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Advanced &amp; production</button>
+  <div class="qa-grid">
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">33</span>
+        <span class="card-title">How do you manage configuration and profiles?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>application.yml</code> + profile files; <code>spring.profiles.active</code></li>
+          <li><strong>@ConfigurationProperties</strong> binds typed beans</li>
+          <li>Override: CLI &gt; env &gt; profile &gt; defaults</li>
+          <li>Secrets via env/Vault — never commit</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">34</span>
+        <span class="card-title">What does Spring Boot Actuator provide?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Endpoints: <code>/health</code>, <code>/info</code>, <code>/metrics</code>, <code>/loggers</code></li>
+          <li><strong>Micrometer</strong> exports to Prometheus, Datadog</li>
+          <li>Liveness/readiness probes for Kubernetes</li>
+          <li>Lock down endpoints with Spring Security</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">35</span>
+        <span class="card-title">How do you write tests in Spring Boot?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Unit:</strong> JUnit 5 + Mockito — no context, fast</li>
+          <li><strong>Slices:</strong> <code>@WebMvcTest</code>, <code>@DataJpaTest</code></li>
+          <li><strong>Integration:</strong> <code>@SpringBootTest</code>, <code>@MockBean</code></li>
+          <li><strong>Testcontainers</strong> for real DB/broker</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">36</span>
+        <span class="card-title">How do you do async and scheduled work?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@EnableAsync</code> + <code>@Async</code> → <code>CompletableFuture</code></li>
+          <li><code>@Scheduled(cron=...)</code> / <code>fixedRate</code></li>
+          <li>Configure a dedicated <code>TaskExecutor</code></li>
+          <li>Multi-instance ⇒ lock (ShedLock)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">37</span>
+        <span class="card-title">How do you implement caching?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>@EnableCaching</code> + <code>@Cacheable</code> / <code>@CacheEvict</code></li>
+          <li>Providers: Caffeine (in-memory), Redis (distributed)</li>
+          <li>Self-invocation skips the cache; mind keys/TTL</li>
+          <li>Cache idempotent reads; evict on writes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">38</span>
+        <span class="card-title">RestTemplate vs WebClient vs RestClient?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RestTemplate:</strong> blocking, maintenance mode</li>
+          <li><strong>WebClient:</strong> reactive, non-blocking, streaming</li>
+          <li><strong>RestClient</strong> (6.1+): modern synchronous default</li>
+          <li>Add timeouts + circuit breaker (Resilience4j)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">39</span>
+        <span class="card-title">What is Spring WebFlux / reactive?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Non-blocking event loop on Reactor — <code>Mono</code> / <code>Flux</code></li>
+          <li>High concurrency with few threads — I/O bound, streaming</li>
+          <li>Trade-off: harder debugging, whole stack non-blocking</li>
+          <li>Most CRUD apps: MVC + virtual threads is simpler</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">40</span>
+        <span class="card-title">What are Java virtual threads (Loom)?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Lightweight threads (Java 21) — millions cheaply</li>
+          <li>Boot 3.2+: <code>spring.threads.virtual.enabled=true</code></li>
+          <li>Blocking I/O no longer pins a platform thread</li>
+          <li>Watch out: <code>synchronized</code> can pin the carrier</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">41</span>
+        <span class="card-title">How do you build microservices with Spring?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Spring Cloud: config server, discovery, gateway, tracing</li>
+          <li>Resilience4j: circuit breakers, retries, rate limiting</li>
+          <li>Async messaging (Kafka/RabbitMQ); saga/outbox</li>
+          <li>Observability: Micrometer Tracing + OpenTelemetry</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">42</span>
+        <span class="card-title">How do you package and deploy?</span>
+        <span class="tag tag-prod">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>bootJar</code> → executable fat JAR, embedded server</li>
+          <li>Containerize: <code>bootBuildImage</code> (buildpacks)</li>
+          <li><strong>GraalVM native image</strong> — fast startup, low memory</li>
+          <li>Externalize config; expose Actuator health</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => { c.style.display = c.getAttribute(attr) === tag ? '' : 'none'; });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-tag', tag, event); }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>

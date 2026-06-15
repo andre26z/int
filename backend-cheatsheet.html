@@ -163,6 +163,7 @@
     white-space: nowrap;
   }
 
+  .tag-core        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
   .tag-api         { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
   .tag-data        { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
   .tag-arch        { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
@@ -294,6 +295,7 @@
   <div class="filters">
     <button class="btn" id="toggleAll">Collapse all</button>
     <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Fundamentals</button>
     <button class="btn" onclick="filterBy('api')">API</button>
     <button class="btn" onclick="filterBy('data')">Data</button>
     <button class="btn" onclick="filterBy('arch')">Architecture</button>
@@ -301,6 +303,256 @@
     <button class="btn" onclick="filterBy('ops')">Ops</button>
   </div>
 <main class="page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Fundamentals</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧱</div>
+        <span class="card-title">OOP pillars</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Encapsulation:</strong> hide internal state, expose behavior through a controlled interface</li>
+          <li><strong>Abstraction:</strong> model the essentials, hide implementation detail behind interfaces</li>
+          <li><strong>Inheritance:</strong> reuse via "is-a" — but <strong>favor composition</strong> ("has-a") to avoid rigid hierarchies</li>
+          <li><strong>Polymorphism:</strong> one interface, many implementations — runtime dispatch (overriding) vs compile-time (overloading)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧭</div>
+        <span class="card-title">SOLID principles</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>S</strong>ingle responsibility — one reason to change</li>
+          <li><strong>O</strong>pen/closed — extend without modifying</li>
+          <li><strong>L</strong>iskov substitution — subtypes honor the base contract</li>
+          <li><strong>I</strong>nterface segregation — small focused interfaces</li>
+          <li><strong>D</strong>ependency inversion — depend on abstractions, inject deps</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🗂️</div>
+        <span class="card-title">MVC pattern</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Separation of concerns for request handling — keeps each layer testable.</p>
+        <ul>
+          <li><strong>Model:</strong> data + business rules (entities, domain logic)</li>
+          <li><strong>View:</strong> presentation — HTML template or JSON response</li>
+          <li><strong>Controller:</strong> handles the request, calls services, returns a response</li>
+          <li>Backend reality: <strong>Controller → Service → Repository</strong> — keep controllers thin, logic in services</li>
+          <li>Don't leak entities to the edge — map to <strong>DTOs</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📐</div>
+        <span class="card-title">Layered architecture</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Presentation</strong> (controllers) → <strong>application/service</strong> (use cases) → <strong>domain</strong> (entities) → <strong>infrastructure</strong> (DB, external APIs)</li>
+          <li>Dependencies point inward — domain knows nothing about the web or DB</li>
+          <li>Hexagonal / clean architecture: ports (interfaces) + adapters (impls)</li>
+          <li>Pays off in testability — mock the boundaries</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧰</div>
+        <span class="card-title">Design patterns</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Factory:</strong> centralize object creation behind an interface</li>
+          <li><strong>Strategy:</strong> swap interchangeable algorithms at runtime</li>
+          <li><strong>Observer:</strong> publish/subscribe — notify dependents on change</li>
+          <li><strong>Repository:</strong> abstract persistence behind a collection-like interface</li>
+          <li><strong>Singleton:</strong> one shared instance — use sparingly (global state)</li>
+          <li><strong>Dependency Injection:</strong> pass collaborators in, don't construct them</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧵</div>
+        <span class="card-title">Concurrency & threading</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Threads</strong> (parallel work) vs <strong>async</strong> (non-blocking I/O, event loop)</li>
+          <li><strong>Race condition:</strong> shared state mutated concurrently — guard with locks/atomics</li>
+          <li><strong>Deadlock:</strong> circular lock wait — consistent lock ordering, timeouts</li>
+          <li><strong>Thread pools:</strong> bounded reuse — avoid unbounded thread creation</li>
+          <li>Prefer immutability + message passing over shared mutable state</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌐</div>
+        <span class="card-title">HTTP & networking</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Request/response lifecycle:</strong> DNS → TCP → TLS → HTTP request → response</li>
+          <li>Methods: GET, POST, PUT, PATCH, DELETE; status codes 2xx/3xx/4xx/5xx</li>
+          <li>Headers: content-type, auth, cache-control, cookies; TLS encrypts in transit</li>
+          <li>Keep-alive reuses connections; <strong>HTTP/2</strong> multiplexing, <strong>HTTP/3</strong> over QUIC/UDP</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📊</div>
+        <span class="card-title">Data structures & Big-O</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Array/List:</strong> O(1) index, O(n) search; <strong>Hash map/set:</strong> O(1) avg lookup</li>
+          <li><strong>Tree/BST:</strong> O(log n) sorted ops; <strong>Heap:</strong> O(log n) priority queue</li>
+          <li><strong>Big-O:</strong> time + space complexity — how cost grows with input</li>
+          <li>Pick the structure for the access pattern — most bugs are wrong-DS choices</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">✂️</div>
+        <span class="card-title">DRY, KISS, YAGNI</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>DRY:</strong> don't repeat yourself — single source of truth</li>
+          <li><strong>KISS:</strong> keep it simple — avoid needless cleverness</li>
+          <li><strong>YAGNI:</strong> you aren't gonna need it — don't build for imagined futures</li>
+          <li><strong>Separation of concerns:</strong> each module owns one responsibility</li>
+          <li>Balance: premature DRY couples unrelated code — prefer clarity</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧯</div>
+        <span class="card-title">Error handling & resilience</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Exceptions</strong> (throw/catch) vs <strong>error codes / result types</strong> — explicit failure paths</li>
+          <li><strong>Fail fast:</strong> validate early, reject bad input at the boundary</li>
+          <li><strong>Graceful degradation:</strong> fallback/partial results over total failure</li>
+          <li>Never swallow errors silently — log with context, propagate meaningfully</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧪</div>
+        <span class="card-title">Testing pyramid</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Unit</strong> (many, fast, isolated) → <strong>integration</strong> (fewer, real deps) → <strong>e2e</strong> (few, slow)</li>
+          <li><strong>Mocking:</strong> replace collaborators to isolate the unit under test</li>
+          <li><strong>TDD:</strong> red → green → refactor — tests drive design</li>
+          <li>Test behavior, not implementation — resilient to refactors</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📦</div>
+        <span class="card-title">Serialization & data formats</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>JSON:</strong> human-readable, ubiquitous — default for web APIs</li>
+          <li><strong>Protobuf / binary:</strong> compact, typed, fast — internal/gRPC</li>
+          <li><strong>Schema evolution:</strong> add optional fields, never repurpose/remove — keep back/forward compatibility</li>
+          <li>Validate on deserialize — untrusted input is an attack surface</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧠</div>
+        <span class="card-title">Memory management & GC</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Stack:</strong> per-call frames, locals — automatic; <strong>heap:</strong> objects, longer-lived</li>
+          <li><strong>GC</strong> reclaims unreachable objects — generational, mark-and-sweep</li>
+          <li><strong>Leaks:</strong> lingering references (caches, listeners, statics) prevent collection</li>
+          <li>References: strong vs weak/soft — control reachability</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">❄️</div>
+        <span class="card-title">Immutability & pure functions</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Immutable:</strong> no mutation after creation — thread-safe, easy to reason about</li>
+          <li><strong>Pure function:</strong> same input → same output, no side effects</li>
+          <li>Isolate side effects (I/O, state) at the edges; keep core logic pure</li>
+          <li>Simplifies caching, testing, and concurrency</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
 
   <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>API design</button>
   <div class="grid">
