@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JavaScript Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fbf3e1;
+    --accent-amber-text: #7a5208;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; border-radius: var(--radius); }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title { font-size: 0.85rem; font-weight: 500; flex: 1; line-height: 1.35; color: var(--text); }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core      { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-dom       { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-async     { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-patterns  { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-ui        { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-traps     { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+  .tag-perf      { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+
+  .chevron { font-size: 0.75rem; color: var(--text-faint); transition: transform 0.2s; flex-shrink: 0; }
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body { display: none; padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
+  .card.open .card-body { display: block; }
+
+  .card-body p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; margin-top: 0.75rem; }
+  .card-body ul { margin-top: 0.75rem; padding-left: 1rem; display: flex; flex-direction: column; gap: 5px; }
+  .card-body li { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; }
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .card-body pre {
+    margin-top: 0.75rem;
+    background: #f0f0ee;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .card-body pre code { background: none; padding: 0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #43330b;
+      --accent-amber-text: #e8c069;
+    }
+    .card-body code, .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* search + keyword chips */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .qa-page .search-wrap, .qa-page-filters { max-width: 900px; }
+  .search-input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qa-page .chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>JavaScript cheatsheet</h1>
+    <p>ES6+ fundamentals, the DOM, async &amp; the event loop, patterns, and reusable UI — framework-agnostic</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+<div class="filters">
+  <button class="btn" id="toggleAll">Collapse all</button>
+  <button class="btn active" onclick="filterAll()">All</button>
+  <button class="btn" onclick="filterBy('core')">Core</button>
+  <button class="btn" onclick="filterBy('dom')">DOM &amp; events</button>
+  <button class="btn" onclick="filterBy('async')">Async &amp; loop</button>
+  <button class="btn" onclick="filterBy('patterns')">Patterns</button>
+  <button class="btn" onclick="filterBy('ui')">UI &amp; apps</button>
+  <button class="btn" onclick="filterBy('traps')">Traps</button>
+</div>
+
+<div class="search-wrap">
+  <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search keywords — closures, prototypes, event loop, coercion…" oninput="searchPanel('tab-cheatsheet', this.value)">
+</div>
+<div class="chips">
+  <span class="chips-label">Quick:</span>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','closure',this)">Closures</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','this',this)">this</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','prototype',this)">Prototypes</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','event loop',this)">Event loop</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','microtask',this)">Microtasks</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','promise',this)">Promises</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','async',this)">async/await</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','hoist',this)">Hoisting</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','coercion',this)">Coercion</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','generator',this)">Generators</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','memoiz',this)">Memoization</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','module',this)">Modules</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','debounce',this)">Debounce</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','memory',this)">Memory leaks</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','tree shaking',this)">Tree shaking</button>
+</div>
+
+<main class="page">
+
+  <!-- CORE -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core language (ES6+)</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧱</div>
+        <span class="card-title">Scope &amp; the scope chain</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Scope = where a binding is visible. JS resolves a name by walking <strong>outward</strong> through enclosing functions to global — the scope chain. It's <strong>lexical</strong>: decided by where code is written, not where it runs.</p>
+        <ul>
+          <li><strong>Block scope:</strong> <code>let</code>/<code>const</code> live in the nearest <code>{ }</code>; <code>var</code> is function-scoped and leaks out of blocks</li>
+          <li><strong>Shadowing:</strong> inner binding hides an outer one of the same name</li>
+          <li>Global vars become properties of <code>globalThis</code> (<code>window</code> in browsers) — avoid polluting it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🪝</div>
+        <span class="card-title">Hoisting &amp; the TDZ</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Declarations are processed before code runs. <code>var</code> and <code>function</code> are <strong>hoisted</strong>; the engine knows the name early.</p>
+        <ul>
+          <li><strong>function declarations:</strong> fully hoisted — callable before their line</li>
+          <li><strong>var:</strong> hoisted but initialized to <code>undefined</code></li>
+          <li><strong>let/const:</strong> hoisted but in the <strong>Temporal Dead Zone</strong> — accessing before declaration throws <code>ReferenceError</code></li>
+          <li>function <em>expressions</em> / arrows follow their variable's rules, not the function rule</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔒</div>
+        <span class="card-title">Closures</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A closure is a function bundled with the <strong>lexical environment</strong> it was created in — it keeps access to outer variables even after the outer function returns.</p>
+        <pre><code>function counter() {
+  let n = 0;            // captured
+  return () =&gt; ++n;     // closure over n
+}
+const next = counter();
+next(); // 1
+next(); // 2</code></pre>
+        <ul>
+          <li>Powers data privacy, memoization, currying, event handlers, module state</li>
+          <li>Each call creates a <strong>fresh</strong> environment — closures don't share unless they close over the same scope</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧬</div>
+        <span class="card-title">Prototypes &amp; inheritance</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Every object has a hidden link (<code>[[Prototype]]</code>) to another object. Property lookups that miss walk up the <strong>prototype chain</strong> until found or <code>null</code>.</p>
+        <ul>
+          <li><code>Object.getPrototypeOf(o)</code> reads it; <code>Object.create(proto)</code> sets it</li>
+          <li><code>class</code> is sugar over prototypes — methods live on <code>Class.prototype</code>, shared by all instances</li>
+          <li><code>new</code> wires <code>instance.__proto__</code> → <code>Ctor.prototype</code></li>
+          <li>Inheritance: <code>class B extends A</code>; <code>super()</code> calls parent constructor</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🎯</div>
+        <span class="card-title"><code>this</code> binding</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>this</code> is decided by <strong>how a function is called</strong>, not where it's defined (except arrows).</p>
+        <ul>
+          <li><strong>Method call</strong> <code>obj.fn()</code> → <code>this = obj</code></li>
+          <li><strong>Plain call</strong> <code>fn()</code> → <code>undefined</code> (strict) / global</li>
+          <li><strong>new</strong> → fresh object; <strong>call/apply/bind</strong> → explicit</li>
+          <li><strong>Arrow functions</strong> have no own <code>this</code> — they capture the enclosing one lexically (great for callbacks)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">✨</div>
+        <span class="card-title">ES6+ essentials</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Destructuring</strong> + defaults: <code>const { a = 1, ...rest } = obj</code></li>
+          <li><strong>Spread/rest:</strong> <code>[...a, ...b]</code>, <code>fn(...args)</code></li>
+          <li><strong>Template literals</strong>, optional chaining <code>a?.b</code>, nullish <code>a ?? b</code></li>
+          <li><strong>Modules:</strong> <code>import</code>/<code>export</code> — static, tree-shakeable; one module instance shared</li>
+          <li><strong>Map/Set</strong>, <code>Symbol</code>, generators <code>function*</code>, iterators (<code>for...of</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔂</div>
+        <span class="card-title">Iterators &amp; generators</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>An <strong>iterator</strong> implements <code>next()</code> returning <code>{ value, done }</code>. A <strong>generator</strong> (<code>function*</code>) builds one for you — <code>yield</code> pauses and resumes, holding local state.</p>
+        <pre><code>function* ids() {
+  let i = 0;
+  while (true) yield i++;   // lazy, infinite
+}
+const g = ids();
+g.next().value; // 0
+g.next().value; // 1</code></pre>
+        <ul>
+          <li>Anything with <code>[Symbol.iterator]</code> works in <code>for...of</code>, spread, destructuring</li>
+          <li>Lazy sequences, custom iteration, async streams (<code>for await...of</code>), pausable flows</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚖️</div>
+        <span class="card-title">Types, coercion &amp; equality</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>7 primitives: <code>string number boolean null undefined symbol bigint</code>; everything else is an object</li>
+          <li>Primitives compared by <strong>value</strong>, objects by <strong>reference</strong></li>
+          <li><code>===</code> never coerces — prefer it; <code>==</code> applies messy coercion rules</li>
+          <li>Falsy: <code>false 0 '' null undefined NaN 0n</code> — all else truthy</li>
+          <li><code>typeof</code> for primitives, <code>instanceof</code> / <code>Array.isArray</code> for objects</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DOM & EVENTS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>DOM &amp; event handling</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="dom">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🌳</div>
+        <span class="card-title">The DOM &amp; selecting nodes</span>
+        <span class="tag tag-dom">DOM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The DOM is a live tree of node objects the browser builds from HTML. JS reads and mutates it through the <code>document</code> API.</p>
+        <ul>
+          <li><code>querySelector</code> / <code>querySelectorAll</code> — CSS selectors (qSA returns a static NodeList)</li>
+          <li><code>getElementById</code> is fastest for a single id</li>
+          <li>Traverse: <code>parentElement</code>, <code>children</code>, <code>closest()</code>, <code>matches()</code></li>
+          <li>Mutate: <code>textContent</code> (safe), <code>append</code>/<code>prepend</code>, <code>classList</code>, <code>dataset</code>, <code>setAttribute</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="dom">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🖱️</div>
+        <span class="card-title">Event handling &amp; the phases</span>
+        <span class="tag tag-dom">DOM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>addEventListener(type, handler, opts)</code> registers a listener. Events travel in 3 phases: <strong>capture</strong> (top→target), <strong>target</strong>, then <strong>bubble</strong> (target→top, default).</p>
+        <ul>
+          <li><code>event.target</code> = where it fired; <code>currentTarget</code> = where the handler is bound</li>
+          <li><code>stopPropagation()</code> halts travel; <code>preventDefault()</code> cancels default action</li>
+          <li>Options: <code>{ once, passive, capture, signal }</code> — <code>passive</code> for smooth scroll, <code>signal</code> to remove via <code>AbortController</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="dom">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🎟️</div>
+        <span class="card-title">Event delegation</span>
+        <span class="tag tag-dom">DOM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Attach <strong>one</strong> listener to a common ancestor and use bubbling to handle many children — fewer listeners, works for dynamically added nodes.</p>
+        <pre><code>list.addEventListener('click', e =&gt; {
+  const item = e.target.closest('li');
+  if (!item || !list.contains(item)) return;
+  select(item.dataset.id);
+});</code></pre>
+        <ul>
+          <li>Cheaper memory, no rebinding after DOM changes</li>
+          <li>Use <code>closest()</code> to map the real target to the element you care about</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="dom">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⚡</div>
+        <span class="card-title">Efficient DOM updates</span>
+        <span class="tag tag-dom">DOM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Layout reads (<code>offsetWidth</code>, <code>getBoundingClientRect</code>) force <strong>reflow</strong> — batch reads then writes to avoid layout thrash</li>
+          <li>Build offscreen with <code>DocumentFragment</code>, insert once</li>
+          <li>Schedule visual work in <code>requestAnimationFrame</code></li>
+          <li>Prefer <code>textContent</code> over <code>innerHTML</code> (XSS-safe, faster); set CSS via <code>classList</code> not inline styles</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ASYNC & EVENT LOOP -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Async &amp; the event loop</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔁</div>
+        <span class="card-title">The event loop</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>JS runs on a <strong>single thread</strong>. The event loop pulls work onto the call stack when it's empty: run a <strong>task</strong>, drain <strong>all microtasks</strong>, render, repeat.</p>
+        <ul>
+          <li><strong>Call stack:</strong> currently executing frames — must be empty before anything queued runs</li>
+          <li><strong>Macrotasks (queue):</strong> timers, I/O, DOM events — one per loop tick</li>
+          <li><strong>Microtasks:</strong> promise callbacks, <code>queueMicrotask</code>, <code>MutationObserver</code> — drained fully before the next macrotask</li>
+          <li>Long synchronous work <strong>blocks</strong> everything — offload to a Web Worker</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🥇</div>
+        <span class="card-title">Micro vs macrotask order</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Microtasks always beat the next macrotask, even a <code>setTimeout(…, 0)</code>.</p>
+        <pre><code>console.log(1);
+setTimeout(() =&gt; console.log(4));   // macrotask
+Promise.resolve().then(() =&gt; console.log(3)); // micro
+console.log(2);
+// 1, 2, 3, 4</code></pre>
+        <ul>
+          <li>Sync code first → microtask queue drains → then one macrotask</li>
+          <li>An endless microtask chain can <strong>starve</strong> rendering and timers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🤝</div>
+        <span class="card-title">Promises &amp; async/await</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>A Promise is a value pending / fulfilled / rejected — flat chaining beats callback nesting</li>
+          <li><code>async</code> fn returns a Promise; <code>await</code> pauses it without blocking the thread</li>
+          <li>Always handle rejection — <code>try/catch</code> around <code>await</code>, or <code>.catch()</code></li>
+          <li><strong>Combinators:</strong> <code>all</code> (fail fast), <code>allSettled</code>, <code>race</code>, <code>any</code></li>
+          <li>Run independent awaits in parallel: <code>await Promise.all([a(), b()])</code>, not sequentially</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📨</div>
+        <span class="card-title">Event bus / pub-sub</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Decouple modules: publishers <code>emit</code> named events, subscribers <code>on</code> them — neither knows the other.</p>
+        <pre><code>const bus = (() =&gt; {
+  const m = new Map();
+  return {
+    on(e, fn) {
+      (m.get(e) ?? m.set(e, new Set()).get(e)).add(fn);
+      return () =&gt; m.get(e).delete(fn); // unsubscribe
+    },
+    emit(e, d) { m.get(e)?.forEach(fn =&gt; fn(d)); }
+  };
+})();</code></pre>
+        <ul>
+          <li>Return an unsubscribe to prevent leaks; browser-native option: <code>EventTarget</code></li>
+          <li>Overuse hides data flow — keep events coarse and few</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📥</div>
+        <span class="card-title">Task queue / job queue</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Serialize async work so only N run at once — rate-limit fetches, ordered writes, retries.</p>
+        <pre><code>function queue(limit = 1) {
+  let active = 0; const waiting = [];
+  const next = () =&gt; {
+    if (active &gt;= limit || !waiting.length) return;
+    active++; const { job, res, rej } = waiting.shift();
+    Promise.resolve(job()).then(res, rej)
+      .finally(() =&gt; { active--; next(); });
+  };
+  return job =&gt; new Promise((res, rej) =&gt;
+    (waiting.push({ job, res, rej }), next()));
+}</code></pre>
+        <ul>
+          <li>Concurrency cap avoids hammering APIs / exhausting sockets</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⏳</div>
+        <span class="card-title">Debounce, throttle &amp; cancellation</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Debounce:</strong> run after input <em>stops</em> for N ms — search-as-you-type, resize</li>
+          <li><strong>Throttle:</strong> run at most once per N ms — scroll, mousemove</li>
+          <li><strong>AbortController:</strong> cancel <code>fetch</code> / listeners via a shared <code>signal</code></li>
+          <li>Both rely on closures holding the timer id between calls</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PATTERNS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Patterns &amp; architecture</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📦</div>
+        <span class="card-title">Module pattern &amp; encapsulation</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>ES modules:</strong> file-scoped; export the public API, keep the rest private</li>
+          <li><strong>IIFE / closure module:</strong> classic pre-ESM privacy via a returned object</li>
+          <li><strong>Private class fields</strong> <code>#x</code> enforce true hard privacy</li>
+          <li>Singletons: a module's top-level state is shared across importers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧩</div>
+        <span class="card-title">Componentization</span>
+        <span class="tag tag-ui">UI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Split the UI into <strong>small, self-contained units</strong> that own their markup, state, and behavior — composed into pages.</p>
+        <ul>
+          <li><strong>Single responsibility:</strong> one component, one job</li>
+          <li>Clear contract: inputs (props/attributes) in, events out — one-way data flow</li>
+          <li>Encapsulate internal state; expose a minimal API</li>
+          <li>Compose over configure: nest small pieces instead of giant option objects</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🗂️</div>
+        <span class="card-title">State management (vanilla)</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A tiny observable store: single source of truth + subscribers re-render on change.</p>
+        <pre><code>function createStore(state) {
+  const subs = new Set();
+  return {
+    get: () =&gt; state,
+    set(patch) {
+      state = { ...state, ...patch };
+      subs.forEach(fn =&gt; fn(state));
+    },
+    subscribe(fn) { subs.add(fn); return () =&gt; subs.delete(fn); }
+  };
+}</code></pre>
+        <ul>
+          <li>Treat state as immutable — replace, don't mutate, so diffs are detectable</li>
+          <li>Keep derived data computed, not stored</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔄</div>
+        <span class="card-title">Recursion &amp; the recursion trap</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Recursion = a function calling itself toward a <strong>base case</strong>. Clean for trees, nested data, divide-and-conquer.</p>
+        <ul>
+          <li><strong>Trap:</strong> too-deep recursion overflows the call stack (<code>Maximum call stack size exceeded</code>) — JS engines do <strong>not</strong> reliably do tail-call optimization</li>
+          <li>Missing/incorrect base case → infinite recursion</li>
+          <li><strong>Fixes:</strong> rewrite as a loop with an explicit stack/queue, trampoline, or process in chunks across event-loop ticks</li>
+          <li>Watch repeated work — memoize overlapping subproblems</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧠</div>
+        <span class="card-title">Memoization</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Cache a pure function's results keyed by its arguments — trade memory for speed on repeated/expensive calls.</p>
+        <pre><code>function memoize(fn) {
+  const cache = new Map();
+  return (...args) =&gt; {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) return cache.get(key);
+    const val = fn(...args);
+    cache.set(key, val);
+    return val;
+  };
+}</code></pre>
+        <ul>
+          <li>Only safe for <strong>pure</strong> functions (same input → same output, no side effects)</li>
+          <li>Bound the cache (LRU) so it doesn't leak; <code>WeakMap</code> for object keys</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🏭</div>
+        <span class="card-title">Common design patterns</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Observer / pub-sub:</strong> reactive updates (see event bus)</li>
+          <li><strong>Factory:</strong> a function that builds configured objects</li>
+          <li><strong>Strategy:</strong> swap interchangeable behaviors at runtime</li>
+          <li><strong>Decorator / HOF:</strong> wrap a function to add logging, memoize, retry</li>
+          <li><strong>Singleton:</strong> one shared instance (module export)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- UI & APPS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Reusable UI &amp; web apps</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="ui">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧱</div>
+        <span class="card-title">Web Components</span>
+        <span class="tag tag-ui">UI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Framework-agnostic, native reusable components via the platform.</p>
+        <pre><code>class Counter extends HTMLElement {
+  connectedCallback() {
+    this.n = 0;
+    this.innerHTML = `&lt;button&gt;0&lt;/button&gt;`;
+    this.querySelector('button')
+      .onclick = e =&gt; e.target.textContent = ++this.n;
+  }
+}
+customElements.define('my-counter', Counter);</code></pre>
+        <ul>
+          <li><strong>Custom Elements</strong> + lifecycle (<code>connectedCallback</code>, <code>attributeChangedCallback</code>)</li>
+          <li><strong>Shadow DOM</strong> scopes styles/markup; <strong>&lt;template&gt;</strong> + <strong>&lt;slot&gt;</strong> for composition</li>
+          <li>Works in any framework or none — ships as a plain tag</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ui">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🎨</div>
+        <span class="card-title">Rendering &amp; templating</span>
+        <span class="tag tag-ui">UI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Render from state: <code>state → view</code> function returning markup/nodes</li>
+          <li>Build offscreen with <code>&lt;template&gt;</code> + <code>DocumentFragment</code>, patch the diff</li>
+          <li>Escape user data — bind via <code>textContent</code>, not string-concatenated <code>innerHTML</code></li>
+          <li>Re-render on store change through a subscription (one-way data flow)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ui">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧭</div>
+        <span class="card-title">SPA routing</span>
+        <span class="tag tag-ui">UI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>History API:</strong> <code>history.pushState</code> + <code>popstate</code> for clean URLs</li>
+          <li>Hash routing (<code>hashchange</code>) as a no-server-config fallback</li>
+          <li>Map path → view, render into an outlet, intercept link clicks</li>
+          <li>Lazy-load route modules with dynamic <code>import()</code> for smaller bundles</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ui">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🌲</div>
+        <span class="card-title">Bundlers &amp; tree shaking</span>
+        <span class="tag tag-ui">UI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A <strong>bundler</strong> (Vite, esbuild, Rollup, webpack) walks the <code>import</code> graph and emits optimized bundles — fewer requests, transpilation, minification, code splitting.</p>
+        <ul>
+          <li><strong>Tree shaking:</strong> static ESM <code>import</code>/<code>export</code> lets the bundler drop unused exports from the output</li>
+          <li>Needs side-effect-free modules (<code>"sideEffects": false</code>) and ES modules — CommonJS isn't shakeable</li>
+          <li><strong>Code splitting</strong> + dynamic <code>import()</code> ship only what a route needs</li>
+          <li><strong>Polyfills</strong> backfill missing APIs for older engines; ship them conditionally to avoid bloating modern browsers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ui">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📦</div>
+        <span class="card-title">Tooling &amp; performance</span>
+        <span class="tag tag-ui">UI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Bundlers:</strong> Vite / esbuild / Rollup — ES modules, tree-shaking, code splitting</li>
+          <li>Lazy-load below-the-fold work; defer non-critical scripts</li>
+          <li>Offload heavy compute to <strong>Web Workers</strong>; cache with <strong>Service Workers</strong></li>
+          <li><code>IntersectionObserver</code> for lazy images/infinite scroll without scroll handlers</li>
+        </ul>
+        <div class="pills">
+          <span class="pill">Vite</span>
+          <span class="pill">Web Components</span>
+          <span class="pill">History API</span>
+          <span class="pill">Web Workers</span>
+          <span class="pill">IntersectionObserver</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TRAPS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Gotchas &amp; traps</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🔁</div>
+        <span class="card-title">Closures in loops</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Classic bug: <code>var</code> in a loop is shared, so every async callback sees the final value.</p>
+        <pre><code>for (var i = 0; i &lt; 3; i++)
+  setTimeout(() =&gt; console.log(i)); // 3, 3, 3
+
+for (let i = 0; i &lt; 3; i++)
+  setTimeout(() =&gt; console.log(i)); // 0, 1, 2</code></pre>
+        <ul>
+          <li><code>let</code> creates a fresh binding per iteration — fixes it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">💧</div>
+        <span class="card-title">Memory leaks</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Unremoved listeners, intervals, and bus subscriptions keep nodes alive — always clean up (<code>removeEventListener</code>, <code>clearInterval</code>, unsubscribe)</li>
+          <li>Detached DOM nodes still referenced in JS can't be collected</li>
+          <li>Use <code>WeakMap</code>/<code>WeakSet</code> for metadata keyed by objects</li>
+          <li><code>AbortController.signal</code> removes listeners in bulk on teardown</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🎭</div>
+        <span class="card-title">Lost <code>this</code> &amp; misc footguns</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Passing a method as a callback drops <code>this</code> — use an arrow or <code>.bind()</code></li>
+          <li>Mutating shared objects/arrays — copy with spread before changing</li>
+          <li><code>NaN !== NaN</code> — test with <code>Number.isNaN</code></li>
+          <li>Floating point: <code>0.1 + 0.2 !== 0.3</code> — compare with an epsilon</li>
+          <li><code>async</code> in <code>forEach</code> doesn't await — use <code>for...of</code> or <code>Promise.all(map)</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🔢</div>
+        <span class="card-title">typeof &amp; type quirks</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>typeof null;        // "object"  (ancient bug)
+typeof NaN;         // "number"
+typeof function(){} // "function"
+typeof [];          // "object"  → use Array.isArray
+[] + [];            // ""        (both → "")
+[] + {};            // "[object Object]"
+0.1 + 0.2;          // 0.30000000000000004</code></pre>
+        <ul>
+          <li><code>null</code> reporting <code>"object"</code> is a 1995 bug kept for compatibility</li>
+          <li>Array detection: <code>Array.isArray(x)</code>, never <code>typeof</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🧮</div>
+        <span class="card-title">Coercion &amp; comparison madness</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>0 == '';       // true
+0 == '0';      // true
+'' == '0';     // false  (not transitive!)
+null == undefined; // true
+null == 0;     // false
+[] == ![];     // true
+'b' + 'a' + + 'a' + 'a'; // "baNaNa"</code></pre>
+        <ul>
+          <li>Unary <code>+ 'a'</code> → <code>NaN</code>, stringified to <code>"NaN"</code></li>
+          <li>Always <code>===</code>; only <code>== null</code> (catches null+undefined) is a safe exception</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">📊</div>
+        <span class="card-title"><code>sort</code> sorts as strings</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>[1, 10, 2, 21, 3].sort();
+// [1, 10, 2, 21, 3]  → "1","10","2"...
+
+[1, 10, 2, 21, 3].sort((a, b) =&gt; a - b);
+// [1, 2, 3, 10, 21]  ✓</code></pre>
+        <ul>
+          <li>Default sort converts elements to strings, compares UTF-16 — always pass a comparator for numbers</li>
+          <li><code>sort</code> mutates in place — copy first if you need the original</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🗺️</div>
+        <span class="card-title">parseInt, map &amp; arity</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>['1','2','3'].map(parseInt);
+// [1, NaN, NaN]
+// map passes (value, index) → parseInt('2', 1) ...
+
+['1','2','3'].map(Number); // [1, 2, 3] ✓</code></pre>
+        <ul>
+          <li><code>map</code> passes 3 args; <code>parseInt</code> reads the 2nd as <strong>radix</strong></li>
+          <li>Wrap when you only want the value: <code>map(s =&gt; parseInt(s, 10))</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">📥</div>
+        <span class="card-title">Object key &amp; reference quirks</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const o = {};
+o[1] = 'a'; o['1'] = 'b';
+o[1];           // "b"  — keys coerce to strings
+
+{ a: 1 } === { a: 1 }; // false — by reference
+[1,2] === [1,2];        // false
+
+const a = { x: 1 }, b = a;
+b.x = 9; a.x;           // 9  — same object</code></pre>
+        <ul>
+          <li>Object keys are strings (or Symbols) — <code>1</code> and <code>'1'</code> collide; use <code>Map</code> for real keys</li>
+          <li>Assignment copies the reference, not the object — clone with <code>structuredClone</code> / spread</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🕳️</div>
+        <span class="card-title">Sparse arrays &amp; holes</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const a = [1, , 3];      // hole at index 1
+a.length;                // 3
+a.map(x =&gt; x * 2);       // [2, &lt;hole&gt;, 6] skips hole
+Array(3).map(() =&gt; 0);   // [&lt;hole&gt;,&lt;hole&gt;,&lt;hole&gt;] no-op!
+Array.from({length:3}, () =&gt; 0); // [0,0,0] ✓</code></pre>
+        <ul>
+          <li><code>map</code>/<code>forEach</code> skip holes; <code>Array(n)</code> makes empties, not <code>undefined</code></li>
+          <li>Fill reliably with <code>Array(n).fill(0)</code> or <code>Array.from</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">⚙️</div>
+        <span class="card-title">Default params &amp; mutable defaults</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>typeof undefined === typeof undeclared; // both "undefined" — masks typos
+
+function f(a, b = a * 2) {}  // defaults eval left→right, see earlier params
+function g(o = {}) {}        // fresh object each call (unlike Python)</code></pre>
+        <ul>
+          <li>Only <code>undefined</code> triggers a default — <code>null</code>, <code>0</code>, <code>''</code> do not</li>
+          <li>Object/array defaults are re-created per call — safe, no shared-mutable bug</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="traps">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🚦</div>
+        <span class="card-title">ASI &amp; semicolon pitfalls</span>
+        <span class="tag tag-traps">Traps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>function bad() {
+  return        // ASI inserts ; here
+    { ok: true };
+}
+bad(); // undefined, not the object!
+
+const x = 1
+const y = 2
+[x, y].forEach(...) // parsed as 2[x,y] → TypeError</code></pre>
+        <ul>
+          <li>Never put a newline after <code>return</code> before the value</li>
+          <li>Lines starting with <code>(</code>, <code>[</code>, <code>`</code> can glue onto the previous line — keep semicolons or a leading guard</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+<p class="no-results" id="noResultsCheatsheet">No matches — try another keyword.</p>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Collapse all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('core')">Core</button>
+    <button class="btn" onclick="qaFilter('async')">Async</button>
+    <button class="btn" onclick="qaFilter('perf')">Performance</button>
+    <button class="btn" onclick="qaFilter('patterns')">Patterns</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchQa" placeholder="🔍 Search questions — event loop, memory, security, testing…" oninput="searchPanel('tab-qa', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="chipSearch('tab-qa','closure',this)">Closures</button>
+    <button class="chip" onclick="chipSearch('tab-qa','this',this)">this</button>
+    <button class="chip" onclick="chipSearch('tab-qa','event loop',this)">Event loop</button>
+    <button class="chip" onclick="chipSearch('tab-qa','microtask',this)">Microtasks</button>
+    <button class="chip" onclick="chipSearch('tab-qa','promise',this)">Promises</button>
+    <button class="chip" onclick="chipSearch('tab-qa','async',this)">async/await</button>
+    <button class="chip" onclick="chipSearch('tab-qa','hoist',this)">Hoisting</button>
+    <button class="chip" onclick="chipSearch('tab-qa','coercion',this)">Coercion</button>
+    <button class="chip" onclick="chipSearch('tab-qa','memory',this)">Memory</button>
+    <button class="chip" onclick="chipSearch('tab-qa','performance',this)">Performance</button>
+    <button class="chip" onclick="chipSearch('tab-qa','worker',this)">Web Workers</button>
+    <button class="chip" onclick="chipSearch('tab-qa','typescript',this)">TypeScript</button>
+    <button class="chip" onclick="chipSearch('tab-qa','tree shaking',this)">Tree shaking</button>
+    <button class="chip" onclick="chipSearch('tab-qa','test',this)">Testing</button>
+    <button class="chip" onclick="chipSearch('tab-qa','security',this)">Security</button>
+    <button class="chip" onclick="chipSearch('tab-qa','csp',this)">CSP</button>
+  </div>
+
+  <!-- CORE LANGUAGE Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core language</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">Explain closures and a real use case.</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A closure is a function plus the lexical environment it was created in — it keeps access to outer variables after the outer function has returned.</p>
+        <ul>
+          <li>Each call creates a fresh environment, so state is private and per-instance</li>
+          <li>Powers data privacy, memoization, currying, debounce/throttle timers, module state</li>
+          <li>Watch the loop trap: <code>var</code> shares one binding; <code>let</code> creates one per iteration</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">How is <code>this</code> determined?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>By <strong>how a function is called</strong>, not where it's defined — except arrows.</p>
+        <ul>
+          <li><code>obj.fn()</code> → <code>this = obj</code>; plain <code>fn()</code> → <code>undefined</code> (strict) / global</li>
+          <li><code>new</code> → a fresh object; <code>call</code>/<code>apply</code>/<code>bind</code> set it explicitly</li>
+          <li>Arrows have no own <code>this</code> — they capture the enclosing scope's, ideal for callbacks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title"><code>==</code> vs <code>===</code>, and how does coercion work?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>===</code> never coerces — compares type and value; always prefer it</li>
+          <li><code>==</code> applies abstract equality: converts operands (string↔number, objects via <code>valueOf</code>/<code>toString</code>)</li>
+          <li>The one safe loose check is <code>== null</code> — matches both <code>null</code> and <code>undefined</code></li>
+          <li>Falsy set: <code>false 0 '' null undefined NaN 0n</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">Prototypal inheritance vs classical?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Objects link to other objects via <code>[[Prototype]]</code>; a missed lookup walks the chain until found or <code>null</code>.</p>
+        <ul>
+          <li><code>class</code> is sugar — methods live on <code>Class.prototype</code>, shared by all instances</li>
+          <li>No copying like classical inheritance — instances delegate to the prototype at lookup time</li>
+          <li><code>Object.create(proto)</code> sets the link directly; <code>Object.getPrototypeOf</code> reads it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">Difference between <code>var</code>, <code>let</code>, and <code>const</code>?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>var</code>: function-scoped, hoisted to <code>undefined</code>, leaks out of blocks</li>
+          <li><code>let</code>/<code>const</code>: block-scoped, hoisted into the <strong>TDZ</strong> — access before declaration throws</li>
+          <li><code>const</code> binding can't be reassigned, but the referenced object is still mutable</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">Shallow vs deep copy — how do you clone safely?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Assignment copies the <strong>reference</strong> — both names point at one object</li>
+          <li>Shallow: spread <code>{...o}</code> / <code>Object.assign</code> — nested objects still shared</li>
+          <li>Deep: <code>structuredClone(o)</code> (handles cycles, Maps, Dates); JSON round-trip drops functions/undefined</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">What are the pitfalls of using closures?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Memory:</strong> a closure pins everything in its scope — large objects can't be collected while it lives</li>
+          <li><strong>Loop trap:</strong> <code>var</code> shares one binding, so callbacks see the final value (use <code>let</code>)</li>
+          <li><strong>Stale values:</strong> a closure captures the variable, not a snapshot — it sees later mutations</li>
+          <li>Accidental retention of DOM nodes via event handlers → leaks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">Typical use case for anonymous functions?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>One-off callbacks: <code>arr.map(x =&gt; x * 2)</code>, event handlers, <code>setTimeout</code></li>
+          <li>IIFEs for a private scope; returned closures from factories</li>
+          <li>Trade-off: no name = worse stack traces — name them when reused or recursive</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">What issues can hoisting cause?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>var</code> reads <code>undefined</code> before its assignment instead of erroring — masks bugs</li>
+          <li><code>let</code>/<code>const</code> in the <strong>TDZ</strong> throw <code>ReferenceError</code> if touched early</li>
+          <li>Function declarations are fully hoisted — calling before definition works, which can hide ordering mistakes</li>
+          <li>Fix: declare at top of scope, prefer <code>let</code>/<code>const</code>, enable lint rules</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">What is data binding?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Keeping the UI and underlying state in sync.</p>
+        <ul>
+          <li><strong>One-way:</strong> state → view; UI re-renders when data changes (React, vanilla store pattern)</li>
+          <li><strong>Two-way:</strong> view ↔ state; input edits also update the model (Angular <code>ngModel</code>, Vue <code>v-model</code>)</li>
+          <li>Vanilla: bind via an observable store + subscription, or <code>Proxy</code>/getters-setters to react to writes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">Pros and cons of TypeScript over JavaScript?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Pros:</strong> catches type errors at compile time, better autocomplete/refactors, self-documenting APIs, safer large-team codebases</li>
+          <li><strong>Cons:</strong> build step + compile time, learning curve, type definitions for some libs, types erased at runtime (no runtime safety)</li>
+          <li>It's a superset — valid JS is valid TS; adopt incrementally</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">When would you use <code>document.write()</code>?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Almost never in modern code. It writes directly to the document stream during parsing.</p>
+        <ul>
+          <li>Called <strong>after</strong> load it wipes the entire page (reopens the document)</li>
+          <li>Blocks parsing, breaks with async/deferred scripts, an XSS vector</li>
+          <li>Use <code>textContent</code> / <code>append</code> / DOM APIs instead — legitimate uses are limited to legacy ad/snippet injection</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ASYNC Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Async &amp; the event loop</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">Walk through the event loop.</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>JS is single-threaded. When the call stack empties, the loop runs <strong>one macrotask</strong>, then drains <strong>all microtasks</strong>, then lets the browser render — and repeats.</p>
+        <ul>
+          <li>Macrotasks: timers, I/O, DOM events — one per tick</li>
+          <li>Microtasks: promise callbacks, <code>queueMicrotask</code>, <code>MutationObserver</code> — fully drained first</li>
+          <li>Long sync work blocks everything — offload to a Web Worker</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">What logs, and why?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>console.log(1);
+setTimeout(() =&gt; console.log(4));
+Promise.resolve().then(() =&gt; console.log(3));
+console.log(2);
+// 1, 2, 3, 4</code></pre>
+        <ul>
+          <li>Sync runs first (1, 2), microtask (promise → 3) beats the macrotask (timer → 4)</li>
+          <li>A <code>setTimeout(…, 0)</code> still waits behind every queued microtask</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">Run async tasks in parallel vs series?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// series — slow, each awaits the prior
+const a = await getA();
+const b = await getB();
+
+// parallel — kick off, then await
+const [a, b] = await Promise.all([getA(), getB()]);</code></pre>
+        <ul>
+          <li><code>Promise.all</code> fails fast; <code>allSettled</code> keeps every result; <code>race</code>/<code>any</code> for first</li>
+          <li><code>await</code> inside <code>forEach</code> does <strong>not</strong> wait — use <code>for...of</code> or <code>Promise.all(map)</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">Debounce vs throttle — when each?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Debounce:</strong> fire only after activity <em>stops</em> for N ms — search-as-you-type, resize, autosave</li>
+          <li><strong>Throttle:</strong> fire at most once per N ms — scroll, mousemove, drag</li>
+          <li>Both store the timer id in a closure; cancel with <code>clearTimeout</code> on teardown</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">How do you cancel an in-flight fetch?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const ctrl = new AbortController();
+fetch(url, { signal: ctrl.signal });
+ctrl.abort(); // rejects with AbortError</code></pre>
+        <ul>
+          <li>One <code>signal</code> can cancel many fetches and listeners at once</li>
+          <li>Essential for stale-request races (typeahead) and component teardown</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">Explain the microtask queue.</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A separate, higher-priority queue from the macrotask queue. After each macrotask, the engine <strong>drains the entire microtask queue</strong> before rendering or running the next macrotask.</p>
+        <ul>
+          <li>Sources: promise <code>.then</code>/<code>catch</code>/<code>finally</code>, <code>await</code> continuations, <code>queueMicrotask</code>, <code>MutationObserver</code></li>
+          <li>Microtasks added while draining run in the same pass — an endless chain can <strong>starve</strong> rendering and timers</li>
+          <li>That's why a resolved promise callback beats <code>setTimeout(…, 0)</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">24</span>
+        <span class="card-title">How does async/await simplify async code?</span>
+        <span class="tag tag-async">Async</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Syntactic sugar over promises — write asynchronous code that reads sequentially.</p>
+        <ul>
+          <li>Flattens <code>.then()</code> chains and escapes callback nesting</li>
+          <li><code>try/catch</code> handles rejections like normal synchronous errors</li>
+          <li><code>await</code> pauses the function, not the thread — the event loop keeps running</li>
+          <li>Pitfall: sequential awaits run in series — use <code>Promise.all</code> for independent work</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PATTERNS & PERF Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Patterns &amp; performance</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">What is event delegation and why use it?</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Bind <strong>one</strong> listener on a common ancestor and let events bubble up — map the real target with <code>e.target.closest()</code>.</p>
+        <ul>
+          <li>Fewer listeners = less memory; works for dynamically added nodes with no rebinding</li>
+          <li>Relies on the bubble phase; stop with <code>stopPropagation</code> when needed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">Common causes of memory leaks?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Listeners, intervals, and subscriptions never removed — keep nodes alive</li>
+          <li>Detached DOM nodes still referenced from JS can't be collected</li>
+          <li>Unbounded caches / closures holding large objects</li>
+          <li>Fixes: clean up on teardown, <code>WeakMap</code>/<code>WeakSet</code> for object-keyed metadata, <code>AbortController</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">How would you implement state management with no framework?</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>function createStore(state) {
+  const subs = new Set();
+  return {
+    get: () =&gt; state,
+    set(patch) { state = { ...state, ...patch };
+      subs.forEach(fn =&gt; fn(state)); },
+    subscribe(fn) { subs.add(fn);
+      return () =&gt; subs.delete(fn); }
+  };
+}</code></pre>
+        <ul>
+          <li>Single source of truth + observer pattern; treat state as immutable so diffs are detectable</li>
+          <li>Keep derived data computed, not stored</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">How do you avoid layout thrash on DOM updates?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Reading layout (<code>offsetWidth</code>, <code>getBoundingClientRect</code>) forces a <strong>reflow</strong> — batch all reads, then all writes</li>
+          <li>Build offscreen with a <code>DocumentFragment</code>, insert once</li>
+          <li>Schedule visual work in <code>requestAnimationFrame</code>; prefer <code>classList</code> over inline styles</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">How do you keep a heavy computation from freezing the UI?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Move CPU-bound work to a <strong>Web Worker</strong> — runs off the main thread, posts results back</li>
+          <li>Or chunk the work across event-loop ticks (<code>setTimeout</code> / <code>requestIdleCallback</code>)</li>
+          <li>Cache results (memoize) and lazy-load with <code>IntersectionObserver</code> / dynamic <code>import()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">25</span>
+        <span class="card-title">Common performance bottlenecks in JS apps?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Layout thrash — interleaved DOM reads/writes forcing reflows</li>
+          <li>Long synchronous tasks blocking the main thread (parse, big loops)</li>
+          <li>Large/unsplit bundles and render-blocking scripts → slow load</li>
+          <li>Memory leaks, unthrottled scroll/resize handlers, excessive re-renders</li>
+          <li>Profile with DevTools Performance/Memory before optimizing</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOOLING, TESTING & SECURITY Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Tooling, testing &amp; security</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">26</span>
+        <span class="card-title">What are polyfills for?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Code that implements a modern API on engines that lack it, so you can use new features while supporting older browsers.</p>
+        <ul>
+          <li>Feature-detect, then define the missing API (e.g. <code>fetch</code>, <code>Promise</code>, <code>Array.flat</code>)</li>
+          <li>Ship conditionally (<code>core-js</code> + <code>@babel/preset-env</code> targets) so modern browsers aren't bloated</li>
+          <li>Differs from a transpiler, which rewrites <em>syntax</em> rather than adding APIs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">27</span>
+        <span class="card-title">Benefits of a module bundler?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Combines many modules into few files → fewer network requests</li>
+          <li>Minification, transpilation, tree shaking, code splitting</li>
+          <li>Resolves <code>node_modules</code>, handles non-JS assets (CSS, images)</li>
+          <li>Cache-busting via content hashes; dev server with HMR</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">28</span>
+        <span class="card-title">What is tree shaking?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Dead-code elimination at bundle time — unused <code>export</code>s are dropped from the output.</p>
+        <ul>
+          <li>Relies on <strong>static</strong> ESM <code>import</code>/<code>export</code> (analyzable at build time)</li>
+          <li>Needs side-effect-free modules — flag with <code>"sideEffects": false</code> in package.json</li>
+          <li>CommonJS <code>require</code> is dynamic, so it generally can't be shaken</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">29</span>
+        <span class="card-title">Unit vs integration vs end-to-end testing?</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Unit:</strong> one function/module in isolation, deps mocked — fast, many (Jest, Vitest)</li>
+          <li><strong>Integration:</strong> several units together (e.g. component + store + API) — catches wiring bugs</li>
+          <li><strong>E2E:</strong> the real app in a browser, user flows start to finish — slow, few (Playwright, Cypress)</li>
+          <li>Testing pyramid: many unit, fewer integration, fewest E2E</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">30</span>
+        <span class="card-title">Tools/techniques to find security vulnerabilities?</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Dependency scanning:</strong> <code>npm audit</code>, Snyk, Dependabot for known CVEs</li>
+          <li><strong>Static analysis (SAST):</strong> ESLint security plugins, CodeQL, Semgrep</li>
+          <li><strong>Dynamic/DAST:</strong> OWASP ZAP, Burp Suite against the running app</li>
+          <li>Code review for XSS (<code>innerHTML</code>), injection, secrets, unsafe <code>eval</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">31</span>
+        <span class="card-title">What is Content Security Policy (CSP)?</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>An HTTP response header (or meta tag) that whitelists which sources the browser may load scripts, styles, images, etc. from — a strong defense against <strong>XSS</strong>.</p>
+        <pre><code>Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' https://cdn.example.com</code></pre>
+        <ul>
+          <li>Blocks inline scripts and unknown origins, so injected payloads won't execute</li>
+          <li>Prefer nonces/hashes over <code>'unsafe-inline'</code>; start in <code>Report-Only</code> mode to tune</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="no-results" id="noResultsQa">No matches — try another keyword.</p>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function clearSearchUI(panel) {
+    const input = panel.querySelector('.search-input');
+    if (input) input.value = '';
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    const nr = panel.querySelector('.no-results');
+    if (nr) nr.style.display = 'none';
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = c.getAttribute(attr) === tag;
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(match));
+    });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  const PANEL_CFG = {
+    'tab-cheatsheet': { grid: '.grid', noRes: 'noResultsCheatsheet', input: 'searchCheatsheet' },
+    'tab-qa':         { grid: '.qa-grid', noRes: 'noResultsQa', input: 'searchQa' }
+  };
+
+  function searchPanel(panelId, raw) {
+    const cfg = PANEL_CFG[panelId];
+    const panel = document.getElementById(panelId);
+    const term = raw.trim().toLowerCase();
+    // reset category filter highlight — search spans all categories
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach((b, i) => b.classList.toggle('active', i === 1));
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = !term || c.textContent.toLowerCase().includes(term);
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', !!term && match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(!!term && match));
+      if (match) any = true;
+    });
+    panel.querySelectorAll(cfg.grid).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    document.getElementById(cfg.noRes).style.display = (term && !any) ? 'block' : 'none';
+  }
+
+  function chipSearch(panelId, term, el) {
+    const cfg = PANEL_CFG[panelId];
+    const input = document.getElementById(cfg.input);
+    const wasActive = el.classList.contains('active');
+    if (wasActive) { input.value = ''; searchPanel(panelId, ''); }
+    else { input.value = term; searchPanel(panelId, term); el.classList.add('active'); }
+  }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TypeScript Interview Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+
+  .section-label:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+
+  .grid.collapsed { display: none; }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-hooks       { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-performance { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-patterns    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-ecosystem   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-internals   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+    }
+    .card-body code { background: #2a2a28; }
+    .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>TypeScript interview cheatsheet</h1>
+    <p>Type system, generics, advanced types, and tooling</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Fundamentals</button>
+    <button class="btn" onclick="filterBy('hooks')">Type system</button>
+    <button class="btn" onclick="filterBy('performance')">Generics</button>
+    <button class="btn" onclick="filterBy('patterns')">Advanced</button>
+    <button class="btn" onclick="filterBy('ecosystem')">Tooling</button>
+  </div>
+<main class="page">
+
+  <!-- FUNDAMENTALS -->
+  <button class="section-label" data-section="core" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Fundamentals</button>
+  <div class="grid" data-section="core">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧱</div>
+        <span class="card-title">Structural typing</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>TypeScript types are compatible by <strong>shape</strong>, not by name (unlike Java/C#'s nominal typing). If two types have the same members, they're interchangeable — "duck typing".</p>
+        <ul>
+          <li>An object with extra properties still satisfies a narrower type (except fresh object literals — excess property checks)</li>
+          <li><strong>Brand/nominal trick:</strong> add a phantom field like <code>{ readonly __brand: 'UserId' }</code> to force distinct types</li>
+          <li>Types are erased at compile time — zero runtime cost, no reflection</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🅰️</div>
+        <span class="card-title">type vs interface</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>interface:</strong> declaration merging, <code>extends</code>, best for object/class contracts and public APIs</li>
+          <li><strong>type:</strong> can alias unions, tuples, primitives, mapped & conditional types — anything, not just objects</li>
+          <li>Both support intersection-style composition; interface uses <code>extends</code>, type uses <code>&amp;</code></li>
+          <li>Default to <code>interface</code> for objects; reach for <code>type</code> when you need union/computed types</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">❓</div>
+        <span class="card-title">any vs unknown vs never</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>any:</strong> disables checking — anything goes, infects whatever it touches. Avoid</li>
+          <li><strong>unknown:</strong> top type — accepts anything but must be narrowed before use. The safe <code>any</code></li>
+          <li><strong>never:</strong> bottom type — no value possible. Return type of throwing/infinite functions; result of impossible unions</li>
+          <li>Exhaustiveness check: assign the remaining value to <code>never</code> in a <code>default</code> to catch unhandled cases at compile time</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔒</div>
+        <span class="card-title">Literal types & const</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A literal type is a single exact value, e.g. <code>'GET'</code> or <code>42</code>. Combine with unions for finite sets.</p>
+        <ul>
+          <li><code>let</code> widens to <code>string</code>; <code>const</code> keeps the literal type</li>
+          <li><strong><code>as const</code>:</strong> freezes an object/array to its narrowest readonly literal type</li>
+          <li>Great for discriminants, enums-without-enum, and exhaustive switches</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🎯</div>
+        <span class="card-title">Type narrowing & guards</span>
+        <span class="tag tag-core">Fundamentals</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Control-flow narrowing:</strong> <code>typeof</code>, <code>instanceof</code>, <code>in</code>, truthiness, equality</li>
+          <li><strong>Discriminated unions:</strong> a shared literal field (<code>kind</code>) lets TS narrow the whole object</li>
+          <li><strong>User-defined guard:</strong> <code>function isCat(a): a is Cat</code> — a predicate return type</li>
+          <li><strong>Assertion functions:</strong> <code>function assert(c): asserts c</code> narrows after the call</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TYPE SYSTEM -->
+  <button class="section-label" data-section="hooks" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Type system</button>
+  <div class="grid" data-section="hooks">
+
+    <div class="card open" data-tag="hooks">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">➕</div>
+        <span class="card-title">Union & intersection types</span>
+        <span class="tag tag-hooks">Type system</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Union <code>A | B</code>:</strong> value is one of the members — you may only access common members until narrowed</li>
+          <li><strong>Intersection <code>A &amp; B</code>:</strong> value has all members of both — used for mixins/composition</li>
+          <li>Union of objects with conflicting fields can collapse to <code>never</code> when intersected</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="hooks">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧮</div>
+        <span class="card-title">Built-in utility types</span>
+        <span class="tag tag-hooks">Type system</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>Partial&lt;T&gt;</code> / <code>Required&lt;T&gt;</code> — toggle optionality</li>
+          <li><code>Pick&lt;T,K&gt;</code> / <code>Omit&lt;T,K&gt;</code> — select or drop keys</li>
+          <li><code>Record&lt;K,V&gt;</code> — map of keys to a value type</li>
+          <li><code>Readonly&lt;T&gt;</code>, <code>ReturnType&lt;F&gt;</code>, <code>Parameters&lt;F&gt;</code>, <code>Awaited&lt;P&gt;</code>, <code>NonNullable&lt;T&gt;</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="hooks">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗝️</div>
+        <span class="card-title">keyof, typeof & indexed access</span>
+        <span class="tag tag-hooks">Type system</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong><code>keyof T</code>:</strong> union of T's property names</li>
+          <li><strong><code>typeof x</code>:</strong> (in type position) the type of a runtime value</li>
+          <li><strong>Indexed access <code>T[K]</code>:</strong> the type of a property — e.g. <code>User['id']</code></li>
+          <li>Combine: <code>typeof config</code> + <code>keyof typeof config</code> to derive types from data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="hooks">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔢</div>
+        <span class="card-title">enum vs union of literals</span>
+        <span class="tag tag-hooks">Type system</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>enum:</strong> emits runtime code; numeric enums are reverse-mapped and not type-safe at edges</li>
+          <li><strong>const enum:</strong> inlined, no runtime object — but breaks with isolatedModules/bundlers</li>
+          <li><strong>Preferred:</strong> union of string literals or <code>as const</code> object — zero runtime, fully structural</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GENERICS -->
+  <button class="section-label" data-section="performance" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Generics</button>
+  <div class="grid" data-section="performance">
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🧬</div>
+        <span class="card-title">Generic basics & inference</span>
+        <span class="tag tag-performance">Generics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Generics parameterize types over other types — write once, keep the relationship between input and output. <code>function id&lt;T&gt;(x: T): T</code>.</p>
+        <ul>
+          <li>TS usually <strong>infers</strong> type args from usage — rarely pass them explicitly</li>
+          <li>Preserve relationships: <code>map&lt;T,U&gt;(a: T[], f: (t: T) =&gt; U): U[]</code></li>
+          <li>Default type params: <code>&lt;T = string&gt;</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⛓️</div>
+        <span class="card-title">Constraints with extends</span>
+        <span class="tag tag-performance">Generics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Constrain:</strong> <code>&lt;T extends { id: number }&gt;</code> limits what T can be while keeping the specific type</li>
+          <li><strong>Key-safe access:</strong> <code>get&lt;T, K extends keyof T&gt;(o: T, k: K): T[K]</code></li>
+          <li>Without a constraint you can only treat T as <code>unknown</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🗺️</div>
+        <span class="card-title">Mapped types</span>
+        <span class="tag tag-performance">Generics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Transform every property of a type: <code>{ [K in keyof T]: ... }</code>. Most utility types are mapped types.</p>
+        <ul>
+          <li>Modifiers: add/remove <code>readonly</code> and <code>?</code> with <code>+</code>/<code>-</code> (e.g. <code>-readonly</code>, <code>-?</code>)</li>
+          <li><strong>Key remapping:</strong> <code>{ [K in keyof T as `get${Capitalize&lt;...&gt;}`]: ... }</code></li>
+          <li>Combine with conditional types to filter keys</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔤</div>
+        <span class="card-title">Template literal types</span>
+        <span class="tag tag-performance">Generics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Build string types: <code>type Route = `/users/${string}`</code></li>
+          <li>Combine with unions to generate combinations: <code>`${Method} ${Path}`</code></li>
+          <li>Intrinsics: <code>Uppercase</code>, <code>Lowercase</code>, <code>Capitalize</code>, <code>Uncapitalize</code></li>
+          <li>Powers typed event names, CSS props, and API path helpers</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADVANCED -->
+  <button class="section-label" data-section="patterns" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Advanced types</button>
+  <div class="grid" data-section="patterns">
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔀</div>
+        <span class="card-title">Conditional types & infer</span>
+        <span class="tag tag-patterns">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>T extends U ? X : Y</code> — pick a branch by type relationship. <code>infer</code> captures a type inside the condition.</p>
+        <ul>
+          <li><code>type Element&lt;T&gt; = T extends (infer U)[] ? U : never</code></li>
+          <li><strong>Distributive:</strong> over a naked union type, the condition applies to each member separately</li>
+          <li>Wrap in tuple <code>[T] extends [U]</code> to disable distribution</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🏷️</div>
+        <span class="card-title">Discriminated unions</span>
+        <span class="tag tag-patterns">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A union where each member shares a literal <strong>discriminant</strong> field. The idiomatic way to model state in TS.</p>
+        <ul>
+          <li><code>{ status: 'loading' } | { status: 'success'; data: T } | { status: 'error'; err: E }</code></li>
+          <li>Switching on the discriminant narrows the rest of the object automatically</li>
+          <li>Add a <code>never</code> default case for compile-time exhaustiveness</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">⚠️</div>
+        <span class="card-title">Type assertions & non-null</span>
+        <span class="tag tag-patterns">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong><code>as T</code>:</strong> tells the compiler to trust you — no runtime check, can lie. Use sparingly</li>
+          <li><strong><code>!</code> non-null:</strong> asserts value isn't null/undefined — same risk</li>
+          <li>Prefer narrowing or validation (zod, guards) over assertions</li>
+          <li><code>satisfies</code> validates a value against a type <em>without</em> widening it — safer than <code>as</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🌀</div>
+        <span class="card-title">Variance & function types</span>
+        <span class="tag tag-patterns">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Function params are <strong>contravariant</strong> (under <code>strictFunctionTypes</code>); returns are covariant</li>
+          <li>Method params are checked bivariantly (legacy) — a known soundness hole</li>
+          <li>Array/object mutability makes covariance unsafe — hence <code>readonly</code> matters</li>
+          <li>Overloads vs union params: overloads give precise per-shape return types</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOOLING -->
+  <button class="section-label" data-section="ecosystem" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Tooling &amp; config</button>
+  <div class="grid" data-section="ecosystem">
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⚙️</div>
+        <span class="card-title">tsconfig essentials</span>
+        <span class="tag tag-ecosystem">Tooling</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong><code>strict</code>:</strong> turns on the whole safety suite — always on for new code</li>
+          <li><code>noUncheckedIndexedAccess</code> adds <code>undefined</code> to index lookups — catches real bugs</li>
+          <li><code>target</code> / <code>module</code> / <code>moduleResolution</code> drive emit and import resolution</li>
+          <li><code>paths</code> + <code>baseUrl</code> for aliases; <code>skipLibCheck</code> to speed up builds</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🛡️</div>
+        <span class="card-title">strictNullChecks</span>
+        <span class="tag tag-ecosystem">Tooling</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>With it on, <code>null</code> and <code>undefined</code> are <strong>not</strong> assignable to other types — you must handle them explicitly.</p>
+        <ul>
+          <li>Optional chaining <code>?.</code> and nullish coalescing <code>??</code> are your tools</li>
+          <li>Eliminates the most common class of runtime errors</li>
+          <li>Part of <code>strict</code>; turning it off is a major safety regression</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📦</div>
+        <span class="card-title">Declaration files & modules</span>
+        <span class="tag tag-ecosystem">Tooling</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong><code>.d.ts</code>:</strong> types-only files; ship with libraries or via <code>@types/*</code> (DefinitelyTyped)</li>
+          <li><code>declare module</code> to type untyped packages or non-JS imports</li>
+          <li><code>declaration: true</code> emits <code>.d.ts</code> for your own library</li>
+          <li>ESM vs CJS interop driven by <code>esModuleInterop</code> / <code>verbatimModuleSyntax</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔌</div>
+        <span class="card-title">Runtime validation</span>
+        <span class="tag tag-ecosystem">Tooling</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Types vanish at runtime, so external data (API responses, forms, env) is unverified. Validate at the boundary.</p>
+        <ul>
+          <li><strong>zod / valibot / io-ts:</strong> define a schema, get a parser <em>and</em> an inferred type</li>
+          <li><code>z.infer&lt;typeof schema&gt;</code> keeps types and validation in sync — single source of truth</li>
+          <li>Never trust <code>JSON.parse</code> as a typed value — it's <code>any</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Collapse all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('types')">Types</button>
+    <button class="btn" onclick="qaFilter('generics')">Generics</button>
+    <button class="btn" onclick="qaFilter('advanced')">Advanced</button>
+    <button class="btn" onclick="qaFilter('config')">Config</button>
+  </div>
+
+  <!-- CORE Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core questions</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What problem does TypeScript solve?</span>
+        <span class="tag tag-internals">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Adds a static type system on top of JavaScript, catching whole classes of bugs at compile time and powering editor tooling.</p>
+        <ul>
+          <li>Types are checked then <strong>erased</strong> — output is plain JS, no runtime cost</li>
+          <li>Better autocomplete, refactors, and self-documenting APIs</li>
+          <li>It's a superset: valid JS is valid TS</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="types">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">Difference between any and unknown?</span>
+        <span class="tag tag-internals">Types</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>any</code> opts out of type checking — assignable to/from anything, unsafe</li>
+          <li><code>unknown</code> accepts any value but forbids using it until you narrow</li>
+          <li>Use <code>unknown</code> for values of uncertain type (e.g. <code>catch</code>, parsed JSON)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="types">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">type vs interface — when to use which?</span>
+        <span class="tag tag-internals">Types</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>interface</code>: object shapes, classes, declaration merging, library public APIs</li>
+          <li><code>type</code>: unions, tuples, primitives, mapped/conditional types</li>
+          <li>Functionally overlap for plain objects; pick by capability needed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="types">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">What is a discriminated union?</span>
+        <span class="tag tag-internals">Types</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A union of object types sharing a common literal field. Switching on that field narrows the whole object, enabling type-safe state modeling and exhaustiveness checks.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GENERICS Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Generics &amp; advanced</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="generics">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">Why use generics?</span>
+        <span class="tag tag-internals">Generics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>To write reusable code that preserves the relationship between input and output types instead of falling back to <code>any</code>.</p>
+        <ul>
+          <li>Constrain with <code>extends</code> to require capabilities</li>
+          <li>TS infers type args from arguments in most cases</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="generics">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">What does the infer keyword do?</span>
+        <span class="tag tag-internals">Generics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Inside a conditional type, <code>infer</code> declares a type variable captured from the matched position — e.g. extracting an array's element type or a function's return type.</p>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">What is a mapped type?</span>
+        <span class="tag tag-internals">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A type that builds a new type by iterating over keys: <code>{ [K in keyof T]: ... }</code>. Most utility types (<code>Partial</code>, <code>Readonly</code>, <code>Record</code>) are mapped types; modifiers and key remapping add power.</p>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">as vs satisfies?</span>
+        <span class="tag tag-internals">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>as</code>: unchecked assertion — forces a type, can be wrong, widens</li>
+          <li><code>satisfies</code>: checks the value conforms to a type but keeps its narrow inferred type</li>
+          <li>Prefer <code>satisfies</code> for config objects — safety without losing literals</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONFIG Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Config &amp; tooling</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="config">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">What does strict mode enable?</span>
+        <span class="tag tag-internals">Config</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A bundle of flags: <code>strictNullChecks</code>, <code>noImplicitAny</code>, <code>strictFunctionTypes</code>, <code>strictBindCallApply</code>, <code>alwaysStrict</code>, and more. Recommended for all new projects.</p>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="config">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">Do types exist at runtime?</span>
+        <span class="tag tag-internals">Config</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>No — types are erased during compilation. For runtime checks you must use <code>typeof</code>/<code>instanceof</code> guards or a validation library (zod, valibot) at data boundaries.</p>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="config">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">enum vs union of string literals?</span>
+        <span class="tag tag-internals">Config</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Enums emit runtime objects; numeric enums have unsafe reverse maps</li>
+          <li>String-literal unions / <code>as const</code> objects are zero-runtime and fully structural</li>
+          <li>Most teams prefer the union approach</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="config">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">How do you type third-party JS libraries?</span>
+        <span class="tag tag-internals">Config</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Install community types from <code>@types/*</code> (DefinitelyTyped)</li>
+          <li>Or write a local <code>.d.ts</code> with <code>declare module 'pkg'</code></li>
+          <li>As a last resort, <code>any</code> with a TODO — but minimize the surface</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = c.getAttribute(attr) === tag;
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(match));
+    });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>

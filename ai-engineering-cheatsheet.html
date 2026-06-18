@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Engineering Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fbf3e1;
+    --accent-amber-text: #7a5208;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; border-radius: var(--radius); }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title { font-size: 0.85rem; font-weight: 500; flex: 1; line-height: 1.35; color: var(--text); }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-llm     { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-rag     { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-vector  { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-agents  { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-mcp     { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-prod    { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+
+  .chevron { font-size: 0.75rem; color: var(--text-faint); transition: transform 0.2s; flex-shrink: 0; }
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body { display: none; padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
+  .card.open .card-body { display: block; }
+
+  .card-body p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; margin-top: 0.75rem; }
+  .card-body ul { margin-top: 0.75rem; padding-left: 1rem; display: flex; flex-direction: column; gap: 5px; }
+  .card-body li { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; }
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #f0f0ee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .card-body pre {
+    margin-top: 0.75rem;
+    background: #f0f0ee;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .card-body pre code { background: none; padding: 0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #43330b;
+      --accent-amber-text: #e8c069;
+    }
+    .card-body code, .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* search + keyword chips */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .qa-page .search-wrap, .qa-page-filters { max-width: 900px; }
+  .search-input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qa-page .chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>AI engineering cheatsheet</h1>
+    <p>LLMs, RAG, vector databases, agents, MCP &amp; production — for mid/senior AI engineers</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+<div class="filters">
+  <button class="btn" id="toggleAll">Collapse all</button>
+  <button class="btn active" onclick="filterAll()">All</button>
+  <button class="btn" onclick="filterBy('llm')">LLM</button>
+  <button class="btn" onclick="filterBy('rag')">RAG</button>
+  <button class="btn" onclick="filterBy('vector')">Vector DBs</button>
+  <button class="btn" onclick="filterBy('agents')">Agents</button>
+  <button class="btn" onclick="filterBy('mcp')">MCP</button>
+  <button class="btn" onclick="filterBy('prod')">Production</button>
+</div>
+
+<div class="search-wrap">
+  <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search keywords — chunking, HNSW, reranking, prompt injection…" oninput="searchPanel('tab-cheatsheet', this.value)">
+</div>
+<div class="chips">
+  <span class="chips-label">Quick:</span>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','rag',this)">RAG</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','chunk',this)">Chunking</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','rerank',this)">Reranking</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','embedding',this)">Embeddings</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','hnsw',this)">HNSW</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','quantiz',this)">Quantization</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','hallucinat',this)">Hallucination</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','agent',this)">Agents</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','react',this)">ReAct</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','tool call',this)">Tool calling</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','mcp',this)">MCP</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','prompt injection',this)">Prompt injection</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','eval',this)">Evaluation</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','latency',this)">Latency</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','fine-tun',this)">Fine-tuning</button>
+</div>
+
+<main class="page">
+
+  <!-- LLM FOUNDATIONS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>LLM foundations</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🤖</div>
+        <span class="card-title">Transformers &amp; attention</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>LLMs are decoder-only transformers that predict the next token. <strong>Self-attention</strong> lets every token weigh every other token, capturing long-range context in parallel.</p>
+        <ul>
+          <li>Q·K scores → softmax → weighted sum of V; multi-head runs it in parallel subspaces</li>
+          <li>Positional encodings inject order (RoPE in modern models)</li>
+          <li>Cost is O(n²) in sequence length — the reason context windows are bounded</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🪙</div>
+        <span class="card-title">Tokens &amp; the context window</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Models read/write <strong>tokens</strong> (~¾ of a word). The context window caps input + output tokens per call.</p>
+        <ul>
+          <li>Cost and latency scale with token count — trim prompts, summarize history</li>
+          <li>"Lost in the middle": models attend best to the start/end of long contexts</li>
+          <li>Long context ≠ free RAG — relevant retrieval still beats dumping everything</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌡️</div>
+        <span class="card-title">Sampling: temperature, top-p, top-k</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Temperature:</strong> scales logits — low = deterministic/factual, high = creative/random</li>
+          <li><strong>top-p (nucleus):</strong> sample from the smallest set of tokens summing to probability p</li>
+          <li><strong>top-k:</strong> restrict to the k most likely tokens</li>
+          <li>For extraction/agents use temp ≈ 0; for brainstorming raise it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">✍️</div>
+        <span class="card-title">Prompt engineering</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Zero/few-shot:</strong> add examples to steer format and behavior</li>
+          <li><strong>Chain-of-thought:</strong> "think step by step" for reasoning tasks</li>
+          <li>System prompt sets role/constraints; put instructions before data, delimit clearly</li>
+          <li>Be explicit about output schema; show, don't just tell</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧭</div>
+        <span class="card-title">Prompting vs RAG vs fine-tuning</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Prompting:</strong> cheapest, fastest — try first</li>
+          <li><strong>RAG:</strong> inject fresh/proprietary <em>knowledge</em> at query time — best for facts that change</li>
+          <li><strong>Fine-tuning:</strong> teach <em>behavior/format/style</em> or a domain skill — not for adding facts</li>
+          <li>Often combined: fine-tune tone + RAG for knowledge</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📐</div>
+        <span class="card-title">Embeddings</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Embeddings map text (or images) to dense vectors where <strong>geometric proximity ≈ semantic similarity</strong>.</p>
+        <ul>
+          <li>Power semantic search, RAG retrieval, clustering, dedup, classification</li>
+          <li>Pick a model by domain + dimension + cost; normalize for cosine</li>
+          <li>Query and document embeddings must come from the <strong>same</strong> model</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧱</div>
+        <span class="card-title">Structured output &amp; function calling</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Force the model to emit valid JSON matching a schema — the backbone of tool use and agents.</p>
+        <ul>
+          <li>Use native structured-output / JSON mode or constrained decoding (grammars)</li>
+          <li>Validate against the schema; retry with the error message on failure</li>
+          <li>Function/tool calling = the model picks a tool + fills typed arguments</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">👻</div>
+        <span class="card-title">Hallucinations &amp; grounding</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A hallucination is fluent but unsupported/false output — the model fills gaps with plausible text.</p>
+        <ul>
+          <li><strong>Ground</strong> answers in retrieved sources (RAG) and cite them</li>
+          <li>Instruct "say I don't know if not in context"; lower temperature</li>
+          <li>Verify with a faithfulness check / LLM-as-judge against the source</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RAG -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Retrieval-Augmented Generation</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔎</div>
+        <span class="card-title">The RAG pipeline</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Combine an LLM with a retrieval system so answers are grounded in external, current data.</p>
+        <ul>
+          <li><strong>Index (offline):</strong> load → chunk → embed → store in a vector DB</li>
+          <li><strong>Query (online):</strong> embed query → retrieve top-k → (rerank) → stuff context → generate</li>
+          <li>Cuts hallucination, adds fresh/proprietary knowledge without retraining</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">✂️</div>
+        <span class="card-title">Chunking strategies</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Split documents so each chunk is retrievable and self-contained. Chunk size is a core tuning knob.</p>
+        <ul>
+          <li><strong>Fixed / sliding window</strong> with overlap — simple, preserves boundary context</li>
+          <li><strong>Recursive / structural</strong> — split on headings, paragraphs, code blocks</li>
+          <li><strong>Semantic</strong> — break where embedding similarity drops</li>
+          <li>Too big = noisy/diluted; too small = lost context. Add metadata per chunk</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧲</div>
+        <span class="card-title">Dense, sparse &amp; hybrid retrieval</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Dense:</strong> embedding similarity — captures meaning/synonyms</li>
+          <li><strong>Sparse (BM25/keyword):</strong> exact terms, rare tokens, codes, names</li>
+          <li><strong>Hybrid:</strong> run both, fuse with Reciprocal Rank Fusion — best recall</li>
+          <li>Dense misses exact IDs; sparse misses paraphrases — hybrid covers both</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🏅</div>
+        <span class="card-title">Reranking</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A second stage that reorders candidates with a <strong>cross-encoder</strong> — it reads query + chunk together for far better relevance than vector distance.</p>
+        <ul>
+          <li>Retrieve a wide top-k (e.g. 50) cheaply, rerank to the best 3–5</li>
+          <li>Reduces noise in the context → fewer hallucinations, better answers</li>
+          <li>Cost: an extra model call per candidate — keep the rerank set small</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🚀</div>
+        <span class="card-title">Advanced RAG techniques</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Query rewriting / expansion</strong> and <strong>HyDE</strong> (embed a hypothetical answer)</li>
+          <li><strong>Multi-query</strong> + fusion; <strong>MMR</strong> for diverse, non-redundant passages</li>
+          <li><strong>Contextual / parent-document</strong> retrieval; small-to-big chunking</li>
+          <li><strong>Agentic / graph RAG</strong> for multi-hop questions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📊</div>
+        <span class="card-title">RAG evaluation</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Evaluate retrieval and generation separately. The <strong>RAG triad</strong> (Ragas):</p>
+        <ul>
+          <li><strong>Context relevance:</strong> was retrieved data actually useful?</li>
+          <li><strong>Faithfulness / groundedness:</strong> does the answer stay within the sources?</li>
+          <li><strong>Answer relevance:</strong> does it answer the question?</li>
+          <li>Retrieval metrics: recall@k, precision@k, MRR, NDCG against a golden set</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VECTOR DATABASES -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Vector databases</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🗄️</div>
+        <span class="card-title">What a vector DB does</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Stores embeddings + metadata and serves <strong>approximate nearest neighbor (ANN)</strong> search at scale — brute-force O(n) doesn't survive millions of vectors.</p>
+        <ul>
+          <li>Indexes trade a little recall for huge speed/memory gains</li>
+          <li>Examples: Pinecone, Qdrant, Weaviate, Milvus, pgvector, Chroma</li>
+          <li>Supports metadata filtering, upserts, hybrid search</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🕸️</div>
+        <span class="card-title">HNSW index</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Hierarchical Navigable Small World — a multi-layer proximity graph. Search greedily hops from sparse top layers down to dense lower layers.</p>
+        <ul>
+          <li>Fast, high recall — the general-purpose default</li>
+          <li>Knobs: <code>M</code> (edges/node), <code>efConstruction</code>, <code>efSearch</code> (recall vs latency)</li>
+          <li>Downside: high memory; expensive to rebuild on heavy churn</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🗂️</div>
+        <span class="card-title">IVF &amp; product quantization</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>IVF:</strong> k-means clusters vectors; search only the nearest <code>nprobe</code> cells — less memory than HNSW, needs a training step</li>
+          <li><strong>PQ (quantization):</strong> split a vector into sub-vectors, encode each via a 256-entry codebook → ~8 bits each, big compression (e.g. 64:1)</li>
+          <li>Combine (IVF-PQ) for billion-scale; trades recall for memory</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📏</div>
+        <span class="card-title">Distance metrics</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Cosine:</strong> angular similarity — standard for text embeddings</li>
+          <li><strong>Dot product:</strong> cosine on normalized vectors; sensitive to magnitude</li>
+          <li><strong>Euclidean (L2):</strong> straight-line distance</li>
+          <li>Match the metric the embedding model was trained with; normalize for cosine</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🏷️</div>
+        <span class="card-title">Metadata filtering</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Combine semantic search with structured filters (tenant, date, source, ACL).</p>
+        <ul>
+          <li>Essential for multi-tenant isolation and freshness/permission scoping</li>
+          <li><strong>Pre-filter</strong> (filter then search) vs <strong>post-filter</strong> — pre-filter avoids empty results</li>
+          <li>Store rich metadata at index time — you can't filter on what you didn't keep</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📈</div>
+        <span class="card-title">Scaling &amp; memory</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Memory blows up with dimension × count — use <strong>quantization</strong> (PQ/scalar/binary) and smaller embedding dims</li>
+          <li>Shard / partition by namespace; offload cold vectors to disk (DiskANN)</li>
+          <li>Tune <code>efSearch</code>/<code>nprobe</code> to trade recall for latency under load</li>
+          <li>Re-embedding the whole corpus on a model change is the real scaling cost</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AGENTS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Agents &amp; orchestration</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔄</div>
+        <span class="card-title">The agent loop (ReAct)</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Industry moved from linear chains (A→B→C) to cyclic agents: <strong>Think → Act → Observe → repeat</strong> until a goal is met.</p>
+        <ul>
+          <li>The LLM reasons, picks a tool, reads the result, then decides the next step</li>
+          <li>Dynamic — adapts to tool outputs instead of a fixed script</li>
+          <li>Needs a stop condition: max steps, budget, or a "final answer" tool</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🛠️</div>
+        <span class="card-title">Tool calling &amp; error handling</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The agent's hands. Reliability hinges on valid structured args and graceful failure.</p>
+        <ul>
+          <li>Clear tool names + typed schemas + good descriptions drive correct selection</li>
+          <li>On API error, feed the error back so the model <strong>reflects</strong> and retries</li>
+          <li>Validate args, set timeouts/retries with backoff, cap retries to avoid loops</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧠</div>
+        <span class="card-title">Planning &amp; memory</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Planning:</strong> decompose a goal into subtasks (plan-and-execute, ReAct, tree search)</li>
+          <li><strong>Short-term memory:</strong> the running context / scratchpad</li>
+          <li><strong>Long-term memory:</strong> vector store of past facts, retrieved on demand</li>
+          <li>Summarize or trim history to stay within the context window</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">👥</div>
+        <span class="card-title">Multi-agent systems</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Specialized agents (planner, researcher, coder, critic) coordinated by an orchestrator</li>
+          <li>Patterns: supervisor/worker, hierarchical, debate/critic loops</li>
+          <li>Pros: separation of concerns, focused prompts/tools</li>
+          <li>Cons: latency, cost, error propagation — only when one agent isn't enough</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧰</div>
+        <span class="card-title">Frameworks</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>LangGraph:</strong> graph/state-machine control, cycles, checkpoints — fine-grained control</li>
+          <li><strong>LlamaIndex:</strong> data/RAG-centric workflows and indices</li>
+          <li><strong>CrewAI / AutoGen:</strong> role-based multi-agent orchestration</li>
+          <li>Choose by how much explicit control vs convenience you need</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🚧</div>
+        <span class="card-title">Loop control &amp; guardrails</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Give agency without letting the agent spin forever or go off the rails.</p>
+        <ul>
+          <li>Hard limits: max steps, token/$ budget, wall-clock timeout</li>
+          <li>Loop detection (repeated action/state), human-in-the-loop approval for risky tools</li>
+          <li>Sandbox tool side effects; allow-list actions; validate every output</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MCP & INTEGRATION -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>MCP &amp; integration</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="mcp">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔌</div>
+        <span class="card-title">What is MCP?</span>
+        <span class="tag tag-mcp">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Model Context Protocol — an open standard ("USB-C for AI") for connecting LLM apps to tools and data through a uniform interface.</p>
+        <ul>
+          <li>A tool provider builds <strong>one</strong> MCP server, reachable by Claude, ChatGPT, Gemini, Copilot…</li>
+          <li>Replaces N×M custom integrations with a shared protocol</li>
+          <li>Client (host app) ↔ server (capabilities) over a defined transport</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mcp">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧩</div>
+        <span class="card-title">MCP primitives</span>
+        <span class="tag tag-mcp">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Tools</strong> — model-controlled actions (function calls)</li>
+          <li><strong>Resources</strong> — application-controlled data/context</li>
+          <li><strong>Prompts</strong> — user-controlled reusable templates</li>
+          <li><strong>Sampling</strong> — server asks the host's model to generate</li>
+          <li>Lifecycle: initialize → capability negotiation → operation → shutdown</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mcp">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⚖️</div>
+        <span class="card-title">MCP vs function calling</span>
+        <span class="tag tag-mcp">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Function calling:</strong> a model output structure for one call in one request — no resources/prompts/state</li>
+          <li><strong>MCP:</strong> a persistent, discoverable connection exposing many primitives + server→client channels</li>
+          <li>MCP often <em>uses</em> function calling under the hood to invoke tools</li>
+          <li>Use MCP for reusable, multi-tool integrations; raw function calling for a single bespoke call</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mcp">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🚚</div>
+        <span class="card-title">Transports</span>
+        <span class="tag tag-mcp">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>stdio:</strong> local server as a subprocess — fast, simple</li>
+          <li><strong>Streamable HTTP:</strong> current remote standard (replaced the deprecated HTTP+SSE)</li>
+          <li>Messages are JSON-RPC 2.0</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mcp">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🛡️</div>
+        <span class="card-title">MCP security</span>
+        <span class="tag tag-mcp">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>No protocol-level taint tracking — the model can't tell user instructions from instructions hidden in fetched data.</p>
+        <ul>
+          <li>Risks: indirect prompt injection, tool-name shadowing, cross-tenant leakage, auto-run RCE, OAuth gaps</li>
+          <li>Treat resource content as untrusted; sanitize/length-limit tool descriptions</li>
+          <li>Least-privilege scopes, human approval for destructive tools, vet third-party servers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mcp">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔗</div>
+        <span class="card-title">Integration patterns</span>
+        <span class="tag tag-mcp">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Wrap internal APIs/DBs as MCP servers for reuse across agents</li>
+          <li>Keep tools coarse and purposeful — fewer, well-described tools beat dozens of micro-tools</li>
+          <li>Version schemas; return structured errors the model can act on</li>
+          <li>Gateway/registry pattern to manage many servers + auth centrally</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PRODUCTION -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Production &amp; LLMOps</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🧪</div>
+        <span class="card-title">Evaluation &amp; LLM-as-judge</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Build a golden eval set; run it in CI to catch prompt/model regressions</li>
+          <li><strong>LLM-as-judge:</strong> a strong model scores outputs (correctness, faithfulness, tone)</li>
+          <li>Watch judge bias (position, verbosity); calibrate against human labels</li>
+          <li>Offline evals + online A/B + user feedback (thumbs, edits)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">⏱️</div>
+        <span class="card-title">Latency optimization</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Stream</strong> tokens for perceived speed; show partial output</li>
+          <li>Smaller/faster models for easy steps; route by difficulty</li>
+          <li>Parallelize retrieval + tool calls; trim prompt/context tokens</li>
+          <li>Semantic + prompt caching; speculative decoding where available</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">💰</div>
+        <span class="card-title">Cost optimization</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Model routing / cascades:</strong> cheap model first, escalate only when needed</li>
+          <li><strong>Caching</strong> (exact + semantic) and prompt-caching of static context</li>
+          <li>Shrink prompts, cap output tokens, batch where possible</li>
+          <li>Distill or fine-tune a small model for high-volume narrow tasks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">📡</div>
+        <span class="card-title">Observability &amp; tracing</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Trace every step: prompt, retrieved chunks, tool calls, tokens, latency, cost</li>
+          <li>Tools: LangSmith, Langfuse, Phoenix, OpenTelemetry GenAI</li>
+          <li>Log inputs/outputs to debug failures and build eval datasets</li>
+          <li>Alert on latency, error rate, cost, and quality drift</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🔐</div>
+        <span class="card-title">Prompt injection &amp; safety</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Untrusted text (user input, retrieved docs, tool output) can carry instructions that hijack the model — the top LLM security risk.</p>
+        <ul>
+          <li>Separate instructions from data; treat retrieved content as untrusted</li>
+          <li>Least-privilege tools, output validation, human approval for sensitive actions</li>
+          <li>Guardrails: input/output filters, PII redaction, moderation, allow-lists</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🔁</div>
+        <span class="card-title">Lifecycle &amp; data flywheel</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Version prompts, models, and indices; canary new versions behind evals</li>
+          <li>Capture production traces → curate → improve evals/fine-tunes (flywheel)</li>
+          <li>Monitor drift (data, embeddings, model deprecations) and plan re-embeds</li>
+          <li>Fallbacks: retries, secondary model/provider, graceful degradation</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+<p class="no-results" id="noResultsCheatsheet">No matches — try another keyword.</p>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Collapse all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('llm')">LLM</button>
+    <button class="btn" onclick="qaFilter('rag')">RAG</button>
+    <button class="btn" onclick="qaFilter('vector')">Vector</button>
+    <button class="btn" onclick="qaFilter('agents')">Agents &amp; MCP</button>
+    <button class="btn" onclick="qaFilter('prod')">Production</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchQa" placeholder="🔍 Search questions — chunking, HNSW, agents, evaluation…" oninput="searchPanel('tab-qa', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="chipSearch('tab-qa','rag',this)">RAG</button>
+    <button class="chip" onclick="chipSearch('tab-qa','chunk',this)">Chunking</button>
+    <button class="chip" onclick="chipSearch('tab-qa','rerank',this)">Reranking</button>
+    <button class="chip" onclick="chipSearch('tab-qa','hnsw',this)">HNSW</button>
+    <button class="chip" onclick="chipSearch('tab-qa','quantiz',this)">Quantization</button>
+    <button class="chip" onclick="chipSearch('tab-qa','embedding',this)">Embeddings</button>
+    <button class="chip" onclick="chipSearch('tab-qa','agent',this)">Agents</button>
+    <button class="chip" onclick="chipSearch('tab-qa','mcp',this)">MCP</button>
+    <button class="chip" onclick="chipSearch('tab-qa','tool call',this)">Tool calling</button>
+    <button class="chip" onclick="chipSearch('tab-qa','hallucinat',this)">Hallucination</button>
+    <button class="chip" onclick="chipSearch('tab-qa','eval',this)">Evaluation</button>
+    <button class="chip" onclick="chipSearch('tab-qa','prompt injection',this)">Prompt injection</button>
+    <button class="chip" onclick="chipSearch('tab-qa','latency',this)">Latency</button>
+    <button class="chip" onclick="chipSearch('tab-qa','cost',this)">Cost</button>
+    <button class="chip" onclick="chipSearch('tab-qa','fine-tun',this)">Fine-tuning</button>
+  </div>
+
+  <!-- LLM Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>LLMs &amp; prompting</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is RAG and why use it over fine-tuning?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>RAG retrieves relevant external data at query time and feeds it to the LLM as context, grounding the answer.</p>
+        <ul>
+          <li>Adds <strong>fresh/proprietary knowledge</strong> with no retraining; cite sources; cuts hallucination</li>
+          <li>Fine-tuning teaches behavior/format, not facts — and is costly to keep current</li>
+          <li>Update knowledge by re-indexing, not retraining</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">Prompting vs RAG vs fine-tuning — when each?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Prompt</strong> first — cheapest, instant iteration</li>
+          <li><strong>RAG</strong> when the model needs knowledge it doesn't have or that changes</li>
+          <li><strong>Fine-tune</strong> for consistent style/format, a narrow skill, or to shrink a small model</li>
+          <li>They compose: fine-tuned tone + RAG knowledge + good prompting</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">How do temperature and top-p affect output?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Temperature</strong> sharpens/flattens the probability distribution — low = deterministic, high = diverse</li>
+          <li><strong>top-p</strong> samples from the smallest token set covering probability p (nucleus)</li>
+          <li>Use ~0 for extraction/agents/classification; raise for creative tasks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">How do you get reliable structured JSON from an LLM?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Use native structured output / JSON mode or constrained decoding (grammar)</li>
+          <li>Provide an explicit schema + an example; keep it flat where possible</li>
+          <li>Validate against the schema and <strong>retry with the error</strong> on failure</li>
+          <li>Lower temperature for determinism</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">What causes hallucinations and how do you reduce them?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Model predicts plausible text when it lacks grounded knowledge</li>
+          <li>Ground in retrieved sources (RAG), require citations, instruct "say I don't know"</li>
+          <li>Lower temperature; verify faithfulness with an LLM-as-judge against the source</li>
+          <li>Better retrieval + reranking removes the gaps it would otherwise fill</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">What are embeddings and how do you choose a model?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Dense vectors where distance ≈ semantic similarity; basis of retrieval</li>
+          <li>Choose by domain fit, dimension (memory/cost), max input length, MTEB scores</li>
+          <li>Query + docs must use the same model; match the DB's distance metric</li>
+          <li>Changing the model means re-embedding the whole corpus</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RAG Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>RAG</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">Walk through a RAG pipeline end to end.</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Offline:</strong> load docs → chunk → embed → store with metadata in a vector DB</li>
+          <li><strong>Online:</strong> embed query → (hybrid) retrieve top-k → rerank → assemble context</li>
+          <li>Generate a grounded answer with citations; log traces for eval</li>
+          <li>Tune chunking, k, reranker, and the prompt as separate levers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">Compare chunking strategies and their tradeoffs.</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Fixed/sliding-window with overlap: simple, keeps boundary context</li>
+          <li>Recursive/structural: respects headings, paragraphs, code</li>
+          <li>Semantic: split where meaning shifts — better coherence, more compute</li>
+          <li>Too large dilutes relevance; too small loses context. Tune to the embedding model + query type</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">Dense vs sparse vs hybrid retrieval?</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Dense (embeddings): semantic match, handles synonyms/paraphrase</li>
+          <li>Sparse (BM25): exact keywords, IDs, rare terms</li>
+          <li>Hybrid fuses both (RRF) → best recall; dense alone misses exact tokens</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">What is reranking and why add it?</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A cross-encoder scores each (query, chunk) pair jointly, far more accurately than vector distance.</p>
+        <ul>
+          <li>Retrieve a wide top-k cheaply, rerank down to the best few</li>
+          <li>Less noise in context → better, more faithful answers</li>
+          <li>Adds latency/cost per candidate — keep the rerank set small</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">How do you evaluate a RAG system?</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Separate retrieval (recall@k, precision@k, MRR, NDCG) from generation quality</li>
+          <li><strong>RAG triad</strong> (Ragas): context relevance, faithfulness, answer relevance</li>
+          <li>Build a golden Q/A set; add LLM-as-judge; run in CI to catch regressions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rag">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">Retrieval quality is poor — how do you debug it?</span>
+        <span class="tag tag-rag">RAG</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Inspect retrieved chunks first — is the right passage even in the top-k?</li>
+          <li>If not retrieved: fix chunking, try hybrid search, query rewriting/HyDE, raise k</li>
+          <li>If retrieved but ignored: add reranking, trim noise, fix the prompt</li>
+          <li>Check embedding-model/metric mismatch and stale index</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VECTOR DB Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Vector databases</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">HNSW vs IVF — when would you choose each?</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>HNSW:</strong> graph index, fast + high recall, memory-hungry — default for low-latency search</li>
+          <li><strong>IVF:</strong> cluster-based, lower memory, needs training — good for huge static datasets</li>
+          <li>IVF-PQ for billion-scale on a memory budget; tune <code>efSearch</code>/<code>nprobe</code> for recall</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">Explain product quantization.</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Compress vectors by splitting each into sub-vectors and encoding every sub-vector with a small trained codebook (e.g. 256 entries → 8 bits).</p>
+        <ul>
+          <li>Big memory savings (e.g. 64:1) so billions of vectors fit in RAM</li>
+          <li>Approximate distances from codes — trades some recall for footprint</li>
+          <li>Often paired with IVF (IVF-PQ)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">Your vector DB uses too much memory / won't scale to millions. Fix?</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Quantize (PQ / scalar / binary) and reduce embedding dimension</li>
+          <li>Switch HNSW → IVF-PQ; offload cold vectors to disk (DiskANN)</li>
+          <li>Shard/partition by namespace; pre-filter on metadata to shrink the search</li>
+          <li>Tune <code>efSearch</code>/<code>nprobe</code> to trade recall for latency/memory</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">Which distance metric should you use?</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Text embeddings: <strong>cosine</strong> (angle), or dot product on normalized vectors</li>
+          <li>Euclidean when magnitude matters</li>
+          <li>Always match the metric the embedding model was trained for — mismatch wrecks recall</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="vector">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">Search quality crashed after deploying a new embedding model. Why?</span>
+        <span class="tag tag-vector">Vector</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Embedding drift:</strong> queries are embedded with the new model but the index still holds old-model vectors — different spaces, meaningless distances.</p>
+        <ul>
+          <li>Re-embed the entire corpus with the new model before switching queries</li>
+          <li>Do it as a versioned, blue/green index swap; validate recall on a golden set first</li>
+          <li>Never mix embeddings from two models in one index</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AGENTS & MCP Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Agents &amp; MCP</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">Explain the agent loop (ReAct).</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A cycle: the model <strong>reasons</strong>, <strong>acts</strong> (calls a tool), <strong>observes</strong> the result, and repeats until done.</p>
+        <ul>
+          <li>Beats fixed chains because it adapts to tool outputs</li>
+          <li>Needs explicit stop conditions and a final-answer path</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">How do you give an agent agency without infinite loops?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Hard caps: max steps, token/$ budget, wall-clock timeout</li>
+          <li>Detect repeated actions/states and break; require a final-answer tool</li>
+          <li>Human-in-the-loop approval for risky/irreversible actions</li>
+          <li>Constrain the toolset; validate each step's output</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">How does tool calling handle errors and retries?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Validate the model's structured args before executing</li>
+          <li>On failure, return the <strong>error message</strong> to the model so it reflects and adjusts</li>
+          <li>Timeouts + exponential backoff; cap retries to avoid loops</li>
+          <li>Idempotency / confirmation for side-effecting tools</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">Single agent vs multi-agent — how do you decide?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Start single-agent — simpler, cheaper, easier to debug</li>
+          <li>Go multi-agent when tasks are separable (planner/researcher/critic) or need isolated tools/prompts</li>
+          <li>Cost: more latency, tokens, and failure surface from inter-agent handoffs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">What is MCP and why does it matter?</span>
+        <span class="tag tag-agents">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Model Context Protocol — an open standard for connecting LLM apps to tools/data ("USB-C for AI").</p>
+        <ul>
+          <li>Build one MCP server, reach every major client — no N×M integrations</li>
+          <li>Exposes tools, resources, and prompts over a standard transport</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">MCP vs plain function calling?</span>
+        <span class="tag tag-agents">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Function calling: a one-shot model output structure — no resources, prompts, or state</li>
+          <li>MCP: a persistent, discoverable connection with multiple primitives + server→client channels</li>
+          <li>Use MCP for reusable multi-tool integrations; function calling for a single bespoke call</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="agents">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">24</span>
+        <span class="card-title">What are the security risks of MCP?</span>
+        <span class="tag tag-agents">MCP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>No taint tracking — indirect <strong>prompt injection</strong> via resource/tool content</li>
+          <li>Tool-name shadowing, cross-tenant leakage, auto-run RCE, OAuth gaps</li>
+          <li>Defenses: treat fetched content as untrusted, sanitize tool descriptions, least-privilege scopes, approve destructive tools, vet third-party servers</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PRODUCTION Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Production &amp; evaluation</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">25</span>
+        <span class="card-title">How do you evaluate an LLM application in production?</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Golden eval set run in CI; offline metrics + online A/B + user feedback</li>
+          <li>LLM-as-judge for open-ended quality (correctness, faithfulness, tone)</li>
+          <li>Mind judge bias (position/verbosity); calibrate to human labels</li>
+          <li>Trace and log everything to grow the eval set over time</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">26</span>
+        <span class="card-title">How do you keep latency low (e.g. under 800ms)?</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Stream tokens; route easy steps to smaller/faster models</li>
+          <li>Parallelize retrieval + tool calls; cut prompt/context tokens</li>
+          <li>Semantic + prompt caching; cap output length</li>
+          <li>Avoid deep agent loops on the hot path; precompute where possible</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">27</span>
+        <span class="card-title">How do you reduce LLM API cost at scale?</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Model cascades: cheap model first, escalate only when needed</li>
+          <li>Caching (exact + semantic), prompt caching of static context</li>
+          <li>Shrink prompts, cap outputs, batch requests</li>
+          <li>Distill/fine-tune a small model for high-volume narrow tasks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">28</span>
+        <span class="card-title">What is prompt injection and how do you defend against it?</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Malicious instructions hidden in user input or retrieved/tool data that hijack the model — the top LLM security risk.</p>
+        <ul>
+          <li>Separate instructions from data; treat all external content as untrusted</li>
+          <li>Least-privilege tools, output validation, human approval for sensitive actions</li>
+          <li>Input/output guardrails: filters, PII redaction, moderation, allow-lists</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">29</span>
+        <span class="card-title">What do you log/trace for an LLM system?</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Full trace: prompt, retrieved chunks, tool calls, tokens, latency, cost, model version</li>
+          <li>Inputs/outputs for debugging and to build eval datasets</li>
+          <li>Tools: LangSmith, Langfuse, Phoenix, OpenTelemetry GenAI</li>
+          <li>Alert on latency, error rate, cost, and quality drift</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="prod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">30</span>
+        <span class="card-title">How do you handle model/version upgrades safely?</span>
+        <span class="tag tag-prod">Prod</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Version prompts, models, and indices together</li>
+          <li>Canary behind the eval set + A/B before full rollout</li>
+          <li>Keep a fallback model/provider; watch for behavior/format drift</li>
+          <li>Plan re-embeds when the embedding model changes</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="no-results" id="noResultsQa">No matches — try another keyword.</p>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = c.getAttribute(attr) === tag;
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(match));
+    });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  const PANEL_CFG = {
+    'tab-cheatsheet': { grid: '.grid', noRes: 'noResultsCheatsheet', input: 'searchCheatsheet' },
+    'tab-qa':         { grid: '.qa-grid', noRes: 'noResultsQa', input: 'searchQa' }
+  };
+
+  function clearSearchUI(panel) {
+    const input = panel.querySelector('.search-input');
+    if (input) input.value = '';
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    const nr = panel.querySelector('.no-results');
+    if (nr) nr.style.display = 'none';
+  }
+
+  function searchPanel(panelId, raw) {
+    const cfg = PANEL_CFG[panelId];
+    const panel = document.getElementById(panelId);
+    const term = raw.trim().toLowerCase();
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach((b, i) => b.classList.toggle('active', i === 1));
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = !term || c.textContent.toLowerCase().includes(term);
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', !!term && match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(!!term && match));
+      if (match) any = true;
+    });
+    panel.querySelectorAll(cfg.grid).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    document.getElementById(cfg.noRes).style.display = (term && !any) ? 'block' : 'none';
+  }
+
+  function chipSearch(panelId, term, el) {
+    const cfg = PANEL_CFG[panelId];
+    const input = document.getElementById(cfg.input);
+    const wasActive = el.classList.contains('active');
+    if (wasActive) { input.value = ''; searchPanel(panelId, ''); }
+    else { input.value = term; searchPanel(panelId, term); el.classList.add('active'); }
+  }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>
