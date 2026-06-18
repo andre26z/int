@@ -256,6 +256,12 @@
   .chip:hover { border-color: var(--border-hover); color: var(--text); }
   .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
   .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+  /* concept definition banner shown when a quick chip is active */
+  .concept-banner { max-width: 1200px; margin: 0 auto 1.5rem; padding: 14px 18px; border: 1px solid var(--border); border-left: 3px solid var(--text); border-radius: 8px; background: var(--bg); display: none; }
+  .qa-page .concept-banner { max-width: 900px; }
+  .concept-banner.show { display: block; }
+  .concept-banner .concept-term { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .concept-banner .concept-def { font-size: 0.82rem; line-height: 1.5; color: var(--text-muted); }
 </style>
 </head>
 <body>
@@ -280,6 +286,7 @@
   <button class="btn" onclick="filterBy('dom')">DOM &amp; events</button>
   <button class="btn" onclick="filterBy('async')">Async &amp; loop</button>
   <button class="btn" onclick="filterBy('patterns')">Patterns</button>
+  <button class="btn" onclick="filterBy('perf')">Performance</button>
   <button class="btn" onclick="filterBy('ui')">UI &amp; apps</button>
   <button class="btn" onclick="filterBy('traps')">Traps</button>
 </div>
@@ -305,6 +312,7 @@
   <button class="chip" onclick="chipSearch('tab-cheatsheet','memory',this)">Memory leaks</button>
   <button class="chip" onclick="chipSearch('tab-cheatsheet','tree shaking',this)">Tree shaking</button>
 </div>
+<div class="concept-banner" id="conceptCheatsheet" role="status"></div>
 
 <main class="page">
 
@@ -1148,6 +1156,117 @@ const y = 2
 
   </div>
 
+  <!-- PERFORMANCE -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Performance</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">⚡</div>
+        <span class="card-title">Why pure (vanilla) JavaScript?</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>"Pure JS" = no framework, no runtime library shipped to the browser. The fastest code is the code you never send.</p>
+        <ul>
+          <li><strong>Zero framework overhead:</strong> no virtual DOM diffing, no hydration, no runtime — the browser runs your code directly</li>
+          <li><strong>Smaller bundle:</strong> nothing to download, parse, and execute before the page is interactive — big win for TTI and LCP</li>
+          <li><strong>No abstraction tax:</strong> you touch the DOM and platform APIs directly instead of through layers</li>
+          <li><strong>Trade-off:</strong> you give up the structure, reactivity, and ecosystem a framework provides — fine for small/static UI, costly for large apps</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">📦</div>
+        <span class="card-title">Bundle size &amp; the cost of JS</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>JS is the most expensive byte: it must be downloaded, parsed, compiled, then executed — often on slow mobile CPUs.</p>
+        <ul>
+          <li><strong>Tree shaking:</strong> static ES <code>import</code>/<code>export</code> let bundlers drop unused exports</li>
+          <li><strong>Code splitting:</strong> <code>import()</code> lazy-loads chunks only when needed</li>
+          <li><strong>Minify + compress:</strong> minify, then serve gzip/brotli</li>
+          <li>Prefer platform APIs over a dependency for small tasks (e.g. <code>fetch</code>, <code>Intl</code>, <code>URL</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🖼️</div>
+        <span class="card-title">Keep the main thread free</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>One thread runs JS, layout, and paint. Long tasks block input — that is jank.</p>
+        <ul>
+          <li><strong>Batch DOM work:</strong> read then write; avoid layout thrashing (read-write-read-write forces reflows)</li>
+          <li><strong>Defer non-critical work:</strong> <code>requestIdleCallback</code>, <code>setTimeout</code>, or chunk loops</li>
+          <li><strong>Offload heavy CPU:</strong> Web Workers run off the main thread</li>
+          <li><strong>Animate cheap properties:</strong> <code>transform</code>/<code>opacity</code> stay on the compositor</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">⏱️</div>
+        <span class="card-title">Debounce, throttle &amp; rendering</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Rapid events (scroll, resize, input) can fire hundreds of times a second. Rate-limit the handlers.</p>
+        <ul>
+          <li><strong>Debounce:</strong> run after a quiet pause (search-as-you-type)</li>
+          <li><strong>Throttle:</strong> run at most once per interval (scroll position)</li>
+          <li><strong>rAF:</strong> sync visual updates to the frame with <code>requestAnimationFrame</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🧠</div>
+        <span class="card-title">Memory &amp; leaks</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The GC reclaims unreachable objects. Leaks = things still reachable that you forgot.</p>
+        <ul>
+          <li>Remove event listeners and timers when tearing down</li>
+          <li>Watch detached DOM nodes held by closures</li>
+          <li>Bound caches; consider <code>WeakMap</code>/<code>WeakRef</code> for keyed-by-object data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">📊</div>
+        <span class="card-title">Profile before optimising</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Guessing wastes effort. Measure, change one thing, measure again.</p>
+        <ul>
+          <li><strong>Core Web Vitals:</strong> LCP (load), INP (responsiveness), CLS (stability)</li>
+          <li><strong>Tools:</strong> Chrome DevTools Performance panel, Lighthouse, <code>performance.now()</code>, <code>PerformanceObserver</code></li>
+          <li>Optimise the bottleneck, not what feels slow</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
 </main>
 <p class="no-results" id="noResultsCheatsheet">No matches — try another keyword.</p>
 </div><!-- /tab-cheatsheet -->
@@ -1185,6 +1304,7 @@ const y = 2
     <button class="chip" onclick="chipSearch('tab-qa','security',this)">Security</button>
     <button class="chip" onclick="chipSearch('tab-qa','csp',this)">CSP</button>
   </div>
+  <div class="concept-banner" id="conceptQa" role="status"></div>
 
   <!-- CORE LANGUAGE Q&A -->
   <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core language</button>
@@ -1767,6 +1887,8 @@ ctrl.abort(); // rejects with AbortError</code></pre>
     const input = panel.querySelector('.search-input');
     if (input) input.value = '';
     panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    const cb = panel.querySelector('.concept-banner');
+    if (cb) { cb.classList.remove('show'); cb.innerHTML = ''; }
     const nr = panel.querySelector('.no-results');
     if (nr) nr.style.display = 'none';
   }
@@ -1807,9 +1929,48 @@ ctrl.abort(); // rejects with AbortError</code></pre>
   function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
 
   const PANEL_CFG = {
-    'tab-cheatsheet': { grid: '.grid', noRes: 'noResultsCheatsheet', input: 'searchCheatsheet' },
-    'tab-qa':         { grid: '.qa-grid', noRes: 'noResultsQa', input: 'searchQa' }
+    'tab-cheatsheet': { grid: '.grid', noRes: 'noResultsCheatsheet', input: 'searchCheatsheet', concept: 'conceptCheatsheet' },
+    'tab-qa':         { grid: '.qa-grid', noRes: 'noResultsQa', input: 'searchQa', concept: 'conceptQa' }
   };
+
+  // term passed by each quick chip -> { title, def } shown at top of column
+  const CONCEPT_DEFS = {
+    'closure':      { title: 'Closures', def: 'A function bundled with references to its surrounding lexical scope. It keeps access to outer variables even after the outer function returns — the basis for private state, partial application, and memoization.' },
+    'this':         { title: 'this', def: '<code>this</code> is the call-site context, not where a function is defined. It depends on how the function is called: method call, plain call, <code>call</code>/<code>apply</code>/<code>bind</code>, <code>new</code>, or the enclosing scope for arrow functions.' },
+    'prototype':    { title: 'Prototypes', def: 'Every object links to a prototype object; property lookups walk this prototype chain until found or it hits <code>null</code>. It is how JS does inheritance and how <code>class</code> methods are shared.' },
+    'event loop':   { title: 'Event loop', def: 'The mechanism that lets single-threaded JS stay non-blocking. It runs the call stack to empty, then drains the microtask queue, then takes one macrotask (timer, I/O), and repeats.' },
+    'microtask':    { title: 'Microtasks', def: 'High-priority callbacks (Promise <code>.then</code>, <code>queueMicrotask</code>, <code>MutationObserver</code>). The entire microtask queue is flushed after each task and before the next render or macrotask.' },
+    'promise':      { title: 'Promises', def: 'An object representing a future value in one of three states: pending, fulfilled, or rejected. It enables chaining with <code>.then</code>/<code>.catch</code> instead of nested callbacks.' },
+    'async':        { title: 'async / await', def: 'Syntactic sugar over promises. <code>async</code> functions return a promise; <code>await</code> pauses the function until a promise settles, letting asynchronous code read like synchronous code.' },
+    'hoist':        { title: 'Hoisting', def: 'Declarations are conceptually moved to the top of their scope before execution. <code>var</code> and function declarations are hoisted (var initialized to <code>undefined</code>); <code>let</code>/<code>const</code> are hoisted but stay in the temporal dead zone until declared.' },
+    'coercion':     { title: 'Type coercion', def: 'Implicit conversion between types during operations (e.g. <code>==</code>, <code>+</code> with a string). Understanding the abstract equality and to-primitive rules avoids surprising bugs; prefer <code>===</code>.' },
+    'generator':    { title: 'Generators', def: 'Functions declared with <code>function*</code> that can pause and resume via <code>yield</code>, producing a sequence of values lazily. They underpin iterators and custom iteration protocols.' },
+    'memoiz':       { title: 'Memoization', def: 'Caching a function’s results keyed by its arguments so repeated calls with the same inputs return instantly instead of recomputing. A classic use of closures.' },
+    'module':       { title: 'Modules', def: 'ES modules (<code>import</code>/<code>export</code>) give each file its own scope and a static dependency graph resolved before execution — enabling tree shaking and explicit dependencies.' },
+    'debounce':     { title: 'Debounce', def: 'A wrapper that delays running a function until a quiet period has elapsed since the last call. Used to limit rapid-fire events like keystrokes or resize. (Throttle instead caps the rate.)' },
+    'memory':       { title: 'Memory leaks', def: 'Memory the GC cannot reclaim because it is still reachable: lingering listeners, timers, detached DOM nodes, or unbounded caches/closures holding references longer than needed.' },
+    'tree shaking': { title: 'Tree shaking', def: 'Dead-code elimination during bundling. By analysing static ES module imports, bundlers drop exports that are never used, shrinking the final bundle.' },
+    'performance':  { title: 'Performance', def: 'Keeping work off the main thread and minimising layout/paint: batch DOM writes, avoid synchronous reflows, defer non-critical work, and measure with the Performance API before optimising.' },
+    'worker':       { title: 'Web Workers', def: 'Background threads that run scripts off the main thread, communicating via <code>postMessage</code>. They keep the UI responsive during CPU-heavy work but share no DOM access.' },
+    'typescript':   { title: 'TypeScript', def: 'A typed superset of JavaScript that adds static types checked at compile time, then erased to plain JS. It catches type errors early and improves tooling and refactoring.' },
+    'test':         { title: 'Testing', def: 'Verifying behaviour automatically: unit tests for isolated logic, integration tests for collaborating parts, and e2e for user flows. Good tests are fast, deterministic, and behaviour-focused.' },
+    'security':     { title: 'Security', def: 'Defending against web threats like XSS, CSRF, and injection. Core habits: escape/encode output, validate input, use HttpOnly/SameSite cookies, and apply a Content Security Policy.' },
+    'csp':          { title: 'Content Security Policy (CSP)', def: 'An HTTP response header that whitelists which sources of scripts, styles, and other resources the browser may load — a strong defence-in-depth measure against XSS.' }
+  };
+
+  function showConcept(panelId, term) {
+    const el = document.getElementById(PANEL_CFG[panelId].concept);
+    if (!el) return;
+    const c = CONCEPT_DEFS[term];
+    if (c) {
+      el.innerHTML = '<div class="concept-term">' + c.title + '</div><div class="concept-def">' + c.def + '</div>';
+      el.classList.add('show');
+    } else {
+      el.classList.remove('show');
+      el.innerHTML = '';
+    }
+  }
+  function hideConcept(panelId) { showConcept(panelId, null); }
 
   function searchPanel(panelId, raw) {
     const cfg = PANEL_CFG[panelId];
@@ -1818,6 +1979,7 @@ ctrl.abort(); // rejects with AbortError</code></pre>
     // reset category filter highlight — search spans all categories
     panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach((b, i) => b.classList.toggle('active', i === 1));
     panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    hideConcept(panelId);
     let any = false;
     panel.querySelectorAll('.card').forEach(c => {
       const match = !term || c.textContent.toLowerCase().includes(term);
@@ -1840,8 +2002,8 @@ ctrl.abort(); // rejects with AbortError</code></pre>
     const cfg = PANEL_CFG[panelId];
     const input = document.getElementById(cfg.input);
     const wasActive = el.classList.contains('active');
-    if (wasActive) { input.value = ''; searchPanel(panelId, ''); }
-    else { input.value = term; searchPanel(panelId, term); el.classList.add('active'); }
+    if (wasActive) { input.value = ''; searchPanel(panelId, ''); hideConcept(panelId); }
+    else { input.value = term; searchPanel(panelId, term); el.classList.add('active'); showConcept(panelId, term); }
   }
 
   function bindToggleAll(btnId, panelId) {
