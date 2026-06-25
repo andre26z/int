@@ -255,6 +255,82 @@
   .chip:hover { border-color: var(--border-hover); color: var(--text); }
   .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
   .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+
+  /* Build Guide tab */
+  .build-page { max-width: 960px; margin: 0 auto; }
+  .build-intro { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+
+  .step-block { margin-bottom: 2.25rem; }
+  .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--text); color: var(--surface); font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .step-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  .step-body { padding-left: 44px; }
+  .step-body p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 0.75rem; }
+  .step-body ul { padding-left: 1.1rem; display: flex; flex-direction: column; gap: 5px; margin-bottom: 0.75rem; }
+  .step-body li { font-size: 0.83rem; color: var(--text-muted); line-height: 1.65; }
+  .step-body strong { font-weight: 600; color: var(--text); }
+  .step-body code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.77rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  @media (prefers-color-scheme: dark) { .step-body code { background: #2a2a28; } }
+
+  .step-connector { display: flex; align-items: center; padding-left: 15px; margin-bottom: 0.5rem; color: var(--text-faint); font-size: 1.1rem; user-select: none; }
+
+  /* Architecture diagram */
+  .arch-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; overflow-x: auto; }
+  .arch-diagram-title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 1.25rem; }
+
+  .arch-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .arch-arrow { font-size: 0.9rem; color: var(--text-faint); flex-shrink: 0; }
+  .arch-arrow-down { text-align: center; color: var(--text-faint); font-size: 0.9rem; margin: 4px 0; }
+
+  .arch-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0.55rem 1rem; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg);
+    font-size: 0.78rem; font-weight: 500; color: var(--text);
+    text-align: center; line-height: 1.3; min-width: 90px;
+    gap: 3px;
+  }
+  .arch-box .box-icon { font-size: 1rem; }
+  .arch-box .box-label { font-size: 0.72rem; }
+  .arch-box .box-sub { font-size: 0.65rem; color: var(--text-faint); font-weight: 400; }
+
+  .arch-box.purple { background: var(--accent-purple-bg); border-color: #c5c2f5; color: var(--accent-purple-text); }
+  .arch-box.teal   { background: var(--accent-teal-bg);   border-color: #a0d9c8; color: var(--accent-teal-text); }
+  .arch-box.coral  { background: var(--accent-coral-bg);  border-color: #f5c0ac; color: var(--accent-coral-text); }
+  .arch-box.blue   { background: var(--accent-blue-bg);   border-color: #aac9ed; color: var(--accent-blue-text); }
+  .arch-box.pink   { background: var(--accent-pink-bg);   border-color: #e8a8bf; color: var(--accent-pink-text); }
+  .arch-box.amber  { background: var(--accent-amber-bg);  border-color: #e8c87a; color: var(--accent-amber-text); }
+  .arch-box.green  { background: #e6f4ea; border-color: #a8d5b5; color: #1a5c2e; }
+
+  .arch-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .arch-group-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); }
+  .arch-cols { display: flex; gap: 8px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+
+  .layer-diagram { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem; }
+  .layer { padding: 0.7rem 1.2rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .layer:last-child { border-bottom: none; }
+  .layer-icon { font-size: 1rem; flex-shrink: 0; }
+  .layer-name { font-size: 0.82rem; font-weight: 600; color: var(--text); min-width: 160px; }
+  .layer-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+  .layer-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .layer-tool { font-size: 0.67rem; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); white-space: nowrap; }
+
+  .tip-box { padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.75rem; display: flex; gap: 8px; }
+  .tip-box.info  { background: var(--accent-blue-bg); color: var(--accent-blue-text); border: 1px solid #aac9ed; }
+  .tip-box.warn  { background: var(--accent-amber-bg); color: var(--accent-amber-text); border: 1px solid #e8c87a; }
+  .tip-box.good  { background: var(--accent-teal-bg); color: var(--accent-teal-text); border: 1px solid #a0d9c8; }
+  .tip-box-icon  { flex-shrink: 0; }
+  .tip-box strong { font-weight: 600; }
+
+  .decision-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 0.75rem; }
+  .decision-table th { text-align: left; padding: 6px 10px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); border-bottom: 1px solid var(--border); }
+  .decision-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; line-height: 1.5; }
+  .decision-table tr:last-child td { border-bottom: none; }
+  .decision-table td strong { color: var(--text); }
+
+  .build-divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 </style>
 </head>
 <body>
@@ -269,6 +345,7 @@
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-build" onclick="switchTab('build')">Build Guide</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -281,6 +358,9 @@
   <button class="btn" onclick="filterBy('agents')">Agents</button>
   <button class="btn" onclick="filterBy('mcp')">MCP</button>
   <button class="btn" onclick="filterBy('prod')">Production</button>
+  <button class="btn" onclick="filterBy('ml')">Supervised ML</button>
+  <button class="btn" onclick="filterBy('cot')">Chain-of-thought</button>
+  <button class="btn" onclick="filterBy('langchain')">LangChain</button>
 </div>
 
 <div class="search-wrap">
@@ -303,6 +383,9 @@
   <button class="chip" onclick="chipSearch('tab-cheatsheet','eval',this)">Evaluation</button>
   <button class="chip" onclick="chipSearch('tab-cheatsheet','latency',this)">Latency</button>
   <button class="chip" onclick="chipSearch('tab-cheatsheet','fine-tun',this)">Fine-tuning</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','supervised',this)">Supervised ML</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','chain of thought',this)">Chain-of-thought</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','langchain',this)">LangChain</button>
 </div>
 
 <main class="page">
@@ -990,6 +1073,379 @@
 
   </div>
 
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Supervised learning</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🎓</div>
+        <span class="card-title">What is supervised learning?</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Train a model on labeled input→output pairs so it learns to predict the correct output for unseen inputs.</p>
+        <ul>
+          <li><strong>Labels</strong> are the ground truth answers (e.g. "spam" / "not spam", a price, a category)</li>
+          <li>Model adjusts weights via <strong>gradient descent</strong> to minimize a loss function on training examples</li>
+          <li>Goal: generalize — perform well on data the model has never seen</li>
+          <li>Contrast with <em>unsupervised</em> (find patterns, no labels) and <em>reinforcement</em> (learn from rewards)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🗂️</div>
+        <span class="card-title">Core task types</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Classification</strong> — predict a discrete class (binary or multi-class); e.g. fraud / not fraud</li>
+          <li><strong>Regression</strong> — predict a continuous value; e.g. house price, click-through rate</li>
+          <li><strong>Multi-label</strong> — predict multiple classes per example; e.g. article tags</li>
+          <li><strong>Sequence labeling</strong> — label each token; e.g. NER, POS tagging</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">📊</div>
+        <span class="card-title">Train / val / test split</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Split labeled data into three non-overlapping sets before touching any model.</p>
+        <ul>
+          <li><strong>Train</strong> (~70-80%) — model sees this; weights are updated on it</li>
+          <li><strong>Validation</strong> (~10-15%) — tune hyperparameters; pick the best checkpoint; never update weights on it</li>
+          <li><strong>Test</strong> (~10-15%) — one-time final evaluation; touching it before final eval is data leakage</li>
+          <li>Use stratified split for imbalanced classes to preserve label ratios in each split</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">📉</div>
+        <span class="card-title">Loss functions</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The loss quantifies how wrong the model's predictions are — gradient descent minimizes it.</p>
+        <ul>
+          <li><strong>Cross-entropy</strong> — standard for classification; penalizes confident wrong predictions heavily</li>
+          <li><strong>MSE / MAE</strong> — regression; MSE penalizes large errors more; MAE is more robust to outliers</li>
+          <li><strong>Binary cross-entropy</strong> — binary classification with sigmoid output</li>
+          <li>Loss is computed on training data; the val loss signals overfitting when it diverges from train loss</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">⚖️</div>
+        <span class="card-title">Overfitting vs underfitting</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Overfitting</strong> — low train loss, high val loss; model memorized training data; fix: regularization, dropout, more data, simpler model</li>
+          <li><strong>Underfitting</strong> — high train and val loss; model too simple; fix: larger model, more features, train longer</li>
+          <li><strong>Bias-variance tradeoff</strong> — high bias = underfit; high variance = overfit</li>
+          <li>Watch the learning curves: val loss rising while train loss falls = overfitting</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🔧</div>
+        <span class="card-title">Key hyperparameters</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Learning rate</strong> — step size for gradient descent; too high = diverge; too low = slow convergence; use LR schedulers</li>
+          <li><strong>Batch size</strong> — samples per gradient step; larger = stable but memory-hungry; smaller = noisy but regularizing</li>
+          <li><strong>Epochs</strong> — full passes over training data; stop via early stopping when val loss stops improving</li>
+          <li><strong>Regularization (L1/L2, dropout)</strong> — penalize large weights or randomly zero activations to prevent overfitting</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">📐</div>
+        <span class="card-title">Evaluation metrics</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Accuracy</strong> — useless on imbalanced data (99% "not fraud" trivially correct)</li>
+          <li><strong>Precision</strong> — of predicted positives, how many are correct (avoid false positives)</li>
+          <li><strong>Recall</strong> — of actual positives, how many did we catch (avoid false negatives)</li>
+          <li><strong>F1</strong> — harmonic mean of precision/recall; good when both matter</li>
+          <li><strong>AUC-ROC</strong> — model's ability to rank positives over negatives; threshold-independent</li>
+          <li><strong>RMSE / R²</strong> — regression; RMSE in same units as target; R² = variance explained</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🚀</div>
+        <span class="card-title">Supervised learning workflow</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ol>
+          <li><strong>Define the task</strong> — classification or regression? What is the label?</li>
+          <li><strong>Collect &amp; label data</strong> — quality &gt; quantity; consistent labeling guidelines</li>
+          <li><strong>Split data</strong> — train/val/test before any exploration to prevent leakage</li>
+          <li><strong>EDA + feature engineering</strong> — understand distributions, encode categoricals, scale numerics</li>
+          <li><strong>Baseline first</strong> — simple model (logistic regression, random forest) sets the floor</li>
+          <li><strong>Train &amp; tune</strong> — iterate on architecture/features; use val set for hyperparameter search</li>
+          <li><strong>Evaluate on test set</strong> — once, at the very end; report this number</li>
+          <li><strong>Error analysis</strong> — inspect failures; find systematic patterns to fix next</li>
+          <li><strong>Deploy &amp; monitor</strong> — watch for data/label drift; retrain as distribution shifts</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🌳</div>
+        <span class="card-title">Common algorithms</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Logistic regression</strong> — fast, interpretable binary classifier; strong baseline</li>
+          <li><strong>Decision trees</strong> — interpretable; prone to overfit alone; basis for ensembles</li>
+          <li><strong>Random forest</strong> — bagging of trees; reduces variance; robust default</li>
+          <li><strong>Gradient boosting (XGBoost, LightGBM)</strong> — sequential trees correcting errors; often best on tabular data</li>
+          <li><strong>SVM</strong> — max-margin classifier; strong in high-dim, small-data settings</li>
+          <li><strong>Neural networks</strong> — for unstructured data (text, image, audio); needs more data and compute</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">⚡</div>
+        <span class="card-title">Feature engineering essentials</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Scaling</strong> — standardize (z-score) or min-max normalize numerics; required for linear models and NNs, irrelevant for trees</li>
+          <li><strong>Encoding categoricals</strong> — one-hot for low cardinality; target/ordinal encoding for high cardinality</li>
+          <li><strong>Missing values</strong> — impute (mean/median/mode) or add a "missing" indicator feature; never drop rows carelessly</li>
+          <li><strong>Feature selection</strong> — remove low-variance and highly correlated features; reduces overfitting and training time</li>
+          <li>Features matter more than algorithm choice on tabular data</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Chain-of-thought prompting</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fff3e0">🧠</div>
+        <span class="card-title">What is chain-of-thought?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>CoT prompting makes the model produce intermediate reasoning steps before the final answer, dramatically improving accuracy on multi-step problems.</p>
+        <ul>
+          <li>Works because LLMs generate better answers when they "think out loud" — the reasoning tokens condition the final token</li>
+          <li>Emergent ability — appears only in large enough models (~100B+ params or equivalent capability)</li>
+          <li>Effective on: math, logic, code, multi-hop reasoning, planning</li>
+          <li>Less necessary for simple lookups or pattern-matching tasks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fff3e0">✍️</div>
+        <span class="card-title">CoT techniques</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Few-shot CoT</strong> — provide examples with reasoning steps shown: <code>Q: ... A: Let's think step by step. [steps] → answer</code></li>
+          <li><strong>Zero-shot CoT</strong> — append "Let's think step by step" (or similar) to any prompt; no examples needed</li>
+          <li><strong>Self-consistency</strong> — sample multiple CoT paths (high temp), majority-vote the final answers; more reliable than single-path</li>
+          <li><strong>Least-to-most</strong> — decompose into sub-problems, solve in order; good for long multi-hop tasks</li>
+          <li><strong>Tree of Thoughts (ToT)</strong> — explore multiple reasoning branches; backtrack; beam search over thought tree</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fff3e0">⚙️</div>
+        <span class="card-title">When and how to apply CoT</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Add <code>"Think step by step before answering."</code> or <code>"Reason through this carefully."</code> to system or user prompt</li>
+          <li>For structured output: ask for reasoning first, then emit JSON — don't constrain reasoning tokens</li>
+          <li>Instruct the model to put the final answer in a clearly parseable block: <code>&lt;answer&gt;...&lt;/answer&gt;</code></li>
+          <li>Use thinking/extended thinking mode (o1, Claude extended thinking) for automatic internal CoT</li>
+          <li>CoT costs more tokens — skip for high-volume, low-complexity calls; use for accuracy-critical paths</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fff3e0">🔗</div>
+        <span class="card-title">CoT vs ReAct vs extended thinking</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CoT</strong> — pure reasoning in text; no external tool calls; self-contained</li>
+          <li><strong>ReAct</strong> — interleaves Thought → Action (tool call) → Observation; CoT + tool use in a loop</li>
+          <li><strong>Extended thinking / o1-style</strong> — model reasons in hidden scratchpad tokens; user sees only final output; reasoning is not constrained by output format</li>
+          <li>Extended thinking = CoT internalized at training time via RL; more reliable, no prompt engineering needed</li>
+          <li>For agents: ReAct; for single-call reasoning: CoT or extended thinking</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>LangChain</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🦜</div>
+        <span class="card-title">What is LangChain?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Open-source Python/JS framework for building LLM-powered applications. Abstracts prompts, model calls, memory, tools, and chains into composable building blocks.</p>
+        <ul>
+          <li>Uniform interface across LLM providers (OpenAI, Anthropic, Gemini, local models)</li>
+          <li>Pre-built integrations: 100+ vector stores, document loaders, tools, retrievers</li>
+          <li>Core primitives: <strong>LLMs/Chat models</strong>, <strong>Prompts</strong>, <strong>Chains</strong>, <strong>Memory</strong>, <strong>Agents</strong>, <strong>Tools</strong></li>
+          <li>LangSmith = observability layer (tracing, evals) built for LangChain apps</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🔗</div>
+        <span class="card-title">Core abstractions</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>PromptTemplate</strong> — parameterized prompts with variables; reusable and versionable</li>
+          <li><strong>LLM / ChatModel</strong> — unified call interface; swap providers without changing chain logic</li>
+          <li><strong>Chain (LCEL)</strong> — pipe operators (<code>|</code>) compose steps: prompt | model | parser</li>
+          <li><strong>Retriever</strong> — abstracts vector store query; plug into RAG chains</li>
+          <li><strong>Memory</strong> — persists conversation history (buffer, summary, windowed) across turns</li>
+          <li><strong>Agent + Tools</strong> — LLM decides which tool to call; LangChain handles the loop</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🏗️</div>
+        <span class="card-title">LCEL — LangChain Expression Language</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>LCEL composes runnables with <code>|</code> into declarative pipelines; replaces the old Chain classes.</p>
+        <pre><code>chain = prompt | llm | StrOutputParser()
+result = chain.invoke({"question": "What is RAG?"})</code></pre>
+        <ul>
+          <li>Every component is a <strong>Runnable</strong> — supports <code>.invoke()</code>, <code>.stream()</code>, <code>.batch()</code>, <code>.ainvoke()</code></li>
+          <li>Streaming works end-to-end out of the box — tokens flow through the whole pipe</li>
+          <li>Parallel branches: <code>RunnableParallel({"a": chainA, "b": chainB})</code></li>
+          <li>Fallbacks: <code>chain.with_fallbacks([backup_chain])</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🤔</div>
+        <span class="card-title">When to use LangChain (and when not to)</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Use it</strong> when you need: rapid prototyping, pre-built RAG pipelines, multi-provider switching, built-in document loaders, or LangSmith tracing</li>
+          <li><strong>Skip it</strong> for: simple single-call apps (raw SDK is cleaner), latency-critical paths (abstraction overhead), or when you need full control over prompts and retries</li>
+          <li>Heavy dependency tree — adds cold start time in serverless; pin versions carefully</li>
+          <li>Alternative for agents: <strong>LangGraph</strong> (stateful graphs, better for complex agent flows); <strong>raw SDK + minimal wrapper</strong> for production simplicity</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">📚</div>
+        <span class="card-title">RAG with LangChain</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code># Index
+loader = PyPDFLoader("doc.pdf")
+docs = loader.load_and_split()
+vectorstore = Chroma.from_documents(docs, OpenAIEmbeddings())
+
+# Retrieve + generate
+retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
+chain = (
+  {"context": retriever, "question": RunnablePassthrough()}
+  | prompt
+  | llm
+  | StrOutputParser()
+)
+chain.invoke("What does the doc say about X?")</code></pre>
+        <ul>
+          <li>Swap Chroma → Pinecone / Weaviate / pgvector with one line</li>
+          <li>Add reranking: wrap retriever with <code>ContextualCompressionRetriever</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
 </main>
 <p class="no-results" id="noResultsCheatsheet">No matches — try another keyword.</p>
 </div><!-- /tab-cheatsheet -->
@@ -1004,6 +1460,9 @@
     <button class="btn" onclick="qaFilter('vector')">Vector</button>
     <button class="btn" onclick="qaFilter('agents')">Agents &amp; MCP</button>
     <button class="btn" onclick="qaFilter('prod')">Production</button>
+    <button class="btn" onclick="qaFilter('ml')">Supervised ML</button>
+    <button class="btn" onclick="qaFilter('cot')">Chain-of-thought</button>
+    <button class="btn" onclick="qaFilter('langchain')">LangChain</button>
   </div>
 
   <div class="search-wrap">
@@ -1026,6 +1485,10 @@
     <button class="chip" onclick="chipSearch('tab-qa','latency',this)">Latency</button>
     <button class="chip" onclick="chipSearch('tab-qa','cost',this)">Cost</button>
     <button class="chip" onclick="chipSearch('tab-qa','fine-tun',this)">Fine-tuning</button>
+    <button class="chip" onclick="chipSearch('tab-qa','model',this)">Model</button>
+    <button class="chip" onclick="chipSearch('tab-qa','supervised',this)">Supervised ML</button>
+    <button class="chip" onclick="chipSearch('tab-qa','chain of thought',this)">Chain-of-thought</button>
+    <button class="chip" onclick="chipSearch('tab-qa','langchain',this)">LangChain</button>
   </div>
 
   <!-- LLM Q&A -->
@@ -1129,6 +1592,42 @@
           <li>Choose by domain fit, dimension (memory/cost), max input length, MTEB scores</li>
           <li>Query + docs must use the same model; match the DB's distance metric</li>
           <li>Changing the model means re-embedding the whole corpus</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">What is a model?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A model is a mathematical function — billions of parameters (weights) — that maps input tokens to a probability distribution over the next token.</p>
+        <ul>
+          <li><strong>Transformer</strong> is the dominant architecture: attention layers learn which tokens to relate to each other</li>
+          <li>Parameters are just numbers (floats); together they encode all "knowledge" learned from training data</li>
+          <li>Larger models (more params) ≠ always better — training data quality and RLHF matter as much</li>
+          <li>Model file = weights only; runtime adds tokenizer, sampling logic, and serving infra</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="llm">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">Training vs inference — what's the difference?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Training</strong> — learns weights from data via gradient descent; runs once (or rarely); needs massive GPU clusters; costs $millions for frontier models</li>
+          <li><strong>Inference</strong> — uses frozen weights to generate output for a single prompt; runs constantly in production; optimized for latency and throughput</li>
+          <li>Training mutates weights; inference never changes them</li>
+          <li>Key metrics differ: training cares about loss/throughput; inference cares about time-to-first-token (TTFT) and tokens/sec</li>
+          <li>Most AI engineers only do inference — training is left to model providers or ML research teams</li>
         </ul>
       </div>
     </div>
@@ -1558,10 +2057,767 @@
 
   </div>
 
+  <!-- Supervised ML Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Supervised learning</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is supervised learning and when do you use it?</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Train a model on labeled (input, output) pairs so it can predict correct outputs for new, unseen inputs.</p>
+        <ul>
+          <li>Use when you have labeled historical data and a clear prediction target</li>
+          <li><strong>Classification</strong> when output is a category (fraud/not, sentiment, topic)</li>
+          <li><strong>Regression</strong> when output is continuous (price, score, ETA)</li>
+          <li>Contrast: unsupervised (no labels, find structure) and RL (learn from reward signals)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">Explain the bias-variance tradeoff.</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Bias</strong> — error from wrong assumptions; model too simple; underfits; high train + val loss</li>
+          <li><strong>Variance</strong> — error from sensitivity to noise; model too complex; overfits; low train loss, high val loss</li>
+          <li>Tradeoff: increasing model complexity lowers bias but raises variance</li>
+          <li>Fix high bias: more features, larger model, train longer</li>
+          <li>Fix high variance: regularization, dropout, more data, simpler model, early stopping</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">What is data leakage and how do you prevent it?</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Leakage = information from the future or test set contaminates training, making eval metrics misleadingly good.</p>
+        <ul>
+          <li><strong>Train/test contamination</strong> — split data before any preprocessing; fit scalers/encoders on train only, transform val/test</li>
+          <li><strong>Target leakage</strong> — features that encode the label (e.g. "refund_issued" predicting fraud)</li>
+          <li><strong>Temporal leakage</strong> — using future data to predict the past; always split by time on time-series</li>
+          <li>Telltale sign: suspiciously high accuracy; drops hard at deployment</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">How do you handle class imbalance?</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Metrics</strong> — don't use accuracy; use F1, precision/recall, AUC-ROC, PR-AUC</li>
+          <li><strong>Class weights</strong> — penalize misclassifying the minority class more; built into most libraries</li>
+          <li><strong>Oversampling</strong> — duplicate or synthetically generate minority examples (SMOTE)</li>
+          <li><strong>Undersampling</strong> — reduce majority class; risk losing signal; combine with oversampling</li>
+          <li><strong>Threshold tuning</strong> — move classification threshold to trade precision/recall to fit business need</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">Precision vs recall — how do you choose?</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Precision</strong> = TP / (TP + FP) — of all predicted positives, how many are real</li>
+          <li><strong>Recall</strong> = TP / (TP + FN) — of all actual positives, how many did we catch</li>
+          <li>Optimize <strong>recall</strong> when false negatives are costly: cancer detection, fraud (miss a fraud = bad)</li>
+          <li>Optimize <strong>precision</strong> when false positives are costly: spam filter (good email marked spam = bad)</li>
+          <li><strong>F1</strong> = harmonic mean; use when both matter equally</li>
+          <li>Tune via classification threshold — raising it increases precision, lowers recall</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">Why gradient boosting beats random forest on tabular data?</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Random forest</strong> — parallel bagging of trees; reduces variance; robust; fast to train</li>
+          <li><strong>Gradient boosting (XGBoost, LightGBM)</strong> — sequential trees each correcting residuals of the prior; reduces both bias and variance</li>
+          <li>Boosting typically achieves lower error on structured/tabular data at the cost of more tuning and slower training</li>
+          <li>Random forest is harder to overfit and more robust with default hyperparameters — good baseline</li>
+          <li>Both beat neural nets on tabular data unless you have millions of rows</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="ml">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">What is cross-validation and why use it?</span>
+        <span class="tag tag-prod">ML</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>K-fold CV splits training data into k folds; train on k-1, validate on the held-out fold; rotate k times; average the scores.</p>
+        <ul>
+          <li>Gives a more reliable estimate of generalization performance than a single val split</li>
+          <li>Critical on small datasets where a single split is noisy</li>
+          <li>Use <strong>stratified</strong> k-fold for classification to preserve class ratios per fold</li>
+          <li>Use <strong>time-series CV</strong> (walk-forward) for temporal data — never shuffle time-series</li>
+          <li>Still hold out a final test set; CV is for model selection, not final reporting</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CoT Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Chain-of-thought prompting</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is chain-of-thought prompting and why does it work?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>CoT makes the model emit intermediate reasoning steps before the final answer, improving accuracy on multi-step problems.</p>
+        <ul>
+          <li>Works because each reasoning token conditions the next — "thinking out loud" steers the model toward correct logic</li>
+          <li>The final answer token is generated after all reasoning tokens, so it benefits from the full reasoning context</li>
+          <li>Emergent — only effective in sufficiently large or capable models</li>
+          <li>Most impactful on math, logic, planning, multi-hop Q&amp;A, code debugging</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">Zero-shot CoT vs few-shot CoT — when to use each?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Zero-shot CoT</strong> — add "Let's think step by step" to the prompt; no examples required; fast to implement; works on capable models</li>
+          <li><strong>Few-shot CoT</strong> — provide 2-5 worked examples with reasoning shown; stronger signal, especially for domain-specific or unusual tasks</li>
+          <li>Start with zero-shot; add few-shot examples only if accuracy is insufficient</li>
+          <li>Few-shot examples must show correct reasoning, not just correct answers — wrong steps in examples hurt</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">What is self-consistency and when is it worth the cost?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Sample multiple CoT reasoning paths (3–10×) at higher temperature, then majority-vote the final answers</li>
+          <li>Reduces variance from stochastic sampling — the correct answer tends to appear more often than individual errors</li>
+          <li>Costs 3–10× tokens and latency; worth it for high-stakes single queries (not for real-time or bulk)</li>
+          <li>Alternative: use extended thinking mode — similar benefit at lower prompt complexity</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">How do you extract a structured answer when CoT reasoning is free-form?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Ask model to reason first, then produce structured output in a clearly delimited section</li>
+          <li>Example: <code>"Think step by step, then output your answer inside &lt;answer&gt;...&lt;/answer&gt; tags."</code></li>
+          <li>Don't constrain the reasoning tokens (no JSON schema on the scratchpad) — only constrain the final section</li>
+          <li>Parse only the delimited section; discard or log the reasoning separately</li>
+          <li>With extended thinking models: reasoning is hidden; structured output constraint applies only to the visible response</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="cot">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">CoT vs ReAct vs extended thinking — when to pick each?</span>
+        <span class="tag tag-llm">LLM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CoT</strong> — single-call reasoning, no tools; append "think step by step"; low overhead</li>
+          <li><strong>ReAct</strong> — agent loop: Thought → Action (tool) → Observation → repeat; use when the model needs external data or actions to solve the problem</li>
+          <li><strong>Extended thinking (o1, Claude)</strong> — model reasons internally in hidden tokens; no prompt engineering needed; best accuracy for hard reasoning; costs more; ideal for offline or low-QPS paths</li>
+          <li>Rule: CoT for prompting, ReAct for agents, extended thinking when accuracy trumps cost</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LangChain Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>LangChain</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is LangChain and what problem does it solve?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>LangChain is an open-source framework that provides composable abstractions for building LLM-powered apps — prompts, model calls, retrieval, memory, agents, and tool use.</p>
+        <ul>
+          <li><strong>Problem it solves</strong>: every LLM app needs the same plumbing (prompt management, provider switching, RAG wiring, agent loops) — LangChain provides it pre-built</li>
+          <li>Uniform interface across providers — swap OpenAI → Anthropic → local model in one config change</li>
+          <li>100+ document loaders, vector store integrations, and tools out of the box</li>
+          <li>LangSmith gives tracing, evals, and prompt versioning for production LangChain apps</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">What is LCEL and how does it work?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>LangChain Expression Language composes Runnable components with <code>|</code> into declarative pipelines.</p>
+        <ul>
+          <li>Every component (prompt, model, parser, retriever) implements <code>Runnable</code> — same interface: <code>.invoke()</code>, <code>.stream()</code>, <code>.batch()</code></li>
+          <li><code>chain = prompt | llm | StrOutputParser()</code> — reads left-to-right, output of each step feeds next</li>
+          <li>Streaming propagates automatically end-to-end through the pipe</li>
+          <li>Replaces old class-based Chains (LLMChain, etc.) which are now legacy</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">LangChain vs LangGraph — what's the difference?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>LangChain</strong> — linear/DAG pipelines; good for RAG, single-pass chains, simple tool calling</li>
+          <li><strong>LangGraph</strong> — stateful graph of nodes + edges; supports cycles, branching, human-in-the-loop, multi-agent; built on LangChain primitives</li>
+          <li>Use LangChain for straightforward RAG or Q&amp;A; use LangGraph for agents that loop, backtrack, or have complex state</li>
+          <li>LangGraph is the recommended path for production agents as of 2024+</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="langchain">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">When would you NOT use LangChain?</span>
+        <span class="tag tag-agents">Agents</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Simple single-call apps</strong> — raw SDK (openai, anthropic) is less code and easier to debug</li>
+          <li><strong>Latency-critical</strong> — abstraction layers add overhead; hand-roll the hot path</li>
+          <li><strong>Full prompt control needed</strong> — LangChain templates can obscure what's being sent; raw SDK makes it explicit</li>
+          <li><strong>Minimal dependencies</strong> — LangChain has a heavy dep tree; serverless cold starts suffer</li>
+          <li>Rule: prototype with LangChain; consider simplifying to raw SDK when moving to production</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
   <p class="no-results" id="noResultsQa">No matches — try another keyword.</p>
 
   </div><!-- /qa-page -->
 </div><!-- /tab-qa -->
+
+<!-- ============================================================ BUILD GUIDE TAB ============================================================ -->
+<div id="tab-build" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>How to build an AI product — end to end.</strong> This guide walks every layer from raw idea to production system using the same tools and concepts in the Cheatsheet. Each step includes a visual, decision rules, and concrete tool choices.
+  </div>
+
+  <!-- FULL STACK OVERVIEW -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">0</div>
+      <div>
+        <div class="step-title">The full stack at a glance</div>
+        <div class="step-subtitle">Every layer your AI product needs</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">AI Product Layer Stack</div>
+        <div class="layer-diagram">
+          <div class="layer" style="background:var(--accent-purple-bg)">
+            <span class="layer-icon">🧑‍💻</span>
+            <span class="layer-name">UI / Client</span>
+            <span class="layer-desc">Where the user interacts — chat, form, API consumer</span>
+            <div class="layer-tools"><span class="layer-tool">React</span><span class="layer-tool">Next.js</span><span class="layer-tool">REST / WebSocket</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-blue-bg)">
+            <span class="layer-icon">⚙️</span>
+            <span class="layer-name">Orchestration</span>
+            <span class="layer-desc">Chains prompts, retrieval, tools, and memory together</span>
+            <div class="layer-tools"><span class="layer-tool">LangChain</span><span class="layer-tool">LangGraph</span><span class="layer-tool">custom</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-teal-bg)">
+            <span class="layer-icon">🤖</span>
+            <span class="layer-name">LLM</span>
+            <span class="layer-desc">The reasoning engine — generates text, decisions, structured output</span>
+            <div class="layer-tools"><span class="layer-tool">GPT-4o</span><span class="layer-tool">Claude</span><span class="layer-tool">Gemini</span><span class="layer-tool">Llama</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-coral-bg)">
+            <span class="layer-icon">🔍</span>
+            <span class="layer-name">Retrieval / RAG</span>
+            <span class="layer-desc">Fetches relevant context from your knowledge base at query time</span>
+            <div class="layer-tools"><span class="layer-tool">Embeddings</span><span class="layer-tool">Vector DB</span><span class="layer-tool">Reranker</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-amber-bg)">
+            <span class="layer-icon">🗄️</span>
+            <span class="layer-name">Data stores</span>
+            <span class="layer-desc">Where knowledge, state, and structured data live</span>
+            <div class="layer-tools"><span class="layer-tool">Postgres</span><span class="layer-tool">Pinecone</span><span class="layer-tool">Redis</span><span class="layer-tool">S3</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-pink-bg)">
+            <span class="layer-icon">📊</span>
+            <span class="layer-name">Observability</span>
+            <span class="layer-desc">Traces, evals, costs, latency — you can't improve what you can't see</span>
+            <div class="layer-tools"><span class="layer-tool">LangSmith</span><span class="layer-tool">Langfuse</span><span class="layer-tool">Helicone</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- STEP 1 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Define the task and pick a pattern</div>
+        <div class="step-subtitle">What does the AI actually need to do?</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Before touching code, pin down the exact input→output the AI must produce. This determines which architecture pattern you need.</p>
+
+      <table class="decision-table">
+        <thead><tr><th>User need</th><th>Pattern</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Answer questions over your docs</strong></td><td>RAG pipeline</td><td>LLM needs knowledge it doesn't have; retrieval grounds it</td></tr>
+          <tr><td><strong>Multi-step task (search, act, verify)</strong></td><td>Agent (ReAct / LangGraph)</td><td>Single call can't complete open-ended tasks; needs a loop + tools</td></tr>
+          <tr><td><strong>Consistent tone / format</strong></td><td>Fine-tuned model</td><td>RAG won't fix style; behavior needs to be trained in</td></tr>
+          <tr><td><strong>Classify / extract structured data</strong></td><td>LLM + structured output</td><td>JSON schema + temp=0 gives reliable extraction without fine-tuning</td></tr>
+          <tr><td><strong>Connect LLM to external systems</strong></td><td>MCP / Tool calling</td><td>Model needs to read/write real data; tool calling externalizes the action</td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip-box warn">
+        <span class="tip-box-icon">⚠️</span>
+        <span><strong>Don't over-architect early.</strong> Start with a simple prompt. Add retrieval only if the model lacks knowledge. Add an agent loop only if single-call isn't enough. Complexity compounds cost and failure modes.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 2 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Choose your LLM</div>
+        <div class="step-subtitle">Model selection affects cost, latency, quality, and control</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">LLM Decision Map</div>
+        <div class="arch-cols">
+          <div class="arch-group">
+            <div class="arch-box purple"><span class="box-icon">🌐</span><span class="box-label">API / Cloud</span><span class="box-sub">GPT-4o, Claude 3.5, Gemini</span></div>
+            <div class="arch-box-desc" style="font-size:0.72rem;color:var(--text-faint);text-align:center;max-width:120px;margin-top:4px">Best quality. No infra. Data leaves your network.</div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box teal"><span class="box-icon">🏠</span><span class="box-label">Self-hosted</span><span class="box-sub">Llama 3, Mistral, Qwen</span></div>
+            <div class="arch-box-desc" style="font-size:0.72rem;color:var(--text-faint);text-align:center;max-width:120px;margin-top:4px">Data stays on-prem. GPU cost. Full control.</div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box amber"><span class="box-icon">⚡</span><span class="box-label">Smaller / fast</span><span class="box-sub">GPT-4o-mini, Haiku, Phi-3</span></div>
+            <div class="arch-box-desc" style="font-size:0.72rem;color:var(--text-faint);text-align:center;max-width:120px;margin-top:4px">High-QPS, low-cost tasks. Classification, extraction.</div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box green"><span class="box-icon">🧪</span><span class="box-label">Fine-tuned</span><span class="box-sub">LoRA on base model</span></div>
+            <div class="arch-box-desc" style="font-size:0.72rem;color:var(--text-faint);text-align:center;max-width:120px;margin-top:4px">Consistent behavior/format. Needs labeled data.</div>
+          </div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Start with a frontier API model</strong> — validate the product before optimizing cost</li>
+        <li><strong>Benchmark on your task</strong> — MMLU scores don't predict domain performance; run evals on real examples</li>
+        <li><strong>Use LangChain's model abstraction</strong> — swap providers without rewriting chain logic</li>
+        <li><strong>Temperature:</strong> 0 for extraction/agents, 0.7+ for creative tasks</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 3 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Build the knowledge layer (RAG)</div>
+        <div class="step-subtitle">Give the model access to your data without retraining</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">RAG Pipeline — Index + Query</div>
+        <!-- Indexing flow -->
+        <div style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-faint);margin-bottom:8px">Indexing (offline)</div>
+        <div class="arch-row">
+          <div class="arch-box blue"><span class="box-icon">📄</span><span class="box-label">Raw docs</span><span class="box-sub">PDF, HTML, DB</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box amber"><span class="box-icon">✂️</span><span class="box-label">Chunker</span><span class="box-sub">size + overlap</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box purple"><span class="box-icon">🔢</span><span class="box-label">Embeddings</span><span class="box-sub">text-embedding-3</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box coral"><span class="box-icon">🗄️</span><span class="box-label">Vector DB</span><span class="box-sub">Pinecone / pgvector</span></div>
+        </div>
+        <div style="height:16px"></div>
+        <!-- Query flow -->
+        <div style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-faint);margin-bottom:8px">Query (online)</div>
+        <div class="arch-row">
+          <div class="arch-box blue"><span class="box-icon">🧑</span><span class="box-label">User query</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box purple"><span class="box-icon">🔢</span><span class="box-label">Embed query</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box coral"><span class="box-icon">🔍</span><span class="box-label">ANN search</span><span class="box-sub">top-k chunks</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box teal"><span class="box-icon">📊</span><span class="box-label">Reranker</span><span class="box-sub">cross-encoder</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box green"><span class="box-icon">🤖</span><span class="box-label">LLM</span><span class="box-sub">+ context</span></div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>Chunk size:</strong> 256–512 tokens with 10–20% overlap; smaller = precise retrieval, larger = more context per chunk</li>
+        <li><strong>Embedding model:</strong> must match at query and index time — changing it means re-embedding everything</li>
+        <li><strong>Vector DB choices:</strong> Pinecone (managed, easy), pgvector (if already on Postgres), Chroma (local dev), Weaviate / Qdrant (self-hosted, feature-rich)</li>
+        <li><strong>Reranking:</strong> run a cross-encoder on top-20 results, return top-4 — large accuracy boost for small latency cost</li>
+        <li><strong>Metadata filtering:</strong> store tenant, date, category at index time; filter before ANN search to scope results</li>
+      </ul>
+
+      <div class="tip-box good">
+        <span class="tip-box-icon">✅</span>
+        <span><strong>LangChain shortcut:</strong> <code>Chroma.from_documents(docs, embedding) | retriever | prompt | llm</code> wires the full RAG pipeline in ~10 lines. Swap Chroma → Pinecone with one import change.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 4 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Wire the orchestration layer</div>
+        <div class="step-subtitle">LangChain / LangGraph — composing prompts, retrieval, memory, and tools</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">LCEL Chain vs Agent Loop</div>
+        <div class="arch-cols" style="gap:24px;align-items:flex-start">
+          <!-- LCEL chain -->
+          <div class="arch-group">
+            <div class="arch-group-label">Simple chain (LCEL)</div>
+            <div class="arch-box blue" style="width:140px"><span class="box-icon">📝</span><span class="box-label">PromptTemplate</span></div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-box purple" style="width:140px"><span class="box-icon">🤖</span><span class="box-label">LLM</span></div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-box teal" style="width:140px"><span class="box-icon">📤</span><span class="box-label">OutputParser</span></div>
+          </div>
+          <!-- Agent loop -->
+          <div class="arch-group">
+            <div class="arch-group-label">Agent loop (LangGraph)</div>
+            <div class="arch-box blue" style="width:150px"><span class="box-icon">🧑</span><span class="box-label">User message</span></div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-box purple" style="width:150px"><span class="box-icon">🤖</span><span class="box-label">LLM — think</span><span class="box-sub">CoT + tool decision</span></div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-box amber" style="width:150px"><span class="box-icon">🔧</span><span class="box-label">Tool call</span><span class="box-sub">search / API / DB</span></div>
+            <div class="arch-arrow-down">↓</div>
+            <div class="arch-box coral" style="width:150px"><span class="box-icon">👁️</span><span class="box-label">Observation</span><span class="box-sub">tool result</span></div>
+            <div class="arch-arrow-down">↓ loop until done</div>
+            <div class="arch-box green" style="width:150px"><span class="box-icon">✅</span><span class="box-label">Final answer</span></div>
+          </div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>Use LCEL</strong> for linear pipelines: <code>prompt | llm | parser</code> — streaming, batching, and fallbacks built in</li>
+        <li><strong>Use LangGraph</strong> for agents that need cycles, branching, or stateful multi-turn flows</li>
+        <li><strong>Memory:</strong> <code>ConversationBufferMemory</code> for short chats; switch to <code>ConversationSummaryMemory</code> when history grows beyond context window</li>
+        <li><strong>Chain-of-thought:</strong> add "Think step by step" to system prompt for reasoning-heavy tasks; use extended thinking (Claude / o1) for accuracy-critical offline tasks</li>
+        <li><strong>MCP integration:</strong> expose your tools as an MCP server; the LLM runtime discovers and calls them automatically</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 5 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Choose your databases</div>
+        <div class="step-subtitle">Every AI product needs multiple data stores for different jobs</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Database Map</div>
+        <div class="arch-cols">
+          <div class="arch-group">
+            <div class="arch-box coral"><span class="box-icon">🗄️</span><span class="box-label">Vector DB</span><span class="box-sub">Pinecone · pgvector · Chroma</span></div>
+            <div style="font-size:0.7rem;color:var(--text-faint);text-align:center;max-width:130px;margin-top:4px">Stores embeddings for semantic search</div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box blue"><span class="box-icon">🐘</span><span class="box-label">Relational DB</span><span class="box-sub">Postgres · MySQL</span></div>
+            <div style="font-size:0.7rem;color:var(--text-faint);text-align:center;max-width:130px;margin-top:4px">Users, sessions, structured app data</div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box purple"><span class="box-icon">⚡</span><span class="box-label">Cache / KV</span><span class="box-sub">Redis · DynamoDB</span></div>
+            <div style="font-size:0.7rem;color:var(--text-faint);text-align:center;max-width:130px;margin-top:4px">Conversation history, semantic cache, rate limits</div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box amber"><span class="box-icon">🪣</span><span class="box-label">Object store</span><span class="box-sub">S3 · GCS</span></div>
+            <div style="font-size:0.7rem;color:var(--text-faint);text-align:center;max-width:130px;margin-top:4px">Raw source documents before chunking</div>
+          </div>
+        </div>
+      </div>
+
+      <table class="decision-table">
+        <thead><tr><th>Need</th><th>Use</th><th>Why not the others</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Semantic search</strong></td><td>Vector DB</td><td>Relational DBs can't rank by cosine similarity at scale</td></tr>
+          <tr><td><strong>Exact lookup by ID / filter</strong></td><td>Relational / KV</td><td>Vector search is approximate — don't use it when you need a precise row</td></tr>
+          <tr><td><strong>LLM response cache</strong></td><td>Redis semantic cache</td><td>Identical or near-identical prompts return cached response — cuts cost &amp; latency</td></tr>
+          <tr><td><strong>Conversation history</strong></td><td>Redis (short-term) + Postgres (persist)</td><td>Redis for fast per-session access; Postgres for durable history and analytics</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 6 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Prompt engineering &amp; chain-of-thought</div>
+        <div class="step-subtitle">The cheapest lever — get the most out of the model before adding complexity</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>System prompt:</strong> set role, constraints, output format, and tone — the model reads this every call</li>
+        <li><strong>Few-shot examples:</strong> 2–4 worked input→output pairs in the prompt outperform zero-shot for domain-specific tasks</li>
+        <li><strong>Chain-of-thought:</strong> "Think step by step before answering" — add to system prompt for math, logic, multi-hop reasoning</li>
+        <li><strong>Structured output:</strong> ask for reasoning first, then <code>&lt;answer&gt;...&lt;/answer&gt;</code> tags — parse only the delimited section</li>
+        <li><strong>Self-consistency:</strong> sample 3–5 CoT paths, majority-vote answers — use for high-stakes offline tasks, not real-time</li>
+        <li><strong>Iterate on evals, not vibes</strong> — run prompt variants against labeled examples; pick winner by F1 / exact-match, not "it feels better"</li>
+      </ul>
+      <div class="tip-box info">
+        <span class="tip-box-icon">💡</span>
+        <span><strong>Prompting order of operations:</strong> (1) clear system prompt → (2) add examples → (3) add CoT instruction → (4) add retrieval context → (5) fine-tune. Stop as soon as quality meets threshold.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 7 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-title">Add agents &amp; tool calling (if needed)</div>
+        <div class="step-subtitle">Let the model take actions, not just generate text</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Agent Tool Call Flow (ReAct)</div>
+        <div class="arch-row">
+          <div class="arch-box blue"><span class="box-icon">🧑</span><span class="box-label">User</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box purple"><span class="box-icon">🤖</span><span class="box-label">LLM</span><span class="box-sub">Thought + tool pick</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box amber"><span class="box-icon">🔧</span><span class="box-label">Tool</span><span class="box-sub">search / calc / API</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box coral"><span class="box-icon">👁️</span><span class="box-label">Result</span><span class="box-sub">fed back to LLM</span></div>
+          <span class="arch-arrow">→ loop</span>
+          <div class="arch-box green"><span class="box-icon">✅</span><span class="box-label">Answer</span></div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Define tools as functions</strong> with clear docstrings — the LLM uses the description to decide when to call them</li>
+        <li><strong>MCP:</strong> expose tools as an MCP server; compatible LLM runtimes discover them without code changes per client</li>
+        <li><strong>Limit tool count per call</strong> — more than 8–10 tools degrades tool-selection accuracy; use tool routing or hierarchical agents</li>
+        <li><strong>Add guardrails:</strong> validate tool inputs before execution; cap loop iterations to prevent runaway agents</li>
+        <li><strong>LangGraph</strong> for multi-agent: supervisor node routes subtasks to specialized subagents; each has its own tools and memory</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 8 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">8</div>
+      <div>
+        <div class="step-title">Evaluate before you ship</div>
+        <div class="step-subtitle">Evals are the test suite for AI — run them on every change</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="decision-table">
+        <thead><tr><th>What to eval</th><th>Method</th><th>Tool</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Answer correctness</strong></td><td>Compare to golden answers; exact-match or LLM-as-judge</td><td>LangSmith, RAGAS</td></tr>
+          <tr><td><strong>Retrieval quality</strong></td><td>Precision@k, Recall@k — does the retriever surface the right chunk?</td><td>RAGAS</td></tr>
+          <tr><td><strong>Faithfulness (hallucination)</strong></td><td>LLM-as-judge: "Is the answer grounded in the retrieved context?"</td><td>RAGAS, custom</td></tr>
+          <tr><td><strong>Latency</strong></td><td>P50 / P95 TTFT and total response time per route</td><td>LangSmith, Datadog</td></tr>
+          <tr><td><strong>Cost per query</strong></td><td>Token counts × price; track by model and route</td><td>Helicone, LangSmith</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box warn">
+        <span class="tip-box-icon">⚠️</span>
+        <span><strong>Eval before fine-tuning.</strong> Evals tell you <em>where</em> the system fails. Fine-tuning without evals is guesswork. Build a 50–200 example golden set first, then iterate prompt / retrieval / model until evals pass.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 9 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">9</div>
+      <div>
+        <div class="step-title">Production &amp; observability</div>
+        <div class="step-subtitle">Trace every call, monitor drift, close the feedback loop</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Production AI System</div>
+        <div class="arch-row">
+          <div class="arch-box blue"><span class="box-icon">🧑</span><span class="box-label">Client</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box purple"><span class="box-icon">🛡️</span><span class="box-label">Gateway</span><span class="box-sub">auth, rate limit, guard</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box teal"><span class="box-icon">⚙️</span><span class="box-label">Chain / Agent</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box green"><span class="box-icon">🤖</span><span class="box-label">LLM API</span></div>
+        </div>
+        <div class="arch-arrow-down">↓ every call traced</div>
+        <div class="arch-row">
+          <div class="arch-box pink"><span class="box-icon">📊</span><span class="box-label">LangSmith</span><span class="box-sub">traces + evals</span></div>
+          <div class="arch-box amber"><span class="box-icon">💰</span><span class="box-label">Cost monitor</span><span class="box-sub">tokens × price</span></div>
+          <div class="arch-box coral"><span class="box-icon">🚨</span><span class="box-label">Alerts</span><span class="box-sub">latency / error rate</span></div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Trace every LLM call</strong> — input, output, model, tokens, latency; use LangSmith or Langfuse from day one</li>
+        <li><strong>Semantic cache (Redis):</strong> identical / near-identical prompts return cached response — cuts cost 20–50% at scale</li>
+        <li><strong>Streaming:</strong> stream tokens to the client — perceived latency drops dramatically even if total latency is unchanged</li>
+        <li><strong>Guardrails:</strong> input/output filters for PII, prompt injection, toxicity — run before and after the LLM</li>
+        <li><strong>Feedback loop:</strong> collect thumbs up/down; curate failures into eval set; retrain or re-prompt; ship; repeat</li>
+        <li><strong>Model versioning:</strong> pin model + prompt version together; canary new versions behind evals before full rollout</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- QUICK REFERENCE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num" style="background:var(--accent-teal-text)">★</div>
+      <div>
+        <div class="step-title">Quick reference — tool choices</div>
+        <div class="step-subtitle">Sensible defaults for a greenfield AI product</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="decision-table">
+        <thead><tr><th>Layer</th><th>Default pick</th><th>Alternative</th></tr></thead>
+        <tbody>
+          <tr><td><strong>LLM</strong></td><td>GPT-4o or Claude 3.5 Sonnet</td><td>Gemini 1.5 Pro, Llama 3 (self-host)</td></tr>
+          <tr><td><strong>Embeddings</strong></td><td>text-embedding-3-small (OpenAI)</td><td>Cohere embed-v3, Jina, BGE</td></tr>
+          <tr><td><strong>Vector DB</strong></td><td>pgvector (if on Postgres) or Pinecone</td><td>Qdrant, Weaviate, Chroma (dev)</td></tr>
+          <tr><td><strong>Orchestration</strong></td><td>LangChain LCEL (chains) / LangGraph (agents)</td><td>Raw SDK + custom wrapper</td></tr>
+          <tr><td><strong>Observability</strong></td><td>LangSmith</td><td>Langfuse (open source), Helicone</td></tr>
+          <tr><td><strong>Cache</strong></td><td>Redis + LangChain semantic cache</td><td>GPTCache</td></tr>
+          <tr><td><strong>Reranker</strong></td><td>Cohere Rerank v3</td><td>FlashRank (local), bge-reranker</td></tr>
+          <tr><td><strong>Relational DB</strong></td><td>Postgres</td><td>MySQL, PlanetScale</td></tr>
+          <tr><td><strong>Guardrails</strong></td><td>Llama Guard / custom output validator</td><td>NeMo Guardrails, Rebuff</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-build -->
 
 <script>
   function switchTab(id) {

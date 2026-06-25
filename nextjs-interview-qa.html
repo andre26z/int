@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Next.js Interview Q&A</title>
+<title>Next.js Interview Cheatsheet</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -25,6 +25,8 @@
     --accent-blue-text: #0c447c;
     --accent-pink-bg: #fbeaf0;
     --accent-pink-text: #72243e;
+    --accent-amber-bg: #fbf3e1;
+    --accent-amber-text: #7a5208;
     --radius: 10px;
     --radius-sm: 6px;
   }
@@ -38,7 +40,7 @@
   }
 
   header {
-    max-width: 900px;
+    max-width: 1200px;
     margin: 0 auto 2.5rem;
     display: flex;
     align-items: flex-end;
@@ -49,8 +51,6 @@
 
   header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
   header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
-
-  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .btn {
     font-size: 0.8rem;
@@ -67,7 +67,7 @@
   .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
   .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
 
-  .page { max-width: 900px; margin: 0 auto; }
+  .page { max-width: 1200px; margin: 0 auto; }
 
   .section-label {
     display: flex;
@@ -96,9 +96,9 @@
   .section-label:first-child { margin-top: 0; }
 
   .grid {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
   }
 
   .card {
@@ -121,27 +121,20 @@
     -webkit-user-select: none;
   }
 
-  .card-header:focus-visible {
-    outline: 2px solid #3b82f6;
-    outline-offset: -2px;
-    border-radius: var(--radius);
-  }
+  .card-header:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; border-radius: var(--radius); }
 
-  .q-num {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-faint);
+  .card-icon {
+    font-size: 1rem;
     flex-shrink: 0;
-    width: 24px;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .card-title {
-    font-size: 0.875rem;
-    font-weight: 500;
-    flex: 1;
-    line-height: 1.4;
-    color: var(--text);
-  }
+  .card-title { font-size: 0.85rem; font-weight: 500; flex: 1; line-height: 1.35; color: var(--text); }
 
   .tag {
     font-size: 0.68rem;
@@ -158,44 +151,16 @@
   .tag-optimization { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
   .tag-advanced     { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
 
-  .chevron {
-    font-size: 0.75rem;
-    color: var(--text-faint);
-    transition: transform 0.2s;
-    flex-shrink: 0;
-  }
-
+  .chevron { font-size: 0.75rem; color: var(--text-faint); transition: transform 0.2s; flex-shrink: 0; }
   .card.open .card-header .chevron { transform: rotate(180deg); }
 
-  .card-body {
-    display: none;
-    padding: 0.25rem 1rem 1rem 1rem;
-    border-top: 1px solid var(--border);
-  }
-
+  .card-body { display: none; padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
   .card.open .card-body { display: block; }
 
-  .card-body p {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    line-height: 1.7;
-    margin-top: 0.75rem;
-  }
-
-  .card-body ul {
-    margin-top: 0.75rem;
-    padding-left: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .card-body li {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    line-height: 1.65;
-  }
-
+  .card-body p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; margin-top: 0.75rem; }
+  .card-body ul { margin-top: 0.75rem; padding-left: 1rem; display: flex; flex-direction: column; gap: 5px; }
+  .card-body ol { margin-top: 0.75rem; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 5px; }
+  .card-body li { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; }
   .card-body strong { font-weight: 600; color: var(--text); }
 
   .card-body code {
@@ -218,10 +183,22 @@
     line-height: 1.6;
     color: var(--text);
   }
+  .card-body pre code { background: none; padding: 0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
 
   @media (max-width: 600px) {
     body { padding: 1.25rem 1rem 3rem; }
     header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
   }
 
   @media (prefers-color-scheme: dark) {
@@ -243,816 +220,1034 @@
       --accent-blue-text: #85b7eb;
       --accent-pink-bg: #4b1528;
       --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #43330b;
+      --accent-amber-text: #e8c069;
     }
-    .card-body code { background: #2a2a28; }
-    .card-body pre { background: #2a2a28; }
+    .card-body code, .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
   }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Q&A tab */
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .qa-page .card-title { font-size: 0.875rem; }
+
+  /* filters + chips */
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .qa-page .search-wrap { max-width: 900px; }
+  .search-input { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qa-page .chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>Next.js interview Q&amp;A</h1>
-    <p>42 essential questions — click to reveal answer</p>
-  </div>
-  <div class="controls">
-    <button class="btn" id="toggleAll">Expand all</button>
-    <button class="btn active" onclick="filterAll(event)">All</button>
-    <button class="btn" onclick="filterBy('routing', event)">Routing</button>
-    <button class="btn" onclick="filterBy('rendering', event)">Rendering</button>
-    <button class="btn" onclick="filterBy('data', event)">Data</button>
-    <button class="btn" onclick="filterBy('optimization', event)">Optimization</button>
-    <button class="btn" onclick="filterBy('advanced', event)">Advanced</button>
+    <h1>Next.js interview cheatsheet</h1>
+    <p>Routing, rendering, data fetching, optimization, and advanced patterns</p>
   </div>
 </header>
 
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+<!-- ===== CHEATSHEET TAB ===== -->
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+<div class="filters">
+  <button class="btn" id="toggleAll">Collapse all</button>
+  <button class="btn active" onclick="filterAll()">All</button>
+  <button class="btn" onclick="filterBy('routing')">Routing</button>
+  <button class="btn" onclick="filterBy('rendering')">Rendering</button>
+  <button class="btn" onclick="filterBy('data')">Data</button>
+  <button class="btn" onclick="filterBy('optimization')">Optimization</button>
+  <button class="btn" onclick="filterBy('advanced')">Advanced</button>
+</div>
+
+<div class="search-wrap">
+  <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search — App Router, RSC, server actions, ISR, caching, middleware…" oninput="searchPanel('tab-cheatsheet', this.value)">
+</div>
+<div class="chips">
+  <span class="chips-label">Quick:</span>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','app router',this)">App Router</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','server component',this)">RSC</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','server action',this)">Server Actions</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','streaming',this)">Streaming</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','cache',this)">Caching</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','ISR',this)">ISR</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','middleware',this)">Middleware</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','layout',this)">Layouts</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','image',this)">next/image</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','dynamic',this)">Dynamic routes</button>
+</div>
+
 <main class="page">
 
-<!-- ROUTING -->
-<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Routing &amp; structure</button>
-<div class="grid">
+  <!-- ROUTING -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Routing &amp; structure</button>
+  <div class="grid">
 
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">1</span>
-      <span class="card-title">What is Next.js and why use it over plain React?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
+    <div class="card open" data-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🗂️</div>
+        <span class="card-title">App Router file conventions</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Each folder under <code>/app</code> is a route segment. Special files control what gets rendered.</p>
+        <ul>
+          <li><code>page.tsx</code> — the UI for that route; makes the segment publicly accessible</li>
+          <li><code>layout.tsx</code> — wraps children; persists across navigations; doesn't re-render on route change</li>
+          <li><code>loading.tsx</code> — Suspense fallback; shown while <code>page.tsx</code> is streaming in</li>
+          <li><code>error.tsx</code> — error boundary for that segment; must be a Client Component</li>
+          <li><code>not-found.tsx</code> — rendered when <code>notFound()</code> is thrown</li>
+          <li><code>template.tsx</code> — like layout but re-mounts on every navigation (rare)</li>
+        </ul>
+      </div>
     </div>
-    <div class="card-body">
-      <p>React framework that adds the structure React leaves out: routing, rendering strategies, and build tooling.</p>
-      <ul>
-        <li><strong>File-based routing</strong> — no manual router config</li>
-        <li><strong>Hybrid rendering:</strong> SSR, SSG, ISR, and React Server Components out of the box</li>
-        <li>Built-in image, font, and script optimization</li>
-        <li>API routes / Route Handlers — full-stack in one codebase</li>
-        <li>Automatic code splitting, prefetching, and bundling</li>
-      </ul>
-    </div>
-  </div>
 
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">2</span>
-      <span class="card-title">What is the difference between the App Router and Pages Router?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Pages Router (<code>/pages</code>):</strong> legacy — every component is a Client Component; data via <code>getServerSideProps</code> / <code>getStaticProps</code></li>
-        <li><strong>App Router (<code>/app</code>):</strong> current default (13.4+) — built on React Server Components; data fetched with <code>async</code>/<code>await</code> directly in components</li>
-        <li>App Router adds layouts, nested routing, streaming, and Server Actions</li>
-        <li>Both can coexist during migration</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">3</span>
-      <span class="card-title">How does file-based routing work in the App Router?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Folders define route segments; special files define UI for each segment.</p>
-      <pre>app/
-  page.tsx        → /
-  about/page.tsx  → /about
-  blog/[slug]/page.tsx → /blog/:slug
-  layout.tsx      → shared wrapper
-  loading.tsx     → Suspense fallback
-  error.tsx       → error boundary
-  not-found.tsx   → 404 UI</pre>
-      <ul>
-        <li>Only <code>page.tsx</code> and <code>route.ts</code> are publicly routable</li>
-        <li>Other files (components, utils) in the folder are not routes</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">4</span>
-      <span class="card-title">What are dynamic routes and catch-all segments?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong><code>[id]</code>:</strong> single dynamic segment — <code>/post/[id]</code></li>
-        <li><strong><code>[...slug]</code>:</strong> catch-all — matches <code>/docs/a/b/c</code> as <code>['a','b','c']</code></li>
-        <li><strong><code>[[...slug]]</code>:</strong> optional catch-all — also matches the bare parent route</li>
-        <li>Params arrive via the <code>params</code> prop (a Promise in Next 15+: <code>const { id } = await params</code>)</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">5</span>
-      <span class="card-title">What are layouts and how do they differ from templates?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong><code>layout.tsx</code>:</strong> wraps child segments; <strong>preserves state</strong> and does not re-render on navigation between sibling routes</li>
-        <li><strong><code>template.tsx</code>:</strong> like a layout but creates a <strong>new instance</strong> on each navigation — state resets, effects re-run</li>
-        <li>Root layout is required and must contain <code>&lt;html&gt;</code> and <code>&lt;body&gt;</code></li>
-        <li>Layouts nest — each segment can add its own</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">6</span>
-      <span class="card-title">What are route groups and private folders?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Route group <code>(marketing)</code>:</strong> folder in parentheses organizes routes <em>without</em> affecting the URL path — useful for separate layouts</li>
-        <li><strong>Private folder <code>_components</code>:</strong> underscore prefix opts the folder out of routing — for colocated components/utils</li>
-        <li>Both are organizational only — no runtime cost</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">7</span>
-      <span class="card-title">What are parallel and intercepting routes?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Parallel <code>@slot</code>:</strong> render multiple pages in the same layout simultaneously (dashboards, modals) — each slot is a prop on the layout</li>
-        <li><strong>Intercepting <code>(.)</code>, <code>(..)</code>:</strong> load a route's content in the current context — e.g. open a photo in a modal over the feed, but a full page on direct visit</li>
-        <li>Common combo: photo gallery modals that survive refresh and deep links</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="routing">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">8</span>
-      <span class="card-title">How do you navigate between routes in Next.js?</span>
-      <span class="tag tag-routing">Routing</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong><code>&lt;Link href&gt;</code>:</strong> client-side navigation; auto-prefetches routes in the viewport</li>
-        <li><strong><code>useRouter()</code></strong> (from <code>next/navigation</code>): programmatic — <code>router.push()</code>, <code>replace()</code>, <code>back()</code></li>
-        <li><strong><code>redirect()</code> / <code>permanentRedirect()</code>:</strong> server-side, inside Server Components or actions</li>
-        <li>Read URL state: <code>usePathname()</code>, <code>useSearchParams()</code>, <code>useParams()</code></li>
-      </ul>
-      <pre>import Link from 'next/link';
-&lt;Link href="/blog/hello" prefetch&gt;Read&lt;/Link&gt;</pre>
-    </div>
-  </div>
-
-</div>
-
-<!-- RENDERING -->
-<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Rendering &amp; components</button>
-<div class="grid">
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">9</span>
-      <span class="card-title">What are React Server Components (RSC)?</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Components that render <strong>only on the server</strong> — their JS is never sent to the browser. Default for every component in the App Router.</p>
-      <ul>
-        <li>Can be <code>async</code> and fetch data directly; access DB, secrets, filesystem</li>
-        <li>Zero client bundle impact — smaller JS payload</li>
-        <li><strong>Cannot</strong> use hooks (<code>useState</code>, <code>useEffect</code>), browser APIs, or event handlers</li>
-        <li>Output is a serialized RSC payload the client merges into the tree</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">10</span>
-      <span class="card-title">What is the "use client" directive and when do you need it?</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Marks a module (and its imports) as a Client Component — opts into interactivity and ships JS to the browser.</p>
-      <ul>
-        <li>Needed for: <code>useState</code>/<code>useEffect</code>, event handlers (<code>onClick</code>), browser APIs, third-party libs that use them</li>
-        <li>Place it at the top of the file, above imports</li>
-        <li>Push it <strong>down the tree</strong> — make leaves client, keep parents as server, to minimize bundle</li>
-        <li>You can pass Server Components as <code>children</code> into Client Components</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">11</span>
-      <span class="card-title">Explain SSR, SSG, and ISR in Next.js.</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>SSG (Static):</strong> HTML built at <em>build time</em>, served from CDN — fastest, for content that rarely changes</li>
-        <li><strong>SSR (Dynamic):</strong> HTML rendered <em>per request</em> on the server — for personalized or always-fresh data</li>
-        <li><strong>ISR:</strong> static pages <em>regenerated in the background</em> after a <code>revalidate</code> interval — static speed + fresh data</li>
-        <li>App Router picks automatically based on your data/API usage; you nudge it with caching options</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">12</span>
-      <span class="card-title">What is the difference between static and dynamic rendering?</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Static:</strong> rendered at build time (or revalidated) — the default when nothing request-specific is used</li>
-        <li><strong>Dynamic:</strong> rendered per request — triggered by dynamic APIs: <code>cookies()</code>, <code>headers()</code>, <code>searchParams</code>, or <code>cache: 'no-store'</code> fetches</li>
-        <li>Force it explicitly: <code>export const dynamic = 'force-dynamic'</code> or <code>'force-static'</code></li>
-        <li>Next 15: fetches are <strong>uncached by default</strong> — opt into caching deliberately</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">13</span>
-      <span class="card-title">What is streaming and how do loading.tsx / Suspense enable it?</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Server sends HTML in chunks as it becomes ready instead of waiting for the whole page — fast first paint, progressive hydration.</p>
-      <ul>
-        <li><code>loading.tsx</code> auto-wraps the segment in a <code>&lt;Suspense&gt;</code> boundary — instant loading UI while the page streams</li>
-        <li>Wrap slow components in your own <code>&lt;Suspense fallback&gt;</code> for granular streaming</li>
-        <li>Fast content shows immediately; slow data fills in without blocking the shell</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">14</span>
-      <span class="card-title">What is hydration and what causes hydration mismatches?</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Client React attaches event listeners and state to the server-rendered HTML to make it interactive. Server and client markup must match.</p>
-      <ul>
-        <li><strong>Mismatch causes:</strong> <code>Date.now()</code>, <code>Math.random()</code>, <code>window</code>/<code>localStorage</code> at render, locale formatting, invalid HTML nesting</li>
-        <li>Fix: gate browser-only logic behind <code>useEffect</code>, use <code>suppressHydrationWarning</code> for timestamps, or <code>next/dynamic</code> with <code>ssr: false</code></li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">15</span>
-      <span class="card-title">How does error and not-found handling work in the App Router?</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong><code>error.tsx</code>:</strong> Client Component error boundary for a segment; gets <code>error</code> + <code>reset()</code> to retry</li>
-        <li><strong><code>global-error.tsx</code>:</strong> catches errors in the root layout (must render its own <code>&lt;html&gt;</code>/<code>&lt;body&gt;</code>)</li>
-        <li><strong><code>not-found.tsx</code>:</strong> UI shown when <code>notFound()</code> is called or a route doesn't match</li>
-        <li>Errors bubble up to the nearest boundary — place them per feature</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="rendering">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">16</span>
-      <span class="card-title">How do you handle metadata and SEO in Next.js?</span>
-      <span class="tag tag-rendering">Rendering</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Static:</strong> export a <code>metadata</code> object from a page/layout</li>
-        <li><strong>Dynamic:</strong> export <code>async function generateMetadata({ params })</code> to compute title/OG tags from data</li>
-        <li>File conventions: <code>opengraph-image</code>, <code>sitemap.ts</code>, <code>robots.ts</code>, <code>favicon</code></li>
-        <li>Metadata merges and overrides down the layout tree</li>
-      </ul>
-      <pre>export const metadata = {
-  title: 'Blog',
-  description: 'My posts',
-};</pre>
-    </div>
-  </div>
-
-</div>
-
-<!-- DATA -->
-<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data &amp; mutations</button>
-<div class="grid">
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">17</span>
-      <span class="card-title">How do you fetch data in the App Router?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Make the Server Component <code>async</code> and <code>await</code> directly — no <code>useEffect</code>, no loading state plumbing.</p>
-      <pre>async function Page() {
-  const res = await fetch('https://api/posts');
-  const posts = await res.json();
-  return &lt;List posts={posts} /&gt;;
-}</pre>
-      <ul>
-        <li>Runs on the server — safe to use secrets and hit the DB directly</li>
-        <li>Wrap in <code>&lt;Suspense&gt;</code> / <code>loading.tsx</code> for streaming instead of manual spinners</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">18</span>
-      <span class="card-title">How does fetch caching and revalidation work?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Time-based:</strong> <code>fetch(url, { next: { revalidate: 60 } })</code> — re-fetch at most every 60s (ISR)</li>
-        <li><strong>No cache:</strong> <code>{ cache: 'no-store' }</code> — fresh every request (dynamic)</li>
-        <li><strong>Force cache:</strong> <code>{ cache: 'force-cache' }</code> — store indefinitely until revalidated</li>
-        <li>Next 15 default is <code>no-store</code>; earlier versions defaulted to <code>force-cache</code></li>
-        <li>Tag fetches with <code>{ next: { tags: ['posts'] } }</code> for on-demand invalidation</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">19</span>
-      <span class="card-title">What is the difference between revalidatePath and revalidateTag?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong><code>revalidatePath('/blog')</code>:</strong> purge cached data for a specific route</li>
-        <li><strong><code>revalidateTag('posts')</code>:</strong> purge every fetch tagged <code>posts</code>, across all routes</li>
-        <li>Call them after a mutation (in a Server Action or Route Handler) to refresh stale caches on-demand</li>
-        <li>Tags scale better when the same data appears on many pages</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">20</span>
-      <span class="card-title">What are Server Actions?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Async server functions marked <code>'use server'</code> that you call from components — handle mutations (form submits, writes) without building an API route.</p>
-      <pre>async function createPost(formData) {
-  'use server';
-  await db.post.create({ title: formData.get('title') });
-  revalidatePath('/blog');
-}
-&lt;form action={createPost}&gt;...&lt;/form&gt;</pre>
-      <ul>
-        <li>Progressively enhanced — work before JS loads</li>
-        <li>Always validate input server-side; the boundary is a public endpoint</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">21</span>
-      <span class="card-title">What are Route Handlers and how do they differ from Pages API routes?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Route Handlers</strong> live in <code>app/.../route.ts</code> and export HTTP-method functions (<code>GET</code>, <code>POST</code>…)</li>
-        <li>Use the Web <code>Request</code>/<code>Response</code> standard, not the Node <code>req</code>/<code>res</code> of Pages API routes</li>
-        <li>Same caching/revalidation controls as the rest of the App Router</li>
-        <li>Use for webhooks, public JSON APIs, auth callbacks — for internal mutations prefer Server Actions</li>
-      </ul>
-      <pre>export async function GET() {
-  return Response.json({ ok: true });
-}</pre>
-    </div>
-  </div>
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">22</span>
-      <span class="card-title">How do you avoid request waterfalls when fetching data?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Parallel:</strong> start fetches together then <code>await Promise.all([a, b])</code> instead of sequential awaits</li>
-        <li><strong>Preload pattern:</strong> kick off a fetch in the parent before rendering children that need it</li>
-        <li>Independent slow sections → separate <code>&lt;Suspense&gt;</code> boundaries so one doesn't block the others</li>
-        <li>Next dedupes identical <code>fetch</code> calls in one render — fetch where you need it, no prop drilling</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">23</span>
-      <span class="card-title">How do you read cookies, headers, and search params?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong><code>cookies()</code> / <code>headers()</code></strong> from <code>next/headers</code> — server-only; reading them opts the route into dynamic rendering</li>
-        <li><strong><code>searchParams</code></strong> prop on the page — also makes the page dynamic</li>
-        <li>In Next 15 these are async: <code>const cookieStore = await cookies()</code></li>
-        <li>On the client use <code>useSearchParams()</code> from <code>next/navigation</code></li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="data">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">24</span>
-      <span class="card-title">How do you handle forms and pending/optimistic UI?</span>
-      <span class="tag tag-data">Data</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><code>&lt;form action={serverAction}&gt;</code> for the mutation</li>
-        <li><strong><code>useFormStatus()</code></strong> → <code>pending</code> flag to disable the submit button / show a spinner</li>
-        <li><strong><code>useActionState()</code></strong> manages returned state + errors from the action</li>
-        <li><strong><code>useOptimistic()</code></strong> shows the expected result immediately, reconciles when the server responds</li>
-      </ul>
-    </div>
-  </div>
-
-</div>
-
-<!-- OPTIMIZATION -->
-<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Optimization &amp; performance</button>
-<div class="grid">
-
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">25</span>
-      <span class="card-title">What does next/image do for you?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li>Automatic resizing + modern formats (WebP/AVIF) served per device</li>
-        <li>Lazy loading by default; <code>priority</code> for above-the-fold (LCP) images</li>
-        <li>Reserves space via <code>width</code>/<code>height</code> to prevent layout shift (CLS)</li>
-        <li>Configure remote hosts in <code>next.config</code> <code>images.remotePatterns</code></li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">26</span>
-      <span class="card-title">How does next/font optimize fonts?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li>Self-hosts fonts at build time — no request to Google, better privacy and latency</li>
-        <li>Eliminates layout shift via size-adjust fallback metrics</li>
-        <li>Subsets glyphs to shrink payload; supports variable fonts</li>
-      </ul>
-      <pre>import { Inter } from 'next/font/google';
-const inter = Inter({ subsets: ['latin'] });</pre>
-    </div>
-  </div>
-
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">27</span>
-      <span class="card-title">How do you code-split and lazy-load components?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Next code-splits per route automatically. For heavier on-demand chunks use <code>next/dynamic</code>.</p>
-      <pre>import dynamic from 'next/dynamic';
-const Chart = dynamic(() =&gt; import('./Chart'), {
-  loading: () =&gt; &lt;Spinner /&gt;,
-  ssr: false, // client-only libs (maps, editors)
-});</pre>
-      <ul>
-        <li><code>ssr: false</code> skips server render for browser-only libraries</li>
-        <li>Defer below-the-fold / interaction-gated widgets to cut initial JS</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">28</span>
-      <span class="card-title">How does prefetching work with next/link?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li>Links in the viewport are prefetched automatically in production — navigation feels instant</li>
-        <li>App Router prefetches the route's RSC payload (and caches it briefly in the Router Cache)</li>
-        <li>Disable with <code>prefetch={false}</code> for rarely-clicked links</li>
-        <li>No prefetch in dev mode — measure in a production build</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">29</span>
-      <span class="card-title">What are the caching layers in Next.js?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Request Memoization:</strong> dedupes identical fetches within one render pass</li>
-        <li><strong>Data Cache:</strong> persists fetch results across requests/deploys (revalidate/tags control it)</li>
-        <li><strong>Full Route Cache:</strong> stores rendered HTML + RSC payload for static routes at build</li>
-        <li><strong>Router Cache:</strong> client-side cache of visited route segments for instant back/forward</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">30</span>
-      <span class="card-title">What is generateStaticParams used for?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <p>Tells Next which dynamic route params to pre-render at build time (the App Router equivalent of <code>getStaticPaths</code>).</p>
-      <pre>export async function generateStaticParams() {
+    <div class="card open" data-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔀</div>
+        <span class="card-title">Dynamic &amp; catch-all routes</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>[slug]</code> — single dynamic segment; <code>params.slug</code> in page props</li>
+          <li><code>[...slug]</code> — catch-all; matches <code>/a/b/c</code>; <code>params.slug = ['a','b','c']</code></li>
+          <li><code>[[...slug]]</code> — optional catch-all; also matches the root path</li>
+          <li>Generate static paths at build time with <code>generateStaticParams()</code> — replaces <code>getStaticPaths</code></li>
+          <li>Dynamic params are always strings — parse/validate them explicitly</li>
+        </ul>
+        <pre><code>// app/blog/[slug]/page.tsx
+export async function generateStaticParams() {
   const posts = await getPosts();
-  return posts.map(p =&gt; ({ slug: p.slug }));
-}</pre>
-      <ul>
-        <li>Params not listed render on-demand and can be cached (ISR-style) via <code>dynamicParams</code></li>
-        <li>Set <code>export const dynamicParams = false</code> to 404 unknown params</li>
-      </ul>
+  return posts.map(p => ({ slug: p.slug }));
+}</code></pre>
+      </div>
     </div>
+
+    <div class="card open" data-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📐</div>
+        <span class="card-title">Route groups &amp; colocation</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Route groups <code>(name)</code> organize routes without affecting the URL path.</p>
+        <ul>
+          <li><code>(marketing)/about/page.tsx</code> → URL is <code>/about</code>, not <code>/marketing/about</code></li>
+          <li>Use to apply a different layout to a subset of routes (e.g. auth vs dashboard)</li>
+          <li>Multiple root layouts: each route group can have its own <code>layout.tsx</code></li>
+          <li>Colocate components, hooks, and utils in the route folder — they don't become routes without a <code>page.tsx</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔗</div>
+        <span class="card-title">Navigation — Link, router, redirect</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>&lt;Link href="/about"&gt;</code> — client-side navigation; prefetches the target route automatically</li>
+          <li><code>useRouter()</code> (Client Component) — <code>router.push()</code>, <code>router.replace()</code>, <code>router.back()</code></li>
+          <li><code>redirect('/login')</code> — Server Component / Server Action; throws internally; always call outside try/catch</li>
+          <li><code>permanentRedirect()</code> — 308 permanent; use for moved content, not auth redirects</li>
+          <li><code>usePathname()</code>, <code>useSearchParams()</code> — read-only URL access in Client Components</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🪟</div>
+        <span class="card-title">Parallel &amp; intercepting routes</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Parallel routes</strong> <code>@slot</code> — render multiple pages simultaneously in the same layout (e.g. dashboard panels)</li>
+          <li>Each slot has its own loading/error boundaries and can have independent navigation state</li>
+          <li><strong>Intercepting routes</strong> <code>(..)</code> — show a route in a modal while keeping the original URL browseable (e.g. photo modal on Instagram-style feeds)</li>
+          <li>Combine for modal patterns: intercepting route renders the modal; direct navigation renders the full page</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">31</span>
-      <span class="card-title">How do you optimize Core Web Vitals in Next.js?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
+  <!-- RENDERING -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Rendering strategies</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🖥️</div>
+        <span class="card-title">Server Components vs Client Components</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>In the App Router, all components default to <strong>Server Components</strong>. Add <code>'use client'</code> to opt into the client bundle.</p>
+        <ul>
+          <li><strong>Server Components (RSC)</strong> — run only on server; zero JS sent to client; can <code>async/await</code> directly; can access DB/secrets; no hooks, no event handlers</li>
+          <li><strong>Client Components</strong> — run on server (SSR) + hydrate on client; can use hooks, browser APIs, event listeners</li>
+          <li>Push <code>'use client'</code> to leaves — keep as much as possible on the server</li>
+          <li>Server Components can import Client Components; Client Components cannot import Server Components (but can receive them as <code>children</code>)</li>
+        </ul>
+      </div>
     </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>LCP:</strong> <code>next/image</code> with <code>priority</code>, static rendering, CDN caching</li>
-        <li><strong>CLS:</strong> sized images/fonts, reserve space for dynamic content</li>
-        <li><strong>INP/TBT:</strong> minimize Client Components, lazy-load heavy JS, keep Server Components default</li>
-        <li>Measure: <code>@next/bundle-analyzer</code>, Lighthouse, the built-in Speed Insights</li>
-      </ul>
+
+    <div class="card open" data-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⚡</div>
+        <span class="card-title">SSG, SSR, ISR — when each</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Static (SSG)</strong> — rendered at build time; <code>fetch(url)</code> with default cache; best for content that rarely changes</li>
+          <li><strong>Dynamic (SSR)</strong> — rendered per request; triggered by <code>fetch(url, { cache: 'no-store' })</code>, <code>cookies()</code>, <code>headers()</code>, or <code>searchParams</code></li>
+          <li><strong>ISR</strong> — static + revalidation; <code>fetch(url, { next: { revalidate: 60 } })</code> or <code>export const revalidate = 60</code> in the segment</li>
+          <li>Prefer static for performance; use ISR when data changes predictably; use dynamic when data is per-user or real-time</li>
+        </ul>
+      </div>
     </div>
+
+    <div class="card open" data-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🌊</div>
+        <span class="card-title">Streaming &amp; Suspense</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Next.js streams HTML progressively — the shell renders first, then async parts stream in as they resolve.</p>
+        <ul>
+          <li>Wrap slow async components in <code>&lt;Suspense fallback=&lt;Skeleton/&gt;&gt;</code> — the rest of the page isn't blocked</li>
+          <li><code>loading.tsx</code> is automatic Suspense around the whole page segment</li>
+          <li>Move slow data fetches down the tree — smaller Suspense boundaries = faster perceived load</li>
+          <li>Data parallel: multiple <code>async</code> Server Components in siblings fetch concurrently without <code>Promise.all</code></li>
+        </ul>
+        <pre><code>// Wrap slow component — rest of page streams immediately
+&lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;
+  &lt;SlowDataComponent /&gt;
+&lt;/Suspense&gt;</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧩</div>
+        <span class="card-title">Partial Pre-rendering (PPR)</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Experimental (Next 14+) — static shell served instantly from CDN; dynamic holes stream in from the server.</p>
+        <ul>
+          <li>Combines the best of SSG (fast TTFB) and SSR (fresh dynamic data) in a single request</li>
+          <li>Static parts cached at edge; dynamic <code>&lt;Suspense&gt;</code> boundaries stream from origin</li>
+          <li>Enable with <code>experimental: { ppr: true }</code> in <code>next.config.js</code></li>
+          <li>No code changes needed — uses existing Suspense boundaries</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
-  <div class="card" data-tag="optimization">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">32</span>
-      <span class="card-title">How do you manage environment variables?</span>
-      <span class="tag tag-optimization">Optimization</span>
-      <span class="chevron">▼</span>
+  <!-- DATA -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data fetching &amp; mutations</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📡</div>
+        <span class="card-title">Fetching in Server Components</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Server Components are <code>async</code> — fetch directly, no useEffect, no loading state needed.</p>
+        <pre><code>// app/posts/page.tsx
+export default async function PostsPage() {
+  const posts = await fetch('https://api.example.com/posts').then(r => r.json());
+  return &lt;PostList posts={posts} /&gt;;
+}</code></pre>
+        <ul>
+          <li>Next.js extends <code>fetch</code> with caching — default is <code>force-cache</code> (static)</li>
+          <li>Each <code>fetch</code> is automatically deduplicated within a request — safe to call the same URL in multiple components</li>
+          <li>Avoid prop drilling fetched data — fetch close to where it's used (waterfalls vs parallel)</li>
+        </ul>
+      </div>
     </div>
-    <div class="card-body">
-      <ul>
-        <li>Server-only vars stay private — never shipped to the browser</li>
-        <li>Prefix with <code>NEXT_PUBLIC_</code> to expose a var to client code (inlined at build)</li>
-        <li>Load order: <code>.env.local</code> &gt; <code>.env.development</code> / <code>.env.production</code> &gt; <code>.env</code></li>
-        <li>Never put secrets in <code>NEXT_PUBLIC_</code> — they become public in the bundle</li>
-      </ul>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🗃️</div>
+        <span class="card-title">Caching layers in Next.js</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Request memoization</strong> — deduplicates identical <code>fetch</code> calls within one render tree; automatic</li>
+          <li><strong>Data cache</strong> — persists across requests and deployments; controlled by <code>cache</code> and <code>revalidate</code> options on <code>fetch</code></li>
+          <li><strong>Full Route Cache</strong> — caches rendered HTML + RSC payload on the server at build time for static routes</li>
+          <li><strong>Router cache</strong> — client-side cache of visited routes; prefetched routes stored for instant navigation</li>
+          <li>Revalidate on demand: <code>revalidatePath('/blog')</code> or <code>revalidateTag('posts')</code> in Server Actions</li>
+        </ul>
+      </div>
     </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⚙️</div>
+        <span class="card-title">Server Actions</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Server Actions are async functions marked <code>'use server'</code> that run on the server, callable from Client Components or forms.</p>
+        <pre><code>// actions.ts
+'use server';
+export async function createPost(formData: FormData) {
+  const title = formData.get('title') as string;
+  await db.post.create({ data: { title } });
+  revalidatePath('/posts');
+}</code></pre>
+        <ul>
+          <li>Call from a form's <code>action</code> prop for progressive enhancement (works without JS)</li>
+          <li>Call from Client Component event handlers like a regular async function</li>
+          <li>Always validate and authorize inputs server-side — actions are POST endpoints</li>
+          <li>Use <code>useFormState</code> / <code>useFormStatus</code> for pending state and validation feedback</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔁</div>
+        <span class="card-title">Route Handlers (API routes)</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>app/api/route.ts</code> — export named functions for HTTP methods.</p>
+        <pre><code>// app/api/posts/route.ts
+export async function GET(request: Request) {
+  const posts = await getPosts();
+  return Response.json(posts);
+}
+
+export async function POST(request: Request) {
+  const body = await request.json();
+  const post = await createPost(body);
+  return Response.json(post, { status: 201 });
+}</code></pre>
+        <ul>
+          <li>Prefer Server Actions over Route Handlers for mutations from your own UI</li>
+          <li>Use Route Handlers for: webhooks, third-party consumers, OAuth callbacks</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
-</div>
+  <!-- OPTIMIZATION -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Optimization</button>
+  <div class="grid">
 
-<!-- ADVANCED -->
-<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Advanced &amp; deployment</button>
-<div class="grid">
+    <div class="card open" data-tag="optimization">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🖼️</div>
+        <span class="card-title">next/image</span>
+        <span class="tag tag-optimization">Optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Automatic WebP/AVIF conversion, responsive sizes, lazy loading, and blur placeholders</li>
+          <li>Always provide <code>width</code> + <code>height</code> (or <code>fill</code>) to prevent layout shift (CLS)</li>
+          <li>Add <code>priority</code> to above-the-fold images — disables lazy loading, preloads the image</li>
+          <li>Use <code>sizes</code> prop to tell the browser which source to pick at each breakpoint</li>
+          <li>Remote images need domain allowlist in <code>next.config.js</code> <code>images.remotePatterns</code></li>
+        </ul>
+        <pre><code>&lt;Image
+  src="/hero.jpg"
+  alt="Hero"
+  width={1200} height={600}
+  priority
+  sizes="(max-width: 768px) 100vw, 1200px"
+/&gt;</code></pre>
+      </div>
+    </div>
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">33</span>
-      <span class="card-title">What is Next.js Middleware and when do you use it?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
+    <div class="card open" data-tag="optimization">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔤</div>
+        <span class="card-title">next/font</span>
+        <span class="tag tag-optimization">Optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Self-hosts Google Fonts at build time — zero external network requests, no layout shift</li>
+          <li>Automatic font subsetting, preloading, and CSS variable injection</li>
+          <li>Use <code>variable</code> option to expose as a CSS variable for use with Tailwind</li>
+        </ul>
+        <pre><code>// app/layout.tsx
+import { Inter } from 'next/font/google';
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+
+export default function RootLayout({ children }) {
+  return &lt;html className={inter.variable}&gt;...&lt;/html&gt;;
+}</code></pre>
+      </div>
     </div>
-    <div class="card-body">
-      <p>Code in <code>middleware.ts</code> that runs <strong>before</strong> a request is completed — at the edge, before rendering.</p>
-      <ul>
-        <li>Use for: auth gating/redirects, A/B testing, geolocation, rewrites, setting headers/cookies</li>
-        <li>Runs on the Edge Runtime — no Node APIs, keep it fast</li>
-        <li>Scope it with a <code>matcher</code> config; don't do heavy work here</li>
-      </ul>
-      <pre>export function middleware(req) {
-  if (!req.cookies.get('token'))
-    return NextResponse.redirect(new URL('/login', req.url));
-}</pre>
+
+    <div class="card open" data-tag="optimization">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">✂️</div>
+        <span class="card-title">Code splitting &amp; lazy loading</span>
+        <span class="tag tag-optimization">Optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Next.js automatically code-splits by route — each page only loads its own JS</li>
+          <li><code>dynamic()</code> — lazy-load Client Components; shows a fallback while loading</li>
+          <li><code>{ ssr: false }</code> — skip server render (for browser-only libs like charting libraries)</li>
+          <li><code>{ loading: () =&gt; &lt;Spinner/&gt; }</code> — optional loading state</li>
+        </ul>
+        <pre><code>import dynamic from 'next/dynamic';
+
+const HeavyChart = dynamic(() => import('./HeavyChart'), {
+  ssr: false,
+  loading: () => &lt;Spinner /&gt;,
+});</code></pre>
+      </div>
     </div>
+
+    <div class="card open" data-tag="optimization">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🏎️</div>
+        <span class="card-title">Performance checklist</span>
+        <span class="tag tag-optimization">Optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Minimize <code>'use client'</code> — every Client Component adds JS; push to leaves</li>
+          <li>Parallel data fetches with <code>Promise.all</code> or sibling async RSCs (not sequential awaits)</li>
+          <li>Use <code>revalidate</code> instead of <code>no-store</code> when possible — static is faster</li>
+          <li><code>&lt;Link&gt;</code> prefetches on hover — ensure links are visible for early prefetch</li>
+          <li>Use <code>next/image</code> for every <code>&lt;img&gt;</code> tag — automatic optimization</li>
+          <li>Bundle analyze: <code>@next/bundle-analyzer</code> to spot large client deps</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">34</span>
-      <span class="card-title">What is the difference between the Edge and Node.js runtimes?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Node.js (default):</strong> full Node APIs, larger cold start — for DB drivers, heavy libs</li>
-        <li><strong>Edge:</strong> lightweight Web-standard runtime, runs close to the user, fast cold start — limited APIs, no native Node modules</li>
-        <li>Opt in per route: <code>export const runtime = 'edge'</code></li>
-        <li>Edge suits middleware, simple personalization, streaming near the user</li>
-      </ul>
-    </div>
-  </div>
+  <!-- ADVANCED -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Advanced patterns</button>
+  <div class="grid">
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">35</span>
-      <span class="card-title">How do you implement authentication in Next.js?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
+    <div class="card open" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🛡️</div>
+        <span class="card-title">Middleware</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>middleware.ts</code> at the project root runs on the Edge before every matched request.</p>
+        <ul>
+          <li>Runs before cache — use for auth, redirects, A/B testing, locale detection</li>
+          <li>Runs on the Edge runtime — no Node.js APIs; keep it fast and lightweight</li>
+          <li>Use <code>matcher</code> config to scope which paths trigger middleware</li>
+          <li>Can rewrite, redirect, modify request/response headers, or return a response directly</li>
+        </ul>
+        <pre><code>// middleware.ts
+export function middleware(request: NextRequest) {
+  const token = request.cookies.get('token');
+  if (!token) return NextResponse.redirect(new URL('/login', request.url));
+}
+export const config = { matcher: ['/dashboard/:path*'] };</code></pre>
+      </div>
     </div>
-    <div class="card-body">
-      <ul>
-        <li>Libraries: <strong>NextAuth/Auth.js</strong>, Clerk, Lucia — handle sessions, OAuth, JWT</li>
-        <li>Store the session in an <strong>httpOnly cookie</strong>; read it in Server Components via <code>cookies()</code></li>
-        <li>Gate routes in <strong>middleware</strong> (coarse) and re-check in Server Components/Actions (authoritative)</li>
-        <li>Never trust client-side checks alone — always verify on the server</li>
-      </ul>
-    </div>
-  </div>
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">36</span>
-      <span class="card-title">How do you use client-side state and data libraries?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
+    <div class="card open" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🌍</div>
+        <span class="card-title">Environment variables</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>NEXT_PUBLIC_*</code> — exposed to the browser bundle; safe for public keys only</li>
+          <li>All other env vars — server-only; never sent to the client</li>
+          <li>Load order: <code>.env.local</code> &gt; <code>.env.[NODE_ENV]</code> &gt; <code>.env</code></li>
+          <li><code>.env.local</code> is gitignored by default — put secrets here</li>
+          <li>Access in Server Components, Route Handlers, Middleware: <code>process.env.MY_SECRET</code></li>
+          <li>Runtime env vars (not baked at build): use <code>next.config.js</code> <code>runtimeConfig</code> or inject at the edge</li>
+        </ul>
+      </div>
     </div>
-    <div class="card-body">
-      <ul>
-        <li>Server-fetch the initial data; hydrate client libs (TanStack Query, SWR) from it for client-side mutations/refetch</li>
-        <li>Client state (Zustand, Redux, Context) must live in <code>'use client'</code> components — wrap providers there</li>
-        <li>Prefer server data + Server Actions; reach for client state managers only for genuinely client-side UI state</li>
-      </ul>
-    </div>
-  </div>
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">37</span>
-      <span class="card-title">What is Turbopack?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li>Rust-based bundler, successor to Webpack — much faster dev startup and HMR</li>
-        <li>Stable for <code>next dev</code>; enabled with <code>next dev --turbopack</code> (default in recent versions)</li>
-        <li>Incremental + lazy compilation — only bundles what the current page needs</li>
-      </ul>
-    </div>
-  </div>
+    <div class="card open" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📊</div>
+        <span class="card-title">Metadata &amp; SEO</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Static metadata
+export const metadata: Metadata = {
+  title: 'My Page',
+  description: 'Page description',
+  openGraph: { title: 'My Page', images: ['/og.png'] },
+};
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">38</span>
-      <span class="card-title">How do you deploy a Next.js app?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
+// Dynamic metadata
+export async function generateMetadata({ params }) {
+  const post = await getPost(params.slug);
+  return { title: post.title };
+}</code></pre>
+        <ul>
+          <li>Metadata is server-only — no hydration cost</li>
+          <li>Child layouts/pages override parent metadata fields (deep merge)</li>
+          <li><code>metadataBase</code> in root layout sets the base URL for relative OG image paths</li>
+        </ul>
+      </div>
     </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Vercel:</strong> zero-config — SSR/ISR, edge, image optimization handled automatically</li>
-        <li><strong>Self-host:</strong> <code>next build</code> + <code>next start</code> on Node; or <code>output: 'standalone'</code> for a minimal Docker image</li>
-        <li><strong>Static export:</strong> <code>output: 'export'</code> for a fully static site (no SSR/ISR/Server Actions)</li>
-        <li>Other platforms (Netlify, AWS, Cloudflare) via adapters</li>
-      </ul>
-    </div>
-  </div>
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">39</span>
-      <span class="card-title">How do you handle redirects and rewrites?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
+    <div class="card open" data-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🚀</div>
+        <span class="card-title">Deployment &amp; output modes</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Default (Node.js server)</strong> — full SSR/ISR support; deploy to any Node host</li>
+          <li><strong><code>output: 'standalone'</code></strong> — self-contained build for Docker; includes only required files</li>
+          <li><strong><code>output: 'export'</code></strong> — pure static HTML; no SSR or Server Actions; for static hosting</li>
+          <li>Vercel: zero-config; Edge Network for static, serverless functions for dynamic, Edge Runtime for middleware</li>
+          <li>Self-host: build with <code>next build</code>, run with <code>next start</code> or use standalone output in Docker</li>
+        </ul>
+      </div>
     </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Static config:</strong> <code>redirects()</code> / <code>rewrites()</code> in <code>next.config</code> — for known patterns</li>
-        <li><strong>Runtime:</strong> <code>redirect()</code> / <code>permanentRedirect()</code> inside Server Components and Actions</li>
-        <li><strong>Dynamic per-request:</strong> middleware (auth, geo, A/B)</li>
-        <li>Rewrite = URL stays, content swaps; redirect = URL changes</li>
-      </ul>
-    </div>
-  </div>
 
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">40</span>
-      <span class="card-title">What are common Next.js performance/architecture pitfalls?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li>Marking too much <code>'use client'</code> — bloats the bundle; push it to leaves</li>
-        <li>Sequential awaits causing waterfalls instead of <code>Promise.all</code></li>
-        <li>Accidentally opting into dynamic rendering (<code>cookies()</code>/<code>headers()</code> high in the tree)</li>
-        <li>Misunderstanding cache defaults — stale or over-fresh data</li>
-        <li>Putting secrets behind <code>NEXT_PUBLIC_</code></li>
-        <li>Heavy work in middleware (runs on every matched request)</li>
-      </ul>
-    </div>
   </div>
-
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">41</span>
-      <span class="card-title">How do you test a Next.js application?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li><strong>Unit/component:</strong> Vitest or Jest + React Testing Library</li>
-        <li><strong>E2E:</strong> Playwright or Cypress — covers routing, SSR, and Server Actions end-to-end</li>
-        <li>Async Server Components are easiest to cover with E2E rather than unit tests today</li>
-        <li>Mock the network with MSW; test behavior via accessible queries, not internals</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="card" data-tag="advanced">
-    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
-      <span class="q-num">42</span>
-      <span class="card-title">When should you NOT use Next.js?</span>
-      <span class="tag tag-advanced">Advanced</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="card-body">
-      <ul>
-        <li>Purely static site with no React needs — a plain SSG (Astro, Eleventy) may be lighter</li>
-        <li>A heavily interactive SPA with no SEO/SSR requirement — plain Vite + React is simpler</li>
-        <li>You need full control over the server/bundler that the framework abstracts away</li>
-        <li>Team unfamiliar with the RSC mental model on a tight timeline — the learning curve is real</li>
-      </ul>
-    </div>
-  </div>
-
-</div>
 
 </main>
+<p class="no-results" id="noResultsCheatsheet">No matches — try another keyword.</p>
+</div><!-- /tab-cheatsheet -->
+
+<!-- ===== Q&A TAB ===== -->
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+<div class="qa-page">
+
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Collapse all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('routing')">Routing</button>
+    <button class="btn" onclick="qaFilter('rendering')">Rendering</button>
+    <button class="btn" onclick="qaFilter('data')">Data</button>
+    <button class="btn" onclick="qaFilter('optimization')">Optimization</button>
+    <button class="btn" onclick="qaFilter('advanced')">Advanced</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchQa" placeholder="🔍 Search questions — RSC, server actions, ISR, caching, middleware…" oninput="searchPanel('tab-qa', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="chipSearch('tab-qa','app router',this)">App Router</button>
+    <button class="chip" onclick="chipSearch('tab-qa','server component',this)">RSC</button>
+    <button class="chip" onclick="chipSearch('tab-qa','server action',this)">Server Actions</button>
+    <button class="chip" onclick="chipSearch('tab-qa','streaming',this)">Streaming</button>
+    <button class="chip" onclick="chipSearch('tab-qa','cache',this)">Caching</button>
+    <button class="chip" onclick="chipSearch('tab-qa','ISR',this)">ISR</button>
+    <button class="chip" onclick="chipSearch('tab-qa','middleware',this)">Middleware</button>
+    <button class="chip" onclick="chipSearch('tab-qa','hydrat',this)">Hydration</button>
+    <button class="chip" onclick="chipSearch('tab-qa','dynamic',this)">Dynamic routes</button>
+    <button class="chip" onclick="chipSearch('tab-qa','layout',this)">Layouts</button>
+  </div>
+
+  <!-- ROUTING Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Routing &amp; structure</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is Next.js and why use it over plain React?</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>React framework that adds the structure React leaves out: routing, rendering strategies, and build tooling.</p>
+        <ul>
+          <li><strong>File-based routing</strong> — no manual router config</li>
+          <li><strong>Hybrid rendering:</strong> SSR, SSG, ISR, and React Server Components out of the box</li>
+          <li>Built-in image, font, and script optimization</li>
+          <li>API routes / Route Handlers — full-stack in one codebase</li>
+          <li>Automatic code splitting, prefetching, and bundling</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">What is the difference between the App Router and Pages Router?</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Pages Router (<code>/pages</code>):</strong> legacy — every component is a Client Component; data via <code>getServerSideProps</code> / <code>getStaticProps</code></li>
+          <li><strong>App Router (<code>/app</code>):</strong> current default (13.4+) — built on React Server Components; data fetched with <code>async/await</code> directly in components</li>
+          <li>App Router adds layouts, nested routing, streaming, and Server Actions</li>
+          <li>Both can coexist during migration</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">How does file-based routing work in the App Router?</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Each folder in <code>/app</code> is a route segment — <code>app/blog/post/page.tsx</code> → <code>/blog/post</code></li>
+          <li>Only folders with a <code>page.tsx</code> become publicly accessible routes</li>
+          <li><code>layout.tsx</code> wraps a segment and all its children — nested layouts compose automatically</li>
+          <li>Special files: <code>loading.tsx</code> (Suspense), <code>error.tsx</code> (error boundary), <code>not-found.tsx</code></li>
+          <li>Route groups <code>(name)</code> organize routes without affecting the URL</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">How do dynamic routes and generateStaticParams work?</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>[slug]</code> — single dynamic segment; <code>[...slug]</code> — catch-all; <code>[[...slug]]</code> — optional catch-all</li>
+          <li><code>generateStaticParams()</code> replaces <code>getStaticPaths</code> — returns an array of param objects for static pre-generation</li>
+          <li>Without <code>generateStaticParams</code>, the route is rendered dynamically on first request</li>
+          <li>Params are always strings — validate and parse before using</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">What are layouts and how do they differ from templates?</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>layout.tsx</strong> — persists across route changes within its segment; does NOT re-mount; state is preserved; shared UI like nav/sidebar</li>
+          <li><strong>template.tsx</strong> — re-mounts on every navigation; fresh instance; use when you need enter/exit animations or to reset state</li>
+          <li>Root layout (<code>app/layout.tsx</code>) is required; must include <code>&lt;html&gt;</code> and <code>&lt;body&gt;</code></li>
+          <li>Layouts receive <code>children</code> — they don't know which page is rendered below them</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="routing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">How do parallel routes and intercepting routes work?</span>
+        <span class="tag tag-routing">Routing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Parallel routes</strong> <code>@slot</code> — render multiple pages in one layout simultaneously; each has independent loading/error states</li>
+          <li><strong>Intercepting routes</strong> <code>(..), (...), (....)</code> — intercept a navigation and render a different component (e.g. a modal) while keeping the URL intact</li>
+          <li>Combined: clicking a photo opens a modal (intercepted route); direct URL loads the full photo page (normal route)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RENDERING Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Rendering</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">What are React Server Components and how do they differ from Client Components?</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Server Components (RSC)</strong> — render only on the server; zero JS bundle cost; can be <code>async</code>, access DB/secrets directly; no hooks or browser APIs</li>
+          <li><strong>Client Components</strong> — marked <code>'use client'</code>; rendered on server (SSR) and hydrated on client; can use state, effects, and event handlers</li>
+          <li>RSCs can import Client Components; Client Components cannot import RSCs (but can receive them as <code>children</code> or props)</li>
+          <li>Default in App Router = Server Component; opt in to client explicitly</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">Explain SSG, SSR, and ISR — when do you use each?</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>SSG (Static)</strong> — rendered once at build; fastest TTFB; use for content that rarely changes (docs, marketing)</li>
+          <li><strong>SSR (Dynamic)</strong> — rendered per request; always fresh; use for user-specific or real-time data</li>
+          <li><strong>ISR</strong> — static + background revalidation on a schedule; use for frequently-updated content (blog, product catalog)</li>
+          <li>In App Router: static is the default; <code>cache: 'no-store'</code> or <code>cookies()</code>/<code>headers()</code> opts into dynamic; <code>revalidate</code> enables ISR</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">How does streaming work in Next.js?</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Next.js sends the HTML shell immediately, then streams additional HTML chunks as async components resolve</li>
+          <li>Wrap slow async components in <code>&lt;Suspense&gt;</code> with a fallback — the rest of the page isn't blocked</li>
+          <li><code>loading.tsx</code> is automatic Suspense wrapping for the whole page</li>
+          <li>Sibling async Server Components fetch in parallel — no sequential waterfall</li>
+          <li>Reduces Time to First Byte and perceived load without sacrificing data freshness</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">What triggers a route to become dynamic?</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>fetch(url, { cache: 'no-store' })</code> — opts out of caching</li>
+          <li>Calling <code>cookies()</code>, <code>headers()</code>, or <code>searchParams</code> — user-specific data can't be cached per-user at build time</li>
+          <li><code>export const dynamic = 'force-dynamic'</code> — manual opt-in</li>
+          <li>Once any part of a route reads dynamic data, the whole route becomes dynamic by default</li>
+          <li>Use <code>export const dynamic = 'force-static'</code> to override and throw if dynamic data is accessed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">What is hydration and what causes hydration errors?</span>
+        <span class="tag tag-rendering">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Hydration is React attaching event listeners to server-rendered HTML. React expects the client HTML to match the server HTML exactly.</p>
+        <ul>
+          <li><strong>Common causes:</strong> <code>Math.random()</code> / <code>Date.now()</code> in render, browser-only APIs called during SSR, invalid HTML nesting</li>
+          <li>Fix: use <code>useEffect</code> for browser-only code, <code>suppressHydrationWarning</code> for truly unavoidable mismatches</li>
+          <li><code>dynamic(Component, { ssr: false })</code> — skip SSR entirely for components that can't hydrate consistently</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DATA Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data fetching &amp; mutations</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">How do you fetch data in the App Router?</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Server Components are <code>async</code> — <code>await fetch()</code> or <code>await db.query()</code> directly in the component body</li>
+          <li>No <code>useEffect</code>, no loading state, no client-side waterfall</li>
+          <li>Next.js extends <code>fetch</code> with caching options — default is static (cached), add <code>cache: 'no-store'</code> for dynamic</li>
+          <li>Identical <code>fetch</code> calls in the same render tree are automatically deduplicated</li>
+          <li>Fetch close to where data is used — avoids prop drilling and enables parallel fetches in siblings</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">Explain the four caching layers in Next.js.</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Request memoization</strong> — deduplicates identical fetches within a single request; automatic; scoped to one render</li>
+          <li><strong>Data cache</strong> — persists across requests and deployments; controlled by <code>fetch</code> options (<code>revalidate</code>, <code>no-store</code>)</li>
+          <li><strong>Full Route Cache</strong> — caches rendered HTML + RSC payload on server for static routes; invalidated by <code>revalidatePath</code>/<code>revalidateTag</code></li>
+          <li><strong>Router cache</strong> — client-side; caches RSC payloads for visited and prefetched routes; improves back/forward navigation speed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">What are Server Actions and when do you use them over Route Handlers?</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Server Actions</strong> — async server functions called directly from Client Components or forms; colocated with UI; auto-handle serialization</li>
+          <li><strong>Route Handlers</strong> — HTTP endpoints; better for webhooks, OAuth callbacks, or third-party consumers</li>
+          <li>Prefer Server Actions for mutations from your own UI — less boilerplate, works without JS (progressive enhancement)</li>
+          <li>Always validate + authorize in Server Actions — they're POST endpoints under the hood</li>
+          <li>After mutation, call <code>revalidatePath()</code> or <code>revalidateTag()</code> to bust the cache</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">How do you avoid data fetch waterfalls?</span>
+        <span class="tag tag-data">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Sequential (waterfall):</strong> <code>const a = await fetchA(); const b = await fetchB(a.id);</code> — B blocked until A completes</li>
+          <li><strong>Parallel:</strong> <code>const [a, b] = await Promise.all([fetchA(), fetchB()]);</code> — run concurrently when data is independent</li>
+          <li>Sibling async Server Components fetch in parallel automatically — no code change needed</li>
+          <li>Move dependent fetches as far down the component tree as possible; independent fetches at the same level run in parallel</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- OPTIMIZATION Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Optimization</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="optimization">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">What does next/image do and why should you use it?</span>
+        <span class="tag tag-optimization">Optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Automatic WebP/AVIF conversion, responsive <code>srcset</code>, lazy loading by default, blur-up placeholders</li>
+          <li>Prevents layout shift (CLS) — requires explicit <code>width</code>/<code>height</code> or <code>fill</code> prop</li>
+          <li>Add <code>priority</code> to hero/LCP images — preloads the image, removes lazy loading</li>
+          <li>Resize on-demand via Next.js image optimization server; remote domains must be allowlisted</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="optimization">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">How do you reduce client-side JavaScript in a Next.js app?</span>
+        <span class="tag tag-optimization">Optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Use Server Components for anything that doesn't need interactivity — zero client JS</li>
+          <li>Push <code>'use client'</code> to the leaf components that actually need it, not parent wrappers</li>
+          <li>Lazy-load heavy Client Components with <code>dynamic()</code> — only loaded when needed</li>
+          <li>Use <code>{ ssr: false }</code> for browser-only libs (charts, editors) to avoid SSR/bundle issues</li>
+          <li>Audit with <code>@next/bundle-analyzer</code> — find unexpectedly large client dependencies</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="optimization">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">What does next/font do and why is it better than a &lt;link&gt; tag?</span>
+        <span class="tag tag-optimization">Optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Downloads and self-hosts Google Fonts at build time — no external network request in the browser</li>
+          <li>Eliminates render-blocking font load and Cumulative Layout Shift (CLS)</li>
+          <li>Automatic font subsetting — only ships characters used in your content</li>
+          <li>Exposes CSS variable for use with Tailwind or CSS-in-JS</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADVANCED Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Advanced</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">What is middleware in Next.js and what are its constraints?</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Runs on the Edge before every matched request — before cache lookup</li>
+          <li>Use for: auth redirects, A/B testing, locale detection, custom headers</li>
+          <li>Runs on Edge Runtime — no Node.js APIs (<code>fs</code>, native modules); no heavy computation</li>
+          <li>Keep it fast — it runs on every request; avoid DB calls; use a lightweight JWT check instead</li>
+          <li>Use <code>matcher</code> to limit which paths trigger it — avoids running on static assets</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">How do you handle authentication in the App Router?</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Middleware</strong> — verify JWT/session cookie on every request; redirect unauthenticated users before any rendering</li>
+          <li><strong>Server Components</strong> — read <code>cookies()</code> to get session; pass user data as props; don't expose sensitive data to Client Components</li>
+          <li><strong>Server Actions</strong> — always re-verify auth server-side; never trust client-passed user IDs</li>
+          <li>Auth libraries: NextAuth.js / Auth.js for full OAuth + session management</li>
+          <li>Never store secrets in <code>NEXT_PUBLIC_*</code> — they end up in the browser bundle</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">How do you share state between Server and Client Components?</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Server Components can pass serializable props to Client Components — strings, numbers, plain objects, arrays (no functions, no class instances)</li>
+          <li>Server Components can pass other Server Components as <code>children</code> — they stay on the server</li>
+          <li>For client-only global state (UI state, modals), use React Context inside a Client Component provider</li>
+          <li>URL (searchParams) is a good way to share state accessible by both server and client without a store</li>
+          <li>Avoid "prop drilling" RSC data through many Client Component layers — fetch at the lowest Server Component that needs it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">What are common Next.js pitfalls to avoid?</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Too much <code>'use client'</code> — inflates the bundle; push it to leaf components</li>
+          <li>Sequential <code>await</code> for independent fetches — use <code>Promise.all</code></li>
+          <li>Calling <code>cookies()</code>/<code>headers()</code> high in the tree — silently opts the whole route into dynamic rendering</li>
+          <li>Misunderstanding cache defaults — assuming all fetches are always fresh</li>
+          <li>Secrets in <code>NEXT_PUBLIC_*</code> env vars — exposed to the browser</li>
+          <li>Heavy logic in middleware — it runs on every request on the Edge</li>
+          <li>Not validating Server Action inputs — they're public POST endpoints</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="advanced">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">When would you NOT use Next.js?</span>
+        <span class="tag tag-advanced">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Purely static site with no React needs — Astro or Eleventy is lighter</li>
+          <li>Heavily interactive SPA with no SEO/SSR requirement — plain Vite + React is simpler</li>
+          <li>You need full server control the framework abstracts away</li>
+          <li>Team is new to RSC mental model on a tight deadline — the learning curve is real</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="no-results" id="noResultsQa">No matches — try another keyword.</p>
+</div><!-- /qa-page -->
+</div><!-- /tab-qa -->
 
 <script>
   function toggle(header) {
@@ -1062,46 +1257,12 @@ const Chart = dynamic(() =&gt; import('./Chart'), {
     header.setAttribute('aria-expanded', !isOpen);
   }
 
-  const toggleAllBtn = document.getElementById('toggleAll');
-  toggleAllBtn.addEventListener('click', function () {
-    const visible = Array.from(document.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
-    const anyOpen = visible.some(c => c.classList.contains('open'));
-    visible.forEach(c => {
-      if (anyOpen) {
-        c.classList.remove('open');
-        c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
-      } else {
-        c.classList.add('open');
-        c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
-      }
-    });
-    this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
-  });
-
-  function filterAll(e) {
-    document.querySelectorAll('.card').forEach(c => c.style.display = '');
-    document.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
-    setActive(e.target);
-  }
-
-  function filterBy(tag, e) {
-    document.querySelectorAll('.card').forEach(c => {
-      c.style.display = c.dataset.tag === tag ? '' : 'none';
-    });
-    document.querySelectorAll('.grid').forEach(grid => {
-      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
-      grid.style.display = visible ? '' : 'none';
-      const label = grid.previousElementSibling;
-      if (label && label.classList.contains('section-label')) {
-        label.style.display = visible ? '' : 'none';
-      }
-    });
-    setActive(e.target);
-  }
-
-  function setActive(btn) {
-    document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
   }
 
   function toggleSection(label) {
@@ -1110,15 +1271,144 @@ const Chart = dynamic(() =&gt; import('./Chart'), {
     label.setAttribute('aria-expanded', !collapsed);
   }
 
+  // Collapse/expand all
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  // Cheatsheet filter
+  function filterAll() {
+    const panel = document.getElementById('tab-cheatsheet');
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function filterBy(tag) {
+    const panel = document.getElementById('tab-cheatsheet');
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.dataset.tag === tag ? '' : 'none';
+    });
+    panel.querySelectorAll('.grid').forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // Q&A filter
+  function qaFilterAll() {
+    const panel = document.getElementById('tab-qa');
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, .qa-grid').forEach(el => el.style.display = '');
+    panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function qaFilter(tag) {
+    const panel = document.getElementById('tab-qa');
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.dataset.qaTag === tag ? '' : 'none';
+    });
+    panel.querySelectorAll('.qa-grid').forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // Search
+  const panelMeta = {
+    'tab-cheatsheet': { noRes: 'noResultsCheatsheet', input: 'searchCheatsheet' },
+    'tab-qa':         { noRes: 'noResultsQa',         input: 'searchQa' }
+  };
+
+  function clearSearchUI(panel) {
+    const id = panel.id;
+    const meta = panelMeta[id];
+    if (!meta) return;
+    const inp = document.getElementById(meta.input);
+    if (inp) inp.value = '';
+    document.getElementById(meta.noRes).style.display = 'none';
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+  }
+
+  function searchPanel(panelId, query) {
+    const panel = document.getElementById(panelId);
+    const meta = panelMeta[panelId];
+    const q = query.trim().toLowerCase();
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+
+    if (!q) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+      panel.querySelectorAll('.section-label, .grid, .qa-grid').forEach(el => el.style.display = '');
+      document.getElementById(meta.noRes).style.display = 'none';
+      panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach((b, i) => b.classList.toggle('active', i === 1));
+      return;
+    }
+
+    let anyVisible = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = c.textContent.toLowerCase().includes(q);
+      c.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    panel.querySelectorAll('.grid, .qa-grid').forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    document.getElementById(meta.noRes).style.display = anyVisible ? 'none' : 'block';
+  }
+
+  function chipSearch(panelId, keyword, chipEl) {
+    const panel = document.getElementById(panelId);
+    const meta = panelMeta[panelId];
+    const inp = document.getElementById(meta.input);
+    const isActive = chipEl.classList.contains('active');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    if (isActive) {
+      if (inp) inp.value = '';
+      searchPanel(panelId, '');
+    } else {
+      chipEl.classList.add('active');
+      if (inp) inp.value = keyword;
+      searchPanel(panelId, keyword);
+    }
+  }
+
+  // Keyboard nav for cards
   document.querySelectorAll('.card-header').forEach(header => {
     header.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggle(header);
-      }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
     });
   });
 </script>
-
 </body>
 </html>

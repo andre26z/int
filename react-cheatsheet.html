@@ -275,6 +275,49 @@
   .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+  .card-body pre code { background: none; padding: 0; }
+  /* search + chips */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .qa-page .search-wrap { max-width: 900px; }
+  .search-input { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qa-page .chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+  /* Architecture tab */
+  .arch-page { max-width: 1000px; margin: 0 auto; }
+  .arch-intro { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .layer-stack { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1.5rem; }
+  .layer { padding: 0.7rem 1.2rem; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); }
+  .layer:last-child { border-bottom: none; }
+  .layer-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+  .layer-name { font-size: 0.82rem; font-weight: 600; color: var(--text); min-width: 180px; flex-shrink: 0; }
+  .layer-desc { font-size: 0.79rem; color: var(--text-muted); line-height: 1.55; flex: 1; }
+  .layer-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .layer-tool { font-size: 0.67rem; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); white-space: nowrap; }
+  .arch-section-title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); margin: 2rem 0 0.75rem; }
+  .arch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .arch-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .arch-card-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
+  .arch-card p { font-size: 0.81rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 0.5rem; }
+  .arch-card ul { padding-left: 1rem; display: flex; flex-direction: column; gap: 4px; }
+  .arch-card li { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+  .arch-card strong { font-weight: 600; color: var(--text); }
+  .arch-card code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  .arch-card pre { margin-top: 0.6rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; overflow-x: auto; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; line-height: 1.55; color: var(--text); }
+  .arch-card pre code { background: none; padding: 0; }
+  @media (prefers-color-scheme: dark) { .arch-card code, .arch-card pre { background: #2a2a28; } }
+  .tip-row { display: flex; gap: 8px; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.75rem; }
+  .tip-row.info  { background: var(--accent-blue-bg); color: var(--accent-blue-text); border: 1px solid #aac9ed; }
+  .tip-row.warn  { background: var(--accent-amber-bg); color: var(--accent-amber-text); border: 1px solid #e8c87a; }
+  .tip-row.good  { background: var(--accent-teal-bg); color: var(--accent-teal-text); border: 1px solid #a0d9c8; }
+  .tip-row strong { font-weight: 600; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
 </style>
 </head>
 <body>
@@ -289,6 +332,7 @@
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-arch" onclick="switchTab('arch')">Architecture</button>
 </nav>
 
 
@@ -301,7 +345,28 @@
     <button class="btn" onclick="filterBy('performance')">Performance</button>
     <button class="btn" onclick="filterBy('patterns')">Patterns</button>
     <button class="btn" onclick="filterBy('ecosystem')">Ecosystem</button>
+    <button class="btn" onclick="filterBy('state')">State management</button>
   </div>
+
+<div class="search-wrap">
+  <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search — useState, useReducer, memo, context, Zustand, Redux…" oninput="csSearch(this.value)">
+</div>
+<div class="chips">
+  <span class="chips-label">Quick:</span>
+  <button class="chip" onclick="csChip('useState',this)">useState</button>
+  <button class="chip" onclick="csChip('useReducer',this)">useReducer</button>
+  <button class="chip" onclick="csChip('useContext',this)">useContext</button>
+  <button class="chip" onclick="csChip('useMemo',this)">useMemo</button>
+  <button class="chip" onclick="csChip('useEffect',this)">useEffect</button>
+  <button class="chip" onclick="csChip('memo',this)">React.memo</button>
+  <button class="chip" onclick="csChip('zustand',this)">Zustand</button>
+  <button class="chip" onclick="csChip('redux',this)">Redux</button>
+  <button class="chip" onclick="csChip('context',this)">Context</button>
+  <button class="chip" onclick="csChip('fiber',this)">Fiber</button>
+  <button class="chip" onclick="csChip('lazy',this)">Lazy loading</button>
+</div>
+<p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
+
 <main class="page">
 
   <!-- CORE -->
@@ -702,6 +767,136 @@
 
   </div>
 
+  <!-- STATE MANAGEMENT -->
+  <button class="section-label" data-section="state" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>State management</button>
+  <div class="grid" data-section="state">
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗂️</div>
+        <span class="card-title">What is state and where does it live?</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>State is component-owned data that, when changed, triggers a re-render. Unlike props (passed in), state is internal to the component.</p>
+        <ul>
+          <li><strong>Local state</strong> — <code>useState</code> / <code>useReducer</code>; lives in a single component; not visible to siblings</li>
+          <li><strong>Lifted state</strong> — moved to the nearest common ancestor and passed down as props; enables sibling communication</li>
+          <li><strong>Context</strong> — broadcast from a provider; consumed anywhere in the subtree without prop drilling</li>
+          <li><strong>External store</strong> (Zustand, Redux) — lives outside React; any component can subscribe; survives unmount</li>
+          <li>Rule: keep state as local as possible; lift only when shared; reach for an external store when multiple unrelated subtrees need it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔢</div>
+        <span class="card-title">useState</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The fundamental state hook — returns <code>[value, setter]</code>. Calling the setter schedules a re-render.</p>
+        <ul>
+          <li>State updates are batched (React 18+) — multiple setters in one event = one re-render</li>
+          <li>Lazy initial state: <code>useState(() =&gt; heavyComputation())</code> — runs only once</li>
+          <li>Never mutate state directly — React won't detect object/array mutations, only reference changes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⚙️</div>
+        <span class="card-title">useReducer</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Alternative to <code>useState</code> for complex state logic — centralizes transitions in a pure <code>reducer(state, action) → state</code> function.</p>
+        <ul>
+          <li>Prefer over <code>useState</code> when: next state depends on the previous in multiple ways, you have related fields, or logic is complex enough to test separately</li>
+          <li>Combine with Context to share dispatch without a full state library</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📡</div>
+        <span class="card-title">useContext</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Reads the nearest matching Context value — eliminates prop drilling for cross-cutting concerns.</p>
+        <ul>
+          <li>Every consumer re-renders when the provider <strong>value reference</strong> changes — memoize the value object</li>
+          <li>Split state context and dispatch context to limit re-render scope</li>
+          <li>Good for: theme, auth user, locale, feature flags — low-frequency global data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🐻</div>
+        <span class="card-title">Zustand</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Minimal external state library (~1KB). Store is a hook — components subscribe to slices, re-render only when their slice changes.</p>
+        <ul>
+          <li>No Provider needed — store is module-level; survives component unmount</li>
+          <li>Selector pattern (<code>s =&gt; s.count</code>) prevents re-render when unrelated state changes</li>
+          <li>Middleware: <code>persist</code> (localStorage), <code>devtools</code>, <code>immer</code> for mutation syntax</li>
+          <li>Prefer over Context when: many components subscribe, updates are frequent, or state needs to outlive React trees</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔴</div>
+        <span class="card-title">Redux &amp; Redux Toolkit</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Flux-based predictable state container. Redux Toolkit (RTK) is the official modern API — eliminates boilerplate.</p>
+        <ul>
+          <li>RTK Query — data fetching + caching colocated with the store; replaces react-query for Redux users</li>
+          <li>Time-travel debugging via Redux DevTools</li>
+          <li>Overkill for most apps — reach for Zustand first; use Redux when you need strict action logging, complex middleware, or a large team with enforced patterns</li>
+          <li>Core concept: action → reducer → new state → re-render (one-way flow)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📊</div>
+        <span class="card-title">Choosing a state solution</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>useState</strong> — single component, simple scalar or small object</li>
+          <li><strong>useReducer</strong> — complex transitions in one component; testable logic</li>
+          <li><strong>Context + useReducer</strong> — low-frequency shared state without external dep (auth, theme)</li>
+          <li><strong>Zustand</strong> — global state, frequent updates, multiple unrelated consumers; simplest external option</li>
+          <li><strong>Redux Toolkit</strong> — large teams, strict patterns, need action history / devtools, or RTK Query for server state</li>
+          <li><strong>TanStack Query / SWR</strong> — server state (async data, caching, refetch) — not for UI state</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
 </main>
 </div><!-- /tab-cheatsheet -->
 
@@ -719,7 +914,25 @@
     <button class="btn" onclick="qaFilter('data')">Data fetching</button>
     <button class="btn" onclick="qaFilter('patterns')">Patterns</button>
     <button class="btn" onclick="qaFilter('testing')">Testing &amp; debugging</button>
+    <button class="btn" onclick="qaFilter('statemgmt')">State management</button>
   </div>
+  <div class="search-wrap qa-page" style="max-width:900px;margin:0 auto 0.75rem">
+    <input type="text" class="search-input" id="searchQa" placeholder="🔍 Search — useState, Zustand, Redux, context, re-render, fiber…" oninput="qaSearch(this.value)">
+  </div>
+  <div class="chips qa-page" style="max-width:900px;margin:0 auto 1.25rem">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="qaChip('useState',this)">useState</button>
+    <button class="chip" onclick="qaChip('useReducer',this)">useReducer</button>
+    <button class="chip" onclick="qaChip('useEffect',this)">useEffect</button>
+    <button class="chip" onclick="qaChip('memo',this)">React.memo</button>
+    <button class="chip" onclick="qaChip('context',this)">Context</button>
+    <button class="chip" onclick="qaChip('zustand',this)">Zustand</button>
+    <button class="chip" onclick="qaChip('redux',this)">Redux</button>
+    <button class="chip" onclick="qaChip('fiber',this)">Fiber</button>
+    <button class="chip" onclick="qaChip('key',this)">Keys</button>
+    <button class="chip" onclick="qaChip('hydrat',this)">Hydration</button>
+  </div>
+  <p class="no-results" id="noResultsQa" style="display:none">No matches — try another keyword.</p>
   <div class="qa-page">
 
 <!-- chip intro cards — one per keyword filter, shown only while its chip is active -->
@@ -1724,8 +1937,415 @@
 </div>
 
 
+  <!-- STATE MANAGEMENT Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>State management</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="statemgmt">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is state in React and where should it live?</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>State is component-owned data that, when changed, triggers a re-render. Where it lives determines who can access and update it.</p>
+        <ul>
+          <li><strong>Local</strong> — <code>useState</code>/<code>useReducer</code> inside one component; most state should be here</li>
+          <li><strong>Lifted</strong> — moved to nearest common ancestor; passed down as props to siblings that need it</li>
+          <li><strong>Context</strong> — broadcasted from a provider; any descendant can consume without prop drilling</li>
+          <li><strong>External store</strong> (Zustand, Redux) — lives outside React; any component subscribes; survives unmount</li>
+          <li>Rule: keep state as local as possible; lift only when shared; external store when many unrelated trees need it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="statemgmt">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">useState vs useReducer — when to use each?</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>useState</strong> — simple, independent values; next state doesn't depend on previous in complex ways</li>
+          <li><strong>useReducer</strong> — multiple related fields; transitions are complex; next state depends on current state + action type; logic you want to test in isolation</li>
+          <li>Both trigger re-render on update; both are local by default</li>
+          <li>useReducer + Context is a lightweight Redux alternative for medium-complexity shared state</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="statemgmt">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">What are the performance pitfalls of Context?</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Every consumer re-renders when the <strong>provider value reference</strong> changes — even if the data the consumer cares about didn't change</li>
+          <li>Inline object in provider: <code>value={{ user, setUser }}</code> creates a new ref on every parent re-render</li>
+          <li>Fix: <code>useMemo</code> the value object, or split into separate contexts (state context + dispatch context)</li>
+          <li>Context is not optimized for high-frequency updates — use Zustand/Redux for that</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="statemgmt">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">How does Zustand work and why is it better than Context for global state?</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Store is a module-level hook created with <code>create()</code> — no Provider needed</li>
+          <li>Components subscribe via <strong>selectors</strong>: <code>useStore(s =&gt; s.count)</code> — only re-renders when <code>count</code> changes, not the whole store</li>
+          <li>Context re-renders all consumers on any value change; Zustand re-renders only subscribers of changed slices</li>
+          <li>State persists across component mount/unmount cycles</li>
+          <li>Middleware: <code>persist</code> (localStorage sync), <code>devtools</code> (Redux DevTools), <code>immer</code> (mutation syntax)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="statemgmt">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">What is Redux and when does it make sense over Zustand?</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Flux-based predictable state: <strong>action → reducer → new state</strong>; one-way, immutable, auditable</li>
+          <li>Redux Toolkit (RTK) removes boilerplate — <code>createSlice</code>, <code>createAsyncThunk</code>, Immer baked in</li>
+          <li>Time-travel debugging in Redux DevTools — replay action history</li>
+          <li><strong>When Redux wins:</strong> large teams enforcing strict patterns, audit trail required, RTK Query for server state colocated with store, complex middleware (auth, logging)</li>
+          <li><strong>When Zustand wins:</strong> smaller apps, less boilerplate, simpler mental model, no action/reducer ceremony needed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="statemgmt">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">What is the difference between server state and client state?</span>
+        <span class="tag tag-hooks">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Client state</strong> — UI-only: open/closed modal, selected tab, form values; lives in React state or a store; you own it fully</li>
+          <li><strong>Server state</strong> — async data from an API; not owned by the client; has staleness, loading, error states; needs refetch, caching, deduplication</li>
+          <li>Mixing them in one store causes complexity — they have different lifecycles</li>
+          <li><strong>TanStack Query / SWR</strong> handle server state: cache, background refetch, stale-while-revalidate, dedupe</li>
+          <li>Zustand/Redux for client state; TanStack Query for server state — together they cover everything</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
   </div><!-- /qa-page -->
 </div><!-- /tab-qa -->
+
+<!-- ===== ARCHITECTURE TAB ===== -->
+<div id="tab-arch" class="tab-panel" role="tabpanel">
+<div class="arch-page">
+
+  <div class="arch-intro">
+    <strong>Frontend architecture — React + Next.js + Zustand.</strong> A practical, opinionated blueprint for building production-grade apps. Every layer mapped to a tool and a reasoning. Use this as a starting point, not a rigid rule.
+  </div>
+
+  <div class="arch-section-title">Full stack at a glance</div>
+  <div class="layer-stack">
+    <div class="layer" style="background:var(--accent-purple-bg)">
+      <span class="layer-icon">🌐</span>
+      <span class="layer-name">Client — Browser</span>
+      <span class="layer-desc">React components, hydrated RSC shell, client-side routing, browser APIs</span>
+      <div class="layer-tools"><span class="layer-tool">React 18+</span><span class="layer-tool">Next.js App Router</span></div>
+    </div>
+    <div class="layer" style="background:var(--accent-blue-bg)">
+      <span class="layer-icon">🗂️</span>
+      <span class="layer-name">Client State</span>
+      <span class="layer-desc">UI-only state: modals, form values, selected tabs, preferences</span>
+      <div class="layer-tools"><span class="layer-tool">Zustand</span><span class="layer-tool">useState/useReducer</span></div>
+    </div>
+    <div class="layer" style="background:var(--accent-teal-bg)">
+      <span class="layer-icon">🔄</span>
+      <span class="layer-name">Server State (async)</span>
+      <span class="layer-desc">API data, caching, refetch, optimistic updates</span>
+      <div class="layer-tools"><span class="layer-tool">TanStack Query</span><span class="layer-tool">SWR</span></div>
+    </div>
+    <div class="layer" style="background:var(--accent-coral-bg)">
+      <span class="layer-icon">⚙️</span>
+      <span class="layer-name">Server — Next.js</span>
+      <span class="layer-desc">React Server Components, Server Actions, Route Handlers, middleware</span>
+      <div class="layer-tools"><span class="layer-tool">Next.js 14+</span><span class="layer-tool">RSC</span><span class="layer-tool">Server Actions</span></div>
+    </div>
+    <div class="layer" style="background:var(--accent-amber-bg)">
+      <span class="layer-icon">🗄️</span>
+      <span class="layer-name">Data layer</span>
+      <span class="layer-desc">Database, ORM, caching, auth tokens</span>
+      <div class="layer-tools"><span class="layer-tool">Postgres</span><span class="layer-tool">Prisma</span><span class="layer-tool">Redis</span><span class="layer-tool">NextAuth</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="arch-section-title">Folder structure (App Router)</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">📁 /app — routes</div>
+      <pre><code>app/
+├── (auth)/
+│   ├── login/page.tsx
+│   └── register/page.tsx
+├── (dashboard)/
+│   ├── layout.tsx        ← shared nav/sidebar
+│   ├── page.tsx          ← /
+│   └── settings/page.tsx
+├── api/
+│   └── webhooks/route.ts
+└── layout.tsx            ← root layout</code></pre>
+      <ul>
+        <li>Route groups <code>(auth)</code>, <code>(dashboard)</code> — different layouts, same URL depth</li>
+        <li>API routes only for webhooks / third-party consumers; prefer Server Actions for your own mutations</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">📁 /src — non-route code</div>
+      <pre><code>src/
+├── components/
+│   ├── ui/               ← primitives (Button, Input)
+│   └── features/         ← composed feature UIs
+├── store/                ← Zustand stores
+├── hooks/                ← custom hooks
+├── lib/                  ← db client, auth helpers
+├── actions/              ← Server Actions
+└── types/                ← shared TypeScript types</code></pre>
+      <ul>
+        <li>Colocate feature code — <code>features/posts/</code> with its own components, hooks, and actions</li>
+        <li>Never import from <code>app/</code> into <code>src/</code> — app layer depends on src, not vice versa</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="arch-section-title">State management decisions</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🔢 Local state — useState / useReducer</div>
+      <ul>
+        <li>Default choice — scope it to the component that owns it</li>
+        <li><code>useState</code> for simple values; <code>useReducer</code> for related fields and complex transitions</li>
+        <li>Examples: form inputs, open/closed toggles, pagination page</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🐻 Global UI state — Zustand</div>
+      <pre><code>// store/ui.ts
+export const useUI = create&lt;UIStore&gt;()((set) => ({
+  sidebarOpen: false,
+  toggleSidebar: () => set(s => ({ sidebarOpen: !s.sidebarOpen })),
+  toast: null,
+  showToast: (msg) => set({ toast: msg }),
+}));</code></pre>
+      <ul>
+        <li>Use for: sidebar state, modal stack, notification queue, user preferences</li>
+        <li>One store per concern (<code>useUI</code>, <code>useCart</code>) — not one global blob</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🔄 Server state — TanStack Query</div>
+      <pre><code>// Fetch with caching + refetch
+const { data, isPending, error } = useQuery({
+  queryKey: ['posts', userId],
+  queryFn: () => fetchUserPosts(userId),
+  staleTime: 5 * 60 * 1000, // 5 min
+});
+
+// Mutation with optimistic update
+const mutation = useMutation({
+  mutationFn: createPost,
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['posts'] }),
+});</code></pre>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">⚙️ Server mutations — Server Actions</div>
+      <pre><code>// actions/posts.ts
+'use server';
+export async function createPost(formData: FormData) {
+  const user = await getSession(); // verify auth
+  if (!user) throw new Error('Unauthorized');
+  await db.post.create({
+    data: { title: formData.get('title'), userId: user.id }
+  });
+  revalidatePath('/posts');
+}</code></pre>
+      <ul>
+        <li>Prefer over Route Handlers for your own UI mutations</li>
+        <li>Always verify auth — actions are POST endpoints</li>
+        <li>Call <code>revalidatePath/revalidateTag</code> after mutation to bust Next.js cache</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="arch-section-title">Component patterns</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🧩 RSC + Client Component split</div>
+      <ul>
+        <li>Default to Server Components — fetch data, render HTML, no JS sent</li>
+        <li>Add <code>'use client'</code> only at leaves that need interactivity (onClick, useState, browser APIs)</li>
+        <li>Pass RSC output as <code>children</code> into Client Components — they stay server-rendered</li>
+      </ul>
+      <pre><code>// Server: fetches, renders
+async function PostPage({ params }) {
+  const post = await db.post.findUnique({ where: { id: params.id } });
+  return &lt;LikeButton postId={post.id}&gt;  // client leaf
+           &lt;PostContent post={post} /&gt;   // server child
+         &lt;/LikeButton&gt;;
+}</code></pre>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🏗️ UI component layers</div>
+      <ul>
+        <li><strong>Primitives</strong> (<code>ui/</code>) — Button, Input, Modal; no business logic; fully reusable; use shadcn/ui or Radix</li>
+        <li><strong>Features</strong> (<code>features/</code>) — PostCard, UserProfile; composed from primitives + business logic</li>
+        <li><strong>Pages</strong> (<code>app/.../page.tsx</code>) — layout only; compose features; fetch data at this level or below</li>
+        <li>No direct DOM manipulation in components — use refs only when necessary</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🎣 Custom hooks pattern</div>
+      <pre><code>// hooks/usePost.ts
+export function usePost(id: string) {
+  return useQuery({
+    queryKey: ['post', id],
+    queryFn: () => fetchPost(id),
+  });
+}
+
+// hooks/useCreatePost.ts
+export function useCreatePost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: createPost,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['posts'] }),
+  });
+}</code></pre>
+      <ul>
+        <li>Encapsulate data fetching logic — components import hooks, not raw fetch/query calls</li>
+        <li>One hook per resource or operation keeps things composable and testable</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🛡️ Auth pattern</div>
+      <ul>
+        <li><strong>Middleware</strong> — JWT/session check on every request; redirects before any rendering runs</li>
+        <li><strong>Server Components</strong> — call <code>getSession()</code> to get user; pass as prop to Client Components</li>
+        <li><strong>Server Actions</strong> — always re-verify session; never trust client-passed user IDs</li>
+        <li>Use NextAuth.js / Auth.js for OAuth + session management</li>
+      </ul>
+      <pre><code>// lib/auth.ts
+export async function requireAuth() {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect('/login');
+  return session.user;
+}</code></pre>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="arch-section-title">Styling</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🎨 Recommended: Tailwind + shadcn/ui</div>
+      <ul>
+        <li><strong>Tailwind CSS</strong> — utility-first; no class name collisions; purges unused CSS at build; co-located with JSX</li>
+        <li><strong>shadcn/ui</strong> — copy-paste Radix-based components styled with Tailwind; you own the code; fully customizable</li>
+        <li>Use <code>cn()</code> (clsx + tailwind-merge) to conditionally combine Tailwind classes safely</li>
+        <li>CSS Modules or CSS-in-JS (Emotion/styled-components) if you need scoped styles without Tailwind</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">📐 Design system rules</div>
+      <ul>
+        <li>Define colors, spacing, radii in <code>tailwind.config.ts</code> — not inline magic numbers</li>
+        <li>Use CSS variables for theming (dark mode, brand tokens) — Tailwind's <code>dark:</code> variant or manual <code>:root</code> vars</li>
+        <li>Keep animation/transition classes on the component, not inline <code>style</code> — Tailwind can purge them correctly</li>
+        <li>Don't mix Tailwind and CSS Modules on the same element — pick one per component</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="arch-section-title">Performance checklist</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">⚡ Render performance</div>
+      <ul>
+        <li>Minimize <code>'use client'</code> — every client boundary adds hydration cost</li>
+        <li><code>React.memo</code> on expensive child components with stable props</li>
+        <li><code>useMemo</code> for expensive computations; <code>useCallback</code> for stable function refs passed to memoized children</li>
+        <li>Zustand selectors — subscribe to slices, not the whole store</li>
+        <li>React DevTools Profiler — measure before optimizing</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">📦 Bundle performance</div>
+      <ul>
+        <li><code>dynamic()</code> — lazy-load heavy Client Components (charts, editors, rich text)</li>
+        <li><code>{ ssr: false }</code> for browser-only libs</li>
+        <li><code>next/image</code> for every image; <code>next/font</code> for fonts</li>
+        <li><code>@next/bundle-analyzer</code> — visualize what's in the bundle</li>
+        <li>Barrel exports (<code>index.ts</code>) cause full module import — use direct imports in large libraries</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🗃️ Data performance</div>
+      <ul>
+        <li>Parallel data fetches — sibling async RSCs or <code>Promise.all</code></li>
+        <li>Set <code>staleTime</code> in TanStack Query — avoid refetching data that hasn't changed</li>
+        <li>ISR (<code>revalidate</code>) for public pages — static CDN speed with periodic freshness</li>
+        <li>Suspense boundaries — stream slow components; don't block the whole page</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🚨 Common pitfalls</div>
+      <ul>
+        <li>State in Zustand that should be URL (filters, pagination) — use <code>useSearchParams</code> instead</li>
+        <li>Fetching data in <code>useEffect</code> on the client when an RSC can do it on the server</li>
+        <li>Context for high-frequency state (hover, scroll position) — causes cascade re-renders</li>
+        <li>Calling Server Actions from RSCs — they're for Client Components and forms; RSCs just <code>await</code> directly</li>
+        <li>Missing <code>key</code> on list items or using array index as key when list reorders</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /arch-page -->
+</div><!-- /tab-arch -->
 
 <script>
   function switchTab(id) {
@@ -1759,6 +2379,80 @@
 
   function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
   function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+
+  // Cheatsheet search
+  function csSearch(q) {
+    const panel = document.getElementById('tab-cheatsheet');
+    const noRes = document.getElementById('noResultsCheatsheet');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    if (!q.trim()) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+      panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+      panel.querySelectorAll('.filters .btn').forEach((b,i) => b.classList.toggle('active', i===1));
+      noRes.style.display = 'none'; return;
+    }
+    const lq = q.toLowerCase();
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const m = c.textContent.toLowerCase().includes(lq);
+      c.style.display = m ? '' : 'none';
+      if (m) any = true;
+    });
+    panel.querySelectorAll('.grid').forEach(g => {
+      const v = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = v ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = v ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    noRes.style.display = any ? 'none' : 'block';
+  }
+
+  function csChip(kw, el) {
+    const active = el.classList.contains('active');
+    document.querySelectorAll('#tab-cheatsheet .chips .chip').forEach(c => c.classList.remove('active'));
+    const inp = document.getElementById('searchCheatsheet');
+    if (active) { if (inp) inp.value = ''; csSearch(''); }
+    else { el.classList.add('active'); if (inp) inp.value = kw; csSearch(kw); }
+  }
+
+  // Q&A keyword search
+  function qaSearch(q) {
+    const panel = document.getElementById('tab-qa');
+    const noRes = document.getElementById('noResultsQa');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    if (!q.trim()) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = c.classList.contains('intro-card') ? 'none' : '');
+      panel.querySelectorAll('.section-label, .qa-grid').forEach(el => el.style.display = '');
+      panel.querySelector('.qa-page-filters .btn:nth-child(2)').classList.add('active');
+      noRes.style.display = 'none'; return;
+    }
+    const lq = q.toLowerCase();
+    let any = false;
+    panel.querySelectorAll('.card:not(.intro-card)').forEach(c => {
+      const m = c.textContent.toLowerCase().includes(lq);
+      c.style.display = m ? '' : 'none';
+      if (m) any = true;
+    });
+    panel.querySelectorAll('.intro-card').forEach(c => c.style.display = 'none');
+    panel.querySelectorAll('.qa-grid').forEach(g => {
+      const v = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = v ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = v ? '' : 'none';
+    });
+    noRes.style.display = any ? 'none' : 'block';
+  }
+
+  function qaChip(kw, el) {
+    const active = el.classList.contains('active');
+    document.querySelectorAll('#tab-qa .chips .chip').forEach(c => c.classList.remove('active'));
+    const inp = document.getElementById('searchQa');
+    if (active) { if (inp) inp.value = ''; qaSearch(''); }
+    else { el.classList.add('active'); if (inp) inp.value = kw; qaSearch(kw); }
+  }
+
   // Keyword chips: each Q&A card is matched against concept regexes (title +
   // answer text) once at load. One card can belong to several chips.
   const QA_KEYWORDS = {
@@ -1771,7 +2465,8 @@
     ssr:         /\bssr\b|server-?side|hydrat|static generation|suspense|streaming|next\.js/,
     data:        /fetch|async|\bdata\b|loading|\bapi\b|race condition/,
     patterns:    /pattern|\bhocs?\b|higher-order|render props|composition|flux|container|anti-pattern|one-way|localiz|i18n|intl/,
-    testing:     /\btest|debug|devtools|jest|testing library|profiler|vitest|error boundar|strict mode/
+    testing:     /\btest|debug|devtools|jest|testing library|profiler|vitest|error boundar|strict mode/,
+    statemgmt:   /zustand|redux|state management|useReducer|external store|server state|client state|tanstack|swr|slice|selector/
   };
 
   // Title hit = always in. Body-only hit needs 3+ occurrences, so a card
