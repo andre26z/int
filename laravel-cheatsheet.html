@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laravel Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fef3e2;
+    --accent-amber-text: #7a4b00;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core     { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-db       { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-http     { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-auth     { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-jobs     { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-testing  { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #2e2e2c;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #f0f0ee;
+  }
+
+  .card-body pre {
+    margin-top: 0.75rem;
+    background: #1e1e1c;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: #f0f0ee;
+  }
+
+  .card-body pre code { background: none; padding: 0; color: inherit; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .search-input { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 1200px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #3d2700;
+      --accent-amber-text: #e8b86d;
+    }
+    .card-body pre { background: #111110; }
+    .card-body code { background: #2a2a28; }
+    .pill { background: #252523; }
+    .chip { background: #2a2a28; color: #f0f0ee; border-color: #3a3a38; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Laravel cheatsheet</h1>
+    <p>Routing, Eloquent, middleware, auth, queues, testing, and Artisan</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+<!-- ===== CHEATSHEET TAB ===== -->
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Core</button>
+    <button class="btn" onclick="filterBy('db')">Eloquent / DB</button>
+    <button class="btn" onclick="filterBy('http')">HTTP</button>
+    <button class="btn" onclick="filterBy('auth')">Auth</button>
+    <button class="btn" onclick="filterBy('jobs')">Queues &amp; Jobs</button>
+    <button class="btn" onclick="filterBy('testing')">Testing</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search — Eloquent, middleware, gates, queues, migrations, Artisan…" oninput="csSearch(this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('Eloquent',this)">Eloquent</button>
+    <button class="chip" onclick="csChip('middleware',this)">Middleware</button>
+    <button class="chip" onclick="csChip('migration',this)">Migrations</button>
+    <button class="chip" onclick="csChip('queue',this)">Queues</button>
+    <button class="chip" onclick="csChip('gate',this)">Gates</button>
+    <button class="chip" onclick="csChip('policy',this)">Policies</button>
+    <button class="chip" onclick="csChip('observer',this)">Observers</button>
+    <button class="chip" onclick="csChip('factory',this)">Factories</button>
+  </div>
+  <p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
+<main class="page">
+
+  <!-- CORE -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core concepts</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🏗️</div>
+        <span class="card-title">Service container & binding</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>IoC container — resolves dependencies automatically via reflection.</p>
+        <ul>
+          <li><strong>Bind:</strong> <code>$app->bind(Interface::class, ConcreteClass::class)</code></li>
+          <li><strong>Singleton:</strong> <code>$app->singleton(Cache::class, RedisCache::class)</code> — one instance per lifecycle</li>
+          <li><strong>Instance:</strong> bind a pre-built object</li>
+          <li>Type-hint in constructor → auto-injected; no manual wiring needed</li>
+          <li>Resolve manually: <code>app(Service::class)</code> or <code>resolve(Service::class)</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📦</div>
+        <span class="card-title">Service providers</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Bootstrap point for the framework — register bindings, event listeners, middleware.</p>
+        <ul>
+          <li><code>register()</code> — bind things into container; no side effects here</li>
+          <li><code>boot()</code> — run after all providers registered; safe to use other bindings</li>
+          <li>Register in <code>config/app.php</code> → <code>providers</code> array</li>
+          <li>Deferred providers (<code>$defer = true</code>) — only loaded when binding is requested</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔄</div>
+        <span class="card-title">Request lifecycle</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>public/index.php</code> → loads autoloader → bootstraps app</li>
+          <li>HTTP kernel: global middleware pipeline → route middleware → controller</li>
+          <li>Kernel handles request → sends response → terminates</li>
+          <li>Console kernel for Artisan commands; same bootstrapping path</li>
+          <li>Events fired: <code>RequestHandled</code> after response sent</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚡</div>
+        <span class="card-title">Facades</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Static-looking proxies to container bindings — easy to use, still testable.</p>
+        <ul>
+          <li><code>Cache::get('key')</code>, <code>DB::table('users')</code>, <code>Log::info('msg')</code></li>
+          <li>Under the hood: <code>__callStatic</code> resolves the container binding</li>
+          <li>Test with: <code>Cache::fake()</code>, <code>Queue::fake()</code>, <code>Event::fake()</code></li>
+          <li>Real-time facades: <code>use Facades\App\Services\MyService;</code></li>
+          <li>Prefer injection over facades in services for explicitness</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📋</div>
+        <span class="card-title">Configuration & .env</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>.env</code> → loaded into <code>$_ENV</code> / <code>env()</code> helper</li>
+          <li>Never call <code>env()</code> outside <code>config/</code> files — config cache breaks it</li>
+          <li>Read config: <code>config('app.name')</code>, set: <code>config(['app.name' => 'Foo'])</code></li>
+          <li>Cache config: <code>php artisan config:cache</code> — required in production</li>
+          <li><code>APP_ENV=production</code> — gates debug mode, exception detail</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🎯</div>
+        <span class="card-title">Artisan commands</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code># scaffold
+php artisan make:controller PostController --resource
+php artisan make:model Post -mfsc   # migration, factory, seeder, controller
+php artisan make:middleware EnsureSubscribed
+php artisan make:job ProcessPayment
+php artisan make:event OrderShipped
+php artisan make:listener SendShipmentNotification --event=OrderShipped
+php artisan make:policy PostPolicy --model=Post
+
+# db
+php artisan migrate
+php artisan migrate:fresh --seed
+php artisan db:seed --class=UserSeeder
+php artisan tinker
+
+# cache / config
+php artisan config:cache
+php artisan route:cache
+php artisan optimize:clear</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HTTP -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Routing & HTTP</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🛣️</div>
+        <span class="card-title">Routing</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Basic verbs
+Route::get('/posts', [PostController::class, 'index']);
+Route::post('/posts', [PostController::class, 'store']);
+Route::put('/posts/{post}', [PostController::class, 'update']);
+Route::delete('/posts/{post}', [PostController::class, 'destroy']);
+
+// Resource (generates 7 CRUD routes)
+Route::resource('posts', PostController::class);
+Route::apiResource('posts', PostController::class); // no create/edit
+
+// Groups
+Route::middleware(['auth', 'verified'])->prefix('api')->group(function () {
+    Route::resource('posts', PostController::class);
+});
+
+// Named routes
+Route::get('/dashboard', ...)->name('dashboard');
+route('dashboard');  // generate URL
+
+// Route model binding — auto-resolves {post} to Post instance
+Route::get('/posts/{post}', [PostController::class, 'show']);</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📝</div>
+        <span class="card-title">Controllers & requests</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class PostController extends Controller
+{
+    public function store(StorePostRequest $request): JsonResponse
+    {
+        // $request->validated() — only validated fields
+        $post = Post::create($request->validated());
+        return response()->json($post, 201);
+    }
+}
+
+// Form request (validation + authorization)
+class StorePostRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()->can('create', Post::class);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'body'  => ['required', 'string'],
+            'tags'  => ['array', 'exists:tags,id'],
+        ];
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔗</div>
+        <span class="card-title">Middleware</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class EnsureSubscribed
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (! $request->user()?->subscribed()) {
+            return redirect('/billing');
+        }
+        return $next($request);
+    }
+}
+
+// Register in bootstrap/app.php (Laravel 11+)
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->alias(['subscribed' => EnsureSubscribed::class]);
+})
+
+// Apply
+Route::middleware('subscribed')->group(fn () => ...);</code></pre>
+        <ul>
+          <li><strong>Global middleware:</strong> runs on every request (e.g. <code>TrimStrings</code>)</li>
+          <li><strong>Route middleware:</strong> applied per route / group</li>
+          <li>Terminable middleware: implement <code>terminate()</code> for post-response work</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📤</div>
+        <span class="card-title">Responses & resources</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Basic responses
+return response()->json($data, 200);
+return response()->json($data)->withHeaders(['X-Custom' => 'value']);
+return back()->with('status', 'Saved!');
+return redirect()->route('posts.index');
+
+// API Resources — transform model to JSON
+class PostResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'         => $this->id,
+            'title'      => $this->title,
+            'author'     => new UserResource($this->whenLoaded('user')),
+            'created_at' => $this->created_at->toIso8601String(),
+        ];
+    }
+}
+
+return PostResource::collection(Post::paginate(20));
+return new PostResource($post);</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ELOQUENT / DB -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Eloquent & database</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗄️</div>
+        <span class="card-title">Model basics</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class Post extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = ['title', 'body', 'user_id'];
+    // OR: protected $guarded = []; // allow all
+
+    protected $casts = [
+        'published_at' => 'datetime',
+        'settings'     => 'array',
+        'is_active'    => 'boolean',
+    ];
+
+    protected $hidden = ['deleted_at'];
+
+    // Accessor
+    protected function title(): Attribute
+    {
+        return Attribute::make(
+            get: fn (string $v) => ucfirst($v),
+        );
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔍</div>
+        <span class="card-title">Query builder & Eloquent queries</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Retrieve
+Post::all();
+Post::find(1);
+Post::findOrFail(1);        // 404 on miss
+Post::firstOrCreate(['slug' => $slug], $data);
+Post::updateOrCreate(['id' => $id], $data);
+
+// Filtering
+Post::where('status', 'published')
+    ->whereBetween('created_at', [$start, $end])
+    ->whereHas('tags', fn ($q) => $q->where('name', 'php'))
+    ->orderByDesc('created_at')
+    ->limit(10)
+    ->get();
+
+// Aggregates
+Post::where('user_id', $id)->count();
+Post::max('views');
+
+// Chunking (large datasets)
+Post::chunk(200, function ($posts) {
+    foreach ($posts as $post) { /* ... */ }
+});
+
+// Lazy collections (memory efficient)
+Post::lazy()->each(fn ($post) => ...);</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔗</div>
+        <span class="card-title">Relationships</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// HasOne / HasMany / BelongsTo
+public function user(): BelongsTo   { return $this->belongsTo(User::class); }
+public function posts(): HasMany    { return $this->hasMany(Post::class); }
+public function profile(): HasOne   { return $this->hasOne(Profile::class); }
+
+// Many-to-many (pivot table)
+public function tags(): BelongsToMany
+{
+    return $this->belongsToMany(Tag::class)->withTimestamps();
+}
+$post->tags()->attach([1, 2, 3]);
+$post->tags()->sync([1, 3]);   // detaches 2
+$post->tags()->toggle(4);
+
+// Polymorphic
+public function comments(): MorphMany
+{
+    return $this->morphMany(Comment::class, 'commentable');
+}
+
+// Eager loading — prevents N+1
+Post::with(['user', 'tags'])->get();
+Post::withCount('comments')->get();</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📊</div>
+        <span class="card-title">Migrations & schema</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>Schema::create('posts', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+    $table->string('title');
+    $table->longText('body');
+    $table->string('slug')->unique();
+    $table->enum('status', ['draft', 'published'])->default('draft');
+    $table->timestamp('published_at')->nullable();
+    $table->timestamps();
+    $table->softDeletes();
+
+    $table->index(['status', 'published_at']);
+});
+
+// Modifying columns (requires doctrine/dbal or native)
+Schema::table('posts', function (Blueprint $table) {
+    $table->string('title', 500)->change();
+    $table->after('title', function (Blueprint $t) {
+        $t->string('excerpt')->nullable();
+    });
+});</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🏭</div>
+        <span class="card-title">Factories & seeders</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class PostFactory extends Factory
+{
+    public function definition(): array
+    {
+        return [
+            'user_id' => User::factory(),
+            'title'   => fake()->sentence(),
+            'body'    => fake()->paragraphs(3, true),
+            'slug'    => fake()->unique()->slug(),
+            'status'  => fake()->randomElement(['draft', 'published']),
+        ];
+    }
+
+    public function published(): static
+    {
+        return $this->state(['status' => 'published',
+                             'published_at' => now()]);
+    }
+}
+
+// Usage
+Post::factory()->published()->count(10)->create();
+Post::factory()->has(Comment::factory()->count(3))->create();</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">👁️</div>
+        <span class="card-title">Observers & model events</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class PostObserver
+{
+    public function creating(Post $post): void
+    {
+        $post->slug = Str::slug($post->title);
+    }
+
+    public function deleted(Post $post): void
+    {
+        Cache::forget("post:{$post->id}");
+    }
+}
+
+// Register in AppServiceProvider::boot()
+Post::observe(PostObserver::class);
+
+// Or inline model events
+Post::creating(fn ($p) => $p->slug ??= Str::slug($p->title));</code></pre>
+        <ul>
+          <li>Events: <code>creating</code>, <code>created</code>, <code>updating</code>, <code>updated</code>, <code>saving</code>, <code>saved</code>, <code>deleting</code>, <code>deleted</code>, <code>restoring</code>, <code>restored</code></li>
+          <li><code>saving</code>/<code>saved</code> fire on both create and update</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔭</div>
+        <span class="card-title">Scopes</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Local scope
+public function scopePublished(Builder $query): void
+{
+    $query->where('status', 'published')
+          ->whereNotNull('published_at');
+}
+
+// Dynamic scope
+public function scopeOfType(Builder $query, string $type): void
+{
+    $query->where('type', $type);
+}
+
+Post::published()->ofType('news')->get();
+
+// Global scope (always applied)
+class PublishedScope implements Scope
+{
+    public function apply(Builder $builder, Model $model): void
+    {
+        $builder->where('status', 'published');
+    }
+}
+
+// Remove global scope
+Post::withoutGlobalScope(PublishedScope::class)->get();</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">💾</div>
+        <span class="card-title">Transactions & raw queries</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Transaction — auto-rolls back on exception
+DB::transaction(function () {
+    $order = Order::create([...]);
+    $order->items()->createMany([...]);
+    Payment::charge($order);
+});
+
+// Manual control
+DB::beginTransaction();
+try {
+    // ...
+    DB::commit();
+} catch (Throwable $e) {
+    DB::rollBack();
+    throw $e;
+}
+
+// Raw queries (use bindings, never interpolate)
+$users = DB::select('SELECT * FROM users WHERE id = ?', [$id]);
+DB::statement('ALTER TABLE posts ADD COLUMN views INT DEFAULT 0');
+
+// Query log (dev only)
+DB::enableQueryLog();
+// ...
+dd(DB::getQueryLog());</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AUTH -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Authentication & authorization</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔐</div>
+        <span class="card-title">Authentication</span>
+        <span class="tag tag-auth">Auth</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Laravel Breeze</strong> — minimal session-based auth (Blade/Vue/React starters)</li>
+          <li><strong>Jetstream</strong> — Breeze + teams, 2FA, API tokens (Livewire or Inertia)</li>
+          <li><strong>Sanctum</strong> — SPA cookies + API token auth (no OAuth overhead)</li>
+          <li><strong>Passport</strong> — full OAuth2 server with authorization codes</li>
+        </ul>
+        <pre><code>// Session auth
+Auth::attempt(['email' => $email, 'password' => $pass]);
+Auth::login($user, remember: true);
+Auth::logout();
+Auth::user();   // currently authenticated user
+Auth::id();
+
+// Guards
+Auth::guard('api')->user();
+
+// Middleware
+Route::middleware('auth')->group(...);
+Route::middleware('auth:sanctum')->group(...);</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🚪</div>
+        <span class="card-title">Gates & policies</span>
+        <span class="tag tag-auth">Auth</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Gate — define in AuthServiceProvider or AppServiceProvider
+Gate::define('update-post', function (User $user, Post $post): bool {
+    return $user->id === $post->user_id;
+});
+
+// Check
+Gate::allows('update-post', $post);   // true/false
+Gate::authorize('update-post', $post); // throws 403 on fail
+
+// Policy (model-bound gates, generated: make:policy)
+class PostPolicy
+{
+    public function update(User $user, Post $post): bool
+    {
+        return $user->id === $post->user_id;
+    }
+}
+
+// In controller
+$this->authorize('update', $post);
+
+// In Blade
+@can('update', $post) ... @endcan
+@cannot('delete', $post) ... @endcannot</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🎫</div>
+        <span class="card-title">Sanctum API tokens</span>
+        <span class="tag tag-auth">Auth</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Issue a token
+$token = $user->createToken('api-token', ['read:posts', 'write:posts']);
+return ['token' => $token->plainTextToken];
+
+// Revoke
+$user->currentAccessToken()->delete();
+$user->tokens()->delete();  // all tokens
+
+// Check abilities
+$user->tokenCan('write:posts');
+
+// Protect routes
+Route::middleware('auth:sanctum')->get('/user', fn (Request $r) => $r->user());
+
+// SPA authentication (session-cookie, no tokens)
+// Install: php artisan vendor:publish --provider="Laravel\Sanctum\SanctumServiceProvider"
+// Front-end hits /sanctum/csrf-cookie first, then POSTs /login</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JOBS & QUEUES -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Events, queues & jobs</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="jobs">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📬</div>
+        <span class="card-title">Jobs & queues</span>
+        <span class="tag tag-jobs">Queues</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class ProcessPayment implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public int $tries = 3;
+    public int $timeout = 60;
+    public int $backoff = 30;  // seconds before retry
+
+    public function __construct(public Order $order) {}
+
+    public function handle(PaymentGateway $gateway): void
+    {
+        $gateway->charge($this->order);
+    }
+
+    public function failed(Throwable $e): void
+    {
+        // notify, log, etc.
+    }
+}
+
+// Dispatch
+ProcessPayment::dispatch($order);
+ProcessPayment::dispatch($order)->onQueue('payments');
+ProcessPayment::dispatch($order)->delay(now()->addMinutes(5));
+
+// Run worker
+php artisan queue:work redis --queue=payments,default
+php artisan queue:work --tries=3 --timeout=90</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="jobs">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📡</div>
+        <span class="card-title">Events & listeners</span>
+        <span class="tag tag-jobs">Queues</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Event
+class OrderShipped
+{
+    public function __construct(public Order $order) {}
+}
+
+// Listener (queued)
+class SendShipmentNotification implements ShouldQueue
+{
+    public function handle(OrderShipped $event): void
+    {
+        Mail::to($event->order->user)->send(new ShipmentMail($event->order));
+    }
+}
+
+// Register (Laravel 11+ auto-discovers, or EventServiceProvider)
+protected $listen = [
+    OrderShipped::class => [SendShipmentNotification::class],
+];
+
+// Fire
+event(new OrderShipped($order));
+OrderShipped::dispatch($order); // same thing</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="jobs">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⏰</div>
+        <span class="card-title">Task scheduling</span>
+        <span class="tag tag-jobs">Queues</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// routes/console.php (Laravel 11+) or App\Console\Kernel
+Schedule::job(new GenerateReport)->daily()->at('01:00');
+Schedule::command('emails:send')->hourly()->withoutOverlapping();
+Schedule::call(fn () => DB::table('logs')->where('created_at', '<', now()->subMonth())->delete())
+         ->weekly()
+         ->sundays()
+         ->at('00:00')
+         ->runInBackground();
+
+// Cron entry (server)
+* * * * * cd /var/www/html && php artisan schedule:run >> /dev/null 2>&1</code></pre>
+        <ul>
+          <li><code>withoutOverlapping()</code> — skip if previous run still going</li>
+          <li><code>onOneServer()</code> — only one server in a cluster runs it</li>
+          <li><code>emailOutputTo()</code> — email output on failure</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="jobs">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📧</div>
+        <span class="card-title">Mail & notifications</span>
+        <span class="tag tag-jobs">Queues</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Mailable
+class WelcomeMail extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public function __construct(public User $user) {}
+
+    public function content(): Content
+    {
+        return new Content(view: 'emails.welcome');
+    }
+}
+
+Mail::to($user)->queue(new WelcomeMail($user));
+
+// Notification (multi-channel)
+class InvoicePaid extends Notification implements ShouldQueue
+{
+    public function via(object $notifiable): array
+    {
+        return ['mail', 'database'];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        return (new MailMessage)->line('Invoice paid!')->action('View', url('/invoices'));
+    }
+}
+
+$user->notify(new InvoicePaid($invoice));
+Notification::send(User::all(), new InvoicePaid($invoice));</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TESTING -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Testing</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="testing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🧪</div>
+        <span class="card-title">HTTP tests (feature tests)</span>
+        <span class="tag tag-testing">Testing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class PostTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_authenticated_user_can_create_post(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->postJson('/api/posts', [
+                'title' => 'Test Post',
+                'body'  => 'Content here',
+            ]);
+
+        $response->assertStatus(201)
+                 ->assertJsonPath('title', 'Test Post');
+
+        $this->assertDatabaseHas('posts', ['title' => 'Test Post']);
+    }
+
+    public function test_guest_cannot_create_post(): void
+    {
+        $this->postJson('/api/posts', ['title' => 'x'])
+             ->assertUnauthorized();
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="testing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🎭</div>
+        <span class="card-title">Fakes & mocking</span>
+        <span class="tag tag-testing">Testing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Queue
+Queue::fake();
+ProcessPayment::dispatch($order);
+Queue::assertPushed(ProcessPayment::class);
+Queue::assertPushedOn('payments', ProcessPayment::class);
+
+// Events
+Event::fake();
+event(new OrderShipped($order));
+Event::assertDispatched(OrderShipped::class);
+Event::assertNotDispatched(SomethingBad::class);
+
+// Mail
+Mail::fake();
+Mail::to($user)->send(new WelcomeMail($user));
+Mail::assertSent(WelcomeMail::class, fn ($m) => $m->hasTo($user->email));
+
+// Notifications
+Notification::fake();
+$user->notify(new InvoicePaid($invoice));
+Notification::assertSentTo($user, InvoicePaid::class);
+
+// HTTP client (external APIs)
+Http::fake(['api.stripe.com/*' => Http::response(['id' => 'ch_1'], 200)]);
+Http::assertSent(fn ($r) => str_contains($r->url(), 'stripe'));
+
+// Storage
+Storage::fake('s3');
+// ... upload ...
+Storage::disk('s3')->assertExists('avatars/user.jpg');</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="testing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🔬</div>
+        <span class="card-title">Unit tests & Mockery</span>
+        <span class="tag tag-testing">Testing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class OrderServiceTest extends TestCase
+{
+    public function test_creates_order_and_charges_gateway(): void
+    {
+        $gateway = Mockery::mock(PaymentGateway::class);
+        $gateway->shouldReceive('charge')
+                ->once()
+                ->with(Mockery::on(fn ($o) => $o->total === 100))
+                ->andReturn(['id' => 'ch_abc']);
+
+        $this->app->instance(PaymentGateway::class, $gateway);
+
+        $service = app(OrderService::class);
+        $result  = $service->place(['total' => 100]);
+
+        $this->assertEquals('ch_abc', $result->charge_id);
+    }
+}
+
+// Or with PHPUnit mocks
+$gateway = $this->createMock(PaymentGateway::class);
+$gateway->expects($this->once())->method('charge')->willReturn(['id' => 'ch_abc']);</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="testing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🗂️</div>
+        <span class="card-title">Database testing</span>
+        <span class="tag tag-testing">Testing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RefreshDatabase</strong> — rolls back after each test (migrations run once per suite)</li>
+          <li><strong>DatabaseTransactions</strong> — wraps each test in a transaction, faster; careful with jobs that need separate connections</li>
+          <li><code>$this->assertDatabaseHas('posts', ['title' => 'foo'])</code></li>
+          <li><code>$this->assertDatabaseMissing('posts', ['id' => 99])</code></li>
+          <li><code>$this->assertDatabaseCount('posts', 5)</code></li>
+          <li>Use <code>.env.testing</code> → separate SQLite / test DB to avoid data loss</li>
+          <li>Set <code>DB_CONNECTION=sqlite</code>, <code>DB_DATABASE=:memory:</code> for fast in-memory tests</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADVANCED -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Advanced patterns</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🚀</div>
+        <span class="card-title">Caching</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Store & retrieve
+Cache::put('key', $value, now()->addHours(1));
+Cache::get('key', $default);
+Cache::remember('posts.all', 3600, fn () => Post::all());
+Cache::rememberForever('config.settings', fn () => Setting::all());
+
+// Invalidate
+Cache::forget('key');
+Cache::tags(['posts', 'user:1'])->flush();  // requires Redis/Memcached
+
+// Atomic / locks (prevent race conditions)
+$lock = Cache::lock('payment:'.$order->id, 10);
+if ($lock->get()) {
+    try { /* charge */ } finally { $lock->release(); }
+}
+
+// Cache drivers: file, database, redis, memcached, array (testing)</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📁</div>
+        <span class="card-title">File storage</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Upload
+$path = $request->file('avatar')->store('avatars', 's3');
+$path = Storage::disk('s3')->put('avatars', $file);
+
+// Retrieve
+Storage::url($path);           // public URL
+Storage::temporaryUrl($path, now()->addMinutes(30));  // signed S3 URL
+
+// Check / delete
+Storage::disk('s3')->exists($path);
+Storage::delete($path);
+
+// Stream large files
+return Storage::download($path, 'filename.pdf');
+return response()->streamDownload(function () use ($path) {
+    echo Storage::get($path);
+}, 'export.csv');</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌐</div>
+        <span class="card-title">HTTP client</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// GET
+$response = Http::get('https://api.example.com/users');
+$response->json();
+$response->status();
+$response->successful();  // 2xx
+$response->throw();       // throw on 4xx/5xx
+
+// POST with JSON
+Http::withToken($token)
+    ->withHeaders(['Accept' => 'application/json'])
+    ->post('https://api.example.com/orders', $data);
+
+// Retry
+Http::retry(3, 100)->get('https://api.example.com/flaky');
+
+// Async / pool
+$responses = Http::pool(fn ($pool) => [
+    $pool->get('https://api.example.com/a'),
+    $pool->get('https://api.example.com/b'),
+]);
+$responses[0]->json();</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔒</div>
+        <span class="card-title">Security essentials</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CSRF:</strong> auto-protected on web routes via <code>VerifyCsrfToken</code>; add <code>@csrf</code> in forms; exempt API routes</li>
+          <li><strong>Mass assignment:</strong> use <code>$fillable</code> or <code>$guarded</code>; never <code>Model::create($request->all())</code> without whitelisting</li>
+          <li><strong>SQL injection:</strong> Eloquent & query builder bind params — never raw string interpolation in queries</li>
+          <li><strong>XSS:</strong> Blade <code>{{ }}</code> escapes output; <code>{!! !!}</code> is raw — only for trusted content</li>
+          <li><strong>Rate limiting:</strong> <code>Route::middleware('throttle:60,1')</code>; custom limiters via <code>RateLimiter::for()</code></li>
+          <li><strong>Passwords:</strong> <code>Hash::make()</code> (bcrypt/argon2); never store plain; <code>Hash::check()</code> to verify</li>
+          <li><strong>Signed URLs:</strong> <code>URL::signedRoute()</code> for unsubscribe / email action links</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
+<!-- ===== Q&A TAB ===== -->
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page-filters">
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilterBy('core')">Core</button>
+    <button class="btn" onclick="qaFilterBy('db')">Eloquent</button>
+    <button class="btn" onclick="qaFilterBy('http')">HTTP</button>
+    <button class="btn" onclick="qaFilterBy('auth')">Auth</button>
+    <button class="btn" onclick="qaFilterBy('jobs')">Queues</button>
+    <button class="btn" onclick="qaFilterBy('testing')">Testing</button>
+  </div>
+  <div class="search-wrap" style="max-width:900px;margin:0 auto 0.75rem">
+    <input type="text" class="search-input" id="searchQA" placeholder="🔍 Search interview questions…" oninput="qaSearch(this.value)">
+  </div>
+  <p class="no-results" id="noResultsQA" style="display:none">No matches.</p>
+<div class="qa-page">
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What is the service container and why does it matter?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>IoC container — resolves class dependencies automatically via reflection</li>
+          <li>Constructor type-hints → container injects the correct implementation</li>
+          <li>Bind interface to implementation: swap a real mailer for a fake without touching business code</li>
+          <li>Powers every major framework feature (controllers, jobs, middleware, etc.)</li>
+          <li>Key for testability: bind mocks/fakes to the container in tests</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">Difference between <code>register()</code> and <code>boot()</code> in a service provider?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>register()</code>: bind things into the container — no other services available yet</li>
+          <li><code>boot()</code>: all providers registered; safe to resolve other bindings, define routes, observe models, register view composers</li>
+          <li>Rule: only bind in <code>register()</code>, do everything else in <code>boot()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">What is the N+1 problem and how do you fix it in Eloquent?</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>N+1: fetching N records then running 1 extra query per record to load a relation → N+1 queries total</li>
+          <li>Example: <code>Post::all()</code> then <code>$post->user</code> in a loop → 1 + N queries</li>
+          <li>Fix: eager loading — <code>Post::with('user')->get()</code> → 2 queries total</li>
+          <li><code>withCount('comments')</code> — single query with COUNT subselect</li>
+          <li>Detect: <code>DB::enableQueryLog()</code>, Debugbar, Telescope, or <code>preventLazyLoading()</code> in dev</li>
+          <li><code>Model::preventLazyLoading(!app()->isProduction())</code> — throws on lazy-loaded relations in dev</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">When would you use a scope vs a query builder method?</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Local scope: reusable named constraint on a model — <code>Post::published()->get()</code></li>
+          <li>Global scope: constraint always applied to all queries on that model (e.g. soft delete)</li>
+          <li>Raw query builder: cross-table queries, reporting, or complex subqueries that don't belong on a model</li>
+          <li>Prefer scopes when the filter is model-domain logic; raw builder for infrastructure/reporting queries</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">Explain Eloquent mass assignment protection</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>$fillable</code>: allowlist of columns that can be set via <code>create()</code> / <code>fill()</code></li>
+          <li><code>$guarded</code>: denylist — everything else is fillable; <code>$guarded = []</code> disables protection entirely</li>
+          <li>Attack: attacker passes <code>is_admin=1</code> in form body → model sets it without protection</li>
+          <li>Always use <code>$request->validated()</code> from FormRequest, not <code>$request->all()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">How does route model binding work?</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Laravel resolves <code>{post}</code> param to a <code>Post</code> model instance automatically</li>
+          <li>Looks up by primary key by default; 404 if not found</li>
+          <li>Custom key: <code>Route::get('/posts/{post:slug}', ...)</code> — resolves by <code>slug</code></li>
+          <li>Custom resolution: override <code>getRouteKeyName()</code> on the model</li>
+          <li>Explicit binding: <code>Route::model('post', Post::class)</code> or <code>Route::bind('post', fn ($v) => ...)</code></li>
+          <li>Scoped binding: <code>/users/{user}/posts/{post}</code> — post must belong to user</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">What's the difference between middleware and a form request?</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Middleware:</strong> cross-cutting concerns that run before/after the controller — auth, rate limiting, CORS, logging</li>
+          <li><strong>Form request:</strong> encapsulates validation + authorization for a specific action; tightly coupled to the route</li>
+          <li>Middleware runs across many routes; form request is per-action</li>
+          <li>Use middleware for structural checks; form request for input-level rules</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">Gates vs policies — when to use each?</span>
+        <span class="tag tag-auth">Auth</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Gates:</strong> simple closures for actions not tied to a model — <code>'admin-panel'</code>, <code>'manage-settings'</code></li>
+          <li><strong>Policies:</strong> class grouping all authorization logic for one model — auto-discovered, injected in FormRequest, usable in Blade</li>
+          <li>Both registered in service providers; policies preferred when you have a model</li>
+          <li><code>$this->authorize('update', $post)</code> → dispatches to <code>PostPolicy::update()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">Sanctum vs Passport — which and when?</span>
+        <span class="tag tag-auth">Auth</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Sanctum:</strong> simple token-based auth for SPAs and mobile apps; session-cookie for same-domain SPAs; API tokens for mobile</li>
+          <li><strong>Passport:</strong> full OAuth2 — authorization codes, refresh tokens, client credentials; needed when issuing tokens to third-party apps</li>
+          <li>Default choice: Sanctum — less complexity, handles 90% of cases</li>
+          <li>Choose Passport only when you genuinely need OAuth2 grant flows for external clients</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="jobs">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">How do queues work and how do you handle failures?</span>
+        <span class="tag tag-jobs">Queues</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Job serialized → pushed to queue backend (Redis, SQS, database)</li>
+          <li>Worker polls, unserializes, calls <code>handle()</code>; if throws → retry up to <code>$tries</code></li>
+          <li>After exhausting retries → job moved to failed_jobs table</li>
+          <li><code>failed(Throwable $e)</code> method — notify, log, compensate</li>
+          <li>Retry manually: <code>php artisan queue:retry {id}</code></li>
+          <li><code>$backoff</code> — delay between retries; exponential: return array <code>[10, 30, 60]</code></li>
+          <li>Idempotency: jobs may run twice (at-least-once) — design <code>handle()</code> to be safe to repeat</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="testing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">RefreshDatabase vs DatabaseTransactions — difference?</span>
+        <span class="tag tag-testing">Testing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RefreshDatabase:</strong> runs migrations fresh before suite, wraps each test in a transaction and rolls back — state isolation guaranteed</li>
+          <li><strong>DatabaseTransactions:</strong> wraps each test in a transaction, rolls back — no migration run; faster, but won't catch migration issues</li>
+          <li>Both give clean state per test; DatabaseTransactions faster for large suites</li>
+          <li>Gotcha: DatabaseTransactions breaks jobs/events that open their own DB connection (they won't see test's uncommitted data)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="testing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">How do you test that a queued job was dispatched?</span>
+        <span class="tag tag-testing">Testing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Call <code>Queue::fake()</code> before the action — replaces the queue with an in-memory fake</li>
+          <li>After action: <code>Queue::assertPushed(ProcessPayment::class)</code></li>
+          <li>Assert with conditions: <code>Queue::assertPushed(ProcessPayment::class, fn ($job) => $job->order->id === $order->id)</code></li>
+          <li><code>Queue::assertNotPushed()</code>, <code>Queue::assertCount(2)</code></li>
+          <li>Do NOT use <code>Queue::fake()</code> when you want the job to actually run during the test — just omit it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">How do you optimize a slow Laravel app?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Identify first:</strong> Telescope, Debugbar, <code>DB::getQueryLog()</code>, APM (Datadog/New Relic)</li>
+          <li><strong>DB:</strong> fix N+1 with eager loading, add missing indexes, use <code>select()</code> to avoid <code>SELECT *</code>, cache heavy queries</li>
+          <li><strong>Caching:</strong> <code>Cache::remember()</code> for computed data; route/config cache in prod</li>
+          <li><strong>Queues:</strong> move slow work off request path (email, PDF, 3rd-party API)</li>
+          <li><strong>Octane:</strong> boot app once, serve many requests in-process (Swoole/RoadRunner) — watch memory leaks</li>
+          <li><strong>Code-level:</strong> <code>php artisan optimize</code>, OPcache enabled, PHP 8.3+</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">What is soft deleting and when should you avoid it?</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Adds <code>deleted_at</code> column; <code>delete()</code> sets timestamp instead of removing row</li>
+          <li>Queries auto-exclude soft-deleted rows via global scope</li>
+          <li><code>withTrashed()</code> includes them; <code>onlyTrashed()</code> only deleted; <code>restore()</code> recovers</li>
+          <li><strong>When to avoid:</strong> high-write tables where dead rows bloat indexes; when GDPR requires true erasure; when uniqueness constraints conflict with soft-deleted rows</li>
+          <li>Alternative: archive table, audit log, or event sourcing</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// Toggle single card
+function toggle(header) {
+  const card = header.closest('.card');
+  const isOpen = card.classList.toggle('open');
+  header.setAttribute('aria-expanded', isOpen);
+}
+
+// Section collapse
+function toggleSection(btn) {
+  const grid = btn.nextElementSibling;
+  const expanded = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', String(!expanded));
+  grid.classList.toggle('collapsed', expanded);
+}
+
+// Tab switching
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick').includes(`'${name}'`));
+    b.setAttribute('aria-selected', b.classList.contains('active'));
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === `tab-${name}`);
+  });
+}
+
+// Collapse all toggle
+const toggleAllBtn = document.getElementById('toggleAll');
+let allOpen = true;
+toggleAllBtn.addEventListener('click', () => {
+  allOpen = !allOpen;
+  document.querySelectorAll('#tab-cheatsheet .card').forEach(c => {
+    c.classList.toggle('open', allOpen);
+    const h = c.querySelector('.card-header');
+    if (h) h.setAttribute('aria-expanded', allOpen);
+  });
+  document.querySelectorAll('#tab-cheatsheet .section-label').forEach(l => {
+    l.setAttribute('aria-expanded', allOpen);
+    l.nextElementSibling?.classList.toggle('collapsed', !allOpen);
+  });
+  toggleAllBtn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+});
+
+// Filter cheatsheet
+function filterAll() {
+  document.querySelectorAll('#tab-cheatsheet .card').forEach(c => c.style.display = '');
+  document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filters .btn:nth-child(2)').classList.add('active');
+  document.getElementById('noResultsCheatsheet').style.display = 'none';
+}
+
+function filterBy(tag) {
+  document.querySelectorAll('#tab-cheatsheet .card').forEach(c => {
+    c.style.display = c.dataset.tag === tag ? '' : 'none';
+  });
+  document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Search cheatsheet
+function csSearch(val) {
+  const q = val.toLowerCase();
+  let any = false;
+  document.querySelectorAll('#tab-cheatsheet .card').forEach(c => {
+    const match = c.textContent.toLowerCase().includes(q);
+    c.style.display = match ? '' : 'none';
+    if (match) any = true;
+  });
+  document.getElementById('noResultsCheatsheet').style.display = any || !q ? 'none' : '';
+  document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filters .btn:nth-child(2)').classList.add('active');
+  document.querySelectorAll('.chip').forEach(ch => ch.classList.remove('active'));
+}
+
+// Chips
+function csChip(keyword, el) {
+  document.getElementById('searchCheatsheet').value = keyword;
+  document.querySelectorAll('.chip').forEach(ch => ch.classList.remove('active'));
+  el.classList.add('active');
+  csSearch(keyword);
+}
+
+// Q&A filter
+function qaFilterAll() {
+  document.querySelectorAll('#tab-qa .card').forEach(c => c.style.display = '');
+  document.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.qa-page-filters .btn').classList.add('active');
+  document.getElementById('noResultsQA').style.display = 'none';
+}
+
+function qaFilterBy(tag) {
+  document.querySelectorAll('#tab-qa .card').forEach(c => {
+    c.style.display = c.dataset.qaTag === tag ? '' : 'none';
+  });
+  document.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Search Q&A
+function qaSearch(val) {
+  const q = val.toLowerCase();
+  let any = false;
+  document.querySelectorAll('#tab-qa .card').forEach(c => {
+    const match = c.textContent.toLowerCase().includes(q);
+    c.style.display = match ? '' : 'none';
+    if (match) any = true;
+  });
+  document.getElementById('noResultsQA').style.display = any || !q ? 'none' : '';
+  document.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.qa-page-filters .btn').classList.add('active');
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement.classList.contains('card-header')) {
+    toggle(document.activeElement);
+  }
+});
+</script>
+</body>
+</html>
