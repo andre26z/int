@@ -169,10 +169,10 @@
   .card-body code {
     font-family: 'SF Mono', 'Fira Code', monospace;
     font-size: 0.77rem;
-    background: #f0f0ee;
+    background: #2e2e2c;
     padding: 1px 5px;
     border-radius: 4px;
-    color: var(--text);
+    color: #f0f0ee;
   }
 
   .card-body pre {
@@ -252,7 +252,7 @@
   .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .qa-page .chips { max-width: 900px; }
   .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
-  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
   .chip:hover { border-color: var(--border-hover); color: var(--text); }
   .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
   .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
@@ -289,6 +289,7 @@
   <button class="btn" onclick="filterBy('perf')">Performance</button>
   <button class="btn" onclick="filterBy('ui')">UI &amp; apps</button>
   <button class="btn" onclick="filterBy('traps')">Traps</button>
+  <button class="btn" onclick="filterBy('declarations')">var / let / const</button>
 </div>
 
 <div class="search-wrap">
@@ -311,6 +312,7 @@
   <button class="chip" onclick="chipSearch('tab-cheatsheet','debounce',this)">Debounce</button>
   <button class="chip" onclick="chipSearch('tab-cheatsheet','memory',this)">Memory leaks</button>
   <button class="chip" onclick="chipSearch('tab-cheatsheet','tree shaking',this)">Tree shaking</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','var let const',this)">var / let / const</button>
 </div>
 <div class="concept-banner" id="conceptCheatsheet" role="status"></div>
 
@@ -363,17 +365,27 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
-        <p>A closure is a function bundled with the <strong>lexical environment</strong> it was created in — it keeps access to outer variables even after the outer function returns.</p>
-        <pre><code>function counter() {
-  let n = 0;            // captured
-  return () =&gt; ++n;     // closure over n
+        <p>Imagine a function is a backpack 🎒. When a function is created <em>inside</em> another function, it packs the surrounding variables into that backpack and carries them forever — even after the outer function is gone.</p>
+        <p style="margin-top:0.5rem">Technical: a closure = function + a reference to the <strong>scope it was born in</strong>. It keeps outer variables <em>alive</em> as long as the inner function exists.</p>
+        <pre><code>function makeCounter() {
+  let count = 0;          // lives in the backpack
+  return function () {
+    count++;              // reads from the backpack
+    return count;
+  };
 }
-const next = counter();
-next(); // 1
-next(); // 2</code></pre>
+
+const counter = makeCounter();
+counter(); // 1
+counter(); // 2  ← count didn't reset — it's remembered
+
+const other = makeCounter(); // fresh backpack, own count
+other();  // 1  ← independent</code></pre>
         <ul>
-          <li>Powers data privacy, memoization, currying, event handlers, module state</li>
-          <li>Each call creates a <strong>fresh</strong> environment — closures don't share unless they close over the same scope</li>
+          <li><strong>Private state:</strong> <code>count</code> is unreachable from outside — nobody can corrupt it</li>
+          <li><strong>Each call = its own backpack:</strong> <code>makeCounter()</code> called twice = two separate <code>count</code> variables</li>
+          <li><strong>Used for:</strong> data privacy, factories, memoization, debounce/throttle, module state, partial application</li>
+          <li><strong>Loop trap:</strong> <code>var</code> in a loop — all callbacks share <em>one</em> variable (use <code>let</code> for one per iteration)</li>
         </ul>
       </div>
     </div>
@@ -469,6 +481,236 @@ g.next().value; // 1</code></pre>
           <li><code>===</code> never coerces — prefer it; <code>==</code> applies messy coercion rules</li>
           <li>Falsy: <code>false 0 '' null undefined NaN 0n</code> — all else truthy</li>
           <li><code>typeof</code> for primitives, <code>instanceof</code> / <code>Array.isArray</code> for objects</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VAR / LET / CONST -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>var / let / const</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">📋</div>
+        <span class="card-title">The three declaration keywords at a glance</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Three ways to declare a variable — they differ in <strong>scope</strong>, <strong>hoisting</strong>, and <strong>reassignability</strong>.</p>
+        <pre><code>//           scope       hoisted?        reassign?   redeclare?
+// var        function    yes (= undef)   ✅          ✅
+// let        block       yes (TDZ 🚫)    ✅          ❌
+// const      block       yes (TDZ 🚫)    ❌          ❌
+
+var   x = 1;  // function-scoped, leaks out of blocks
+let   y = 2;  // block-scoped, safe in loops / ifs
+const z = 3;  // block-scoped, must assign at declaration</code></pre>
+        <ul>
+          <li><strong>Default rule:</strong> use <code>const</code> everywhere; switch to <code>let</code> only when you need to reassign; never use <code>var</code> in modern code</li>
+          <li><code>const</code> means the <em>binding</em> is immutable — the object/array it points to can still be mutated</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔭</div>
+        <span class="card-title">Scope: function vs block</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>var</code> is scoped to the nearest <strong>function</strong> (or global). <code>let</code>/<code>const</code> are scoped to the nearest <strong>block</strong> (<code>{ }</code>).</p>
+        <pre><code>function demo() {
+  if (true) {
+    var  a = 'var';   // lives in demo(), not just the if
+    let  b = 'let';   // lives only inside the if block
+    const c = 'const';
+  }
+  console.log(a); // ✅ 'var'  — leaked out of the block
+  console.log(b); // ❌ ReferenceError — block-scoped
+}
+
+// var leaks out of for-loops too — the classic trap:
+for (var i = 0; i &lt; 3; i++) {}
+console.log(i); // 3  ← var leaked into outer scope
+
+for (let j = 0; j &lt; 3; j++) {}
+console.log(j); // ❌ ReferenceError — j is block-scoped</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⬆️</div>
+        <span class="card-title">Hoisting: var vs let/const (TDZ)</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>All three declarations are hoisted (moved to top of their scope at compile time). The difference is <em>what value they get</em> before the line runs.</p>
+        <pre><code>// var → hoisted and initialised to undefined
+console.log(a); // undefined  (not an error!)
+var a = 5;
+console.log(a); // 5
+
+// let/const → hoisted but NOT initialised → Temporal Dead Zone
+console.log(b); // ❌ ReferenceError: Cannot access 'b' before init
+let b = 5;
+
+// function declarations → hoisted fully (body included)
+greet(); // ✅ works
+function greet() { return 'hi'; }
+
+// function expressions → only the var is hoisted
+sayHi(); // ❌ TypeError: sayHi is not a function
+var sayHi = function() { return 'hi'; };</code></pre>
+        <ul>
+          <li><strong>TDZ (Temporal Dead Zone)</strong> — the zone between the start of the block and the <code>let</code>/<code>const</code> declaration. Accessing the variable here throws. Intentional — catches use-before-declare bugs</li>
+          <li><code>var</code>'s silent <code>undefined</code> hoisting hides bugs; TDZ errors are better</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔁</div>
+        <span class="card-title">The loop trap: var vs let in closures</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The most common interview question about <code>var</code>. Because <code>var</code> is function-scoped, all loop iterations share <em>the same variable</em>. By the time callbacks fire, the loop is done and <code>i</code> is its final value.</p>
+        <pre><code>// ❌ var — one shared i, all callbacks see final value
+for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 100);
+}
+// logs: 3  3  3
+
+// ✅ let — each iteration gets its own i binding
+for (let i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 100);
+}
+// logs: 0  1  2
+
+// ✅ also works with var: capture i immediately via IIFE
+for (var i = 0; i &lt; 3; i++) {
+  ((n) =&gt; setTimeout(() =&gt; console.log(n), 100))(i);
+}
+// logs: 0  1  2
+
+// Same trap applies to event listeners:
+const btns = document.querySelectorAll('button');
+for (var i = 0; i &lt; btns.length; i++) {
+  btns[i].onclick = () =&gt; console.log(i); // always btns.length ❌
+}
+// Fix: use let, forEach, or capture with IIFE</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔒</div>
+        <span class="card-title">const: immutable binding, mutable value</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>const</code> prevents <strong>reassignment of the variable</strong> — it does <em>not</em> freeze the object or array it points to.</p>
+        <pre><code>const num = 42;
+num = 99; // ❌ TypeError: Assignment to constant variable
+
+const arr = [1, 2, 3];
+arr.push(4);       // ✅ mutates the array — fine
+arr = [1, 2, 3, 4]; // ❌ TypeError — reassignment not allowed
+
+const obj = { name: 'Alice' };
+obj.name = 'Bob';  // ✅ mutates the object — fine
+obj = {};          // ❌ TypeError
+
+// To truly freeze: Object.freeze() (shallow only)
+const frozen = Object.freeze({ x: 1, nested: { y: 2 } });
+frozen.x = 99;           // silently ignored (strict: throws)
+frozen.nested.y = 99;    // ✅ still works — freeze is shallow!</code></pre>
+        <ul>
+          <li>Use <code>const</code> for objects/arrays by default — it signals "this reference won't change"</li>
+          <li>For deep immutability use a library (Immer, Immutable.js) or <code>structuredClone</code> + freeze recursively</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🌍</div>
+        <span class="card-title">Global scope &amp; the window object trap</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>var</code> declared at the top level becomes a property on <code>window</code> (browsers). <code>let</code>/<code>const</code> do not.</p>
+        <pre><code>var globalVar = 'I am on window';
+let globalLet = 'I am NOT on window';
+
+console.log(window.globalVar); // 'I am on window'
+console.log(window.globalLet); // undefined
+
+// Danger: undeclared assignment creates a global var
+function oops() {
+  leaked = 'uh oh'; // no var/let/const → global property
+}
+oops();
+console.log(window.leaked); // 'uh oh' 😱
+
+// Fix: always 'use strict' — undeclared assignment throws
+'use strict';
+function safe() {
+  leaked = 'error'; // ❌ ReferenceError in strict mode
+}</code></pre>
+        <ul>
+          <li>ES Modules are always strict — no accidental globals in module code</li>
+          <li><code>var</code> globals pollute <code>window</code> and can clash with browser APIs (e.g. <code>var name</code>, <code>var length</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔀</div>
+        <span class="card-title">Redeclaration &amp; shadowing</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// var can be redeclared — silently overwrites
+var x = 1;
+var x = 2; // ✅ no error, x = 2
+
+// let/const cannot be redeclared in the same scope
+let y = 1;
+let y = 2; // ❌ SyntaxError: Identifier 'y' already declared
+
+// Shadowing: inner scope can use the same name
+let z = 'outer';
+{
+  let z = 'inner'; // shadows outer z — independent variable
+  console.log(z);  // 'inner'
+}
+console.log(z); // 'outer' — outer z unchanged
+
+// Shadowing with var is especially dangerous:
+var count = 10;
+function update() {
+  var count = 99; // shadows global — unintentional?
+  console.log(count); // 99
+}
+update();
+console.log(count); // 10 — global untouched, but easy to confuse</code></pre>
+        <ul>
+          <li>Shadowing is valid but should be intentional — linters can warn (<code>no-shadow</code> ESLint rule)</li>
+          <li><code>var</code>'s silent redeclaration is a real source of hard-to-find bugs in legacy code</li>
         </ul>
       </div>
     </div>
@@ -1280,6 +1522,7 @@ const y = 2
     <button class="btn" onclick="qaFilter('async')">Async</button>
     <button class="btn" onclick="qaFilter('perf')">Performance</button>
     <button class="btn" onclick="qaFilter('patterns')">Patterns</button>
+    <button class="btn" onclick="qaFilter('declarations')">var / let / const</button>
   </div>
 
   <div class="search-wrap">
@@ -1287,6 +1530,7 @@ const y = 2
   </div>
   <div class="chips">
     <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="chipSearch('tab-qa','var let const',this)">var / let / const</button>
     <button class="chip" onclick="chipSearch('tab-qa','closure',this)">Closures</button>
     <button class="chip" onclick="chipSearch('tab-qa','this',this)">this</button>
     <button class="chip" onclick="chipSearch('tab-qa','event loop',this)">Event loop</button>
@@ -1306,6 +1550,169 @@ const y = 2
   </div>
   <div class="concept-banner" id="conceptQa" role="status"></div>
 
+  <!-- VAR / LET / CONST Q&A -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>var / let / const</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What are the differences between <code>var</code>, <code>let</code>, and <code>const</code>?</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Scope — </strong><code>var</code>: function-scoped (or global); <code>let</code>/<code>const</code>: block-scoped (<code>{ }</code>)</li>
+          <li><strong>Hoisting — </strong><code>var</code>: hoisted and initialised to <code>undefined</code>; <code>let</code>/<code>const</code>: hoisted but in the <strong>TDZ</strong> — accessing before the declaration throws <code>ReferenceError</code></li>
+          <li><strong>Reassignment — </strong><code>var</code>/<code>let</code>: yes; <code>const</code>: no (the binding, not the value)</li>
+          <li><strong>Redeclaration — </strong><code>var</code>: yes (silent overwrite); <code>let</code>/<code>const</code>: no (<code>SyntaxError</code>)</li>
+          <li><strong>Global property — </strong>top-level <code>var</code> becomes <code>window.x</code>; <code>let</code>/<code>const</code> do not</li>
+        </ul>
+        <pre><code>//           scope       hoisted?       reassign?  redeclare?
+// var        function    undefined      ✅         ✅
+// let        block       TDZ 🚫         ✅         ❌
+// const      block       TDZ 🚫         ❌         ❌</code></pre>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">What is the Temporal Dead Zone (TDZ)?</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The TDZ is the gap between the <em>start of the block</em> and the line where <code>let</code>/<code>const</code> is declared. In this zone, the variable exists (it was hoisted) but is not initialised — reading it throws a <code>ReferenceError</code>.</p>
+        <pre><code>{
+  // TDZ starts here for 'x'
+  console.log(x); // ❌ ReferenceError
+  let x = 5;      // TDZ ends here — x is now 5
+  console.log(x); // ✅ 5
+}
+
+// var has NO TDZ — just gets undefined:
+console.log(y); // undefined (no error)
+var y = 5;</code></pre>
+        <ul>
+          <li>TDZ is intentional — it catches bugs where you use a variable before you meant to</li>
+          <li><code>typeof x</code> inside the TDZ also throws (unlike undeclared variables where <code>typeof</code> returns <code>'undefined'</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">Why does <code>var</code> in a loop cause the classic closure bug?</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>var</code> is function-scoped — the loop creates <em>one</em> <code>i</code> variable shared across all iterations. Callbacks close over that one variable; by the time they run, the loop has finished and <code>i</code> equals its final value.</p>
+        <pre><code>// ❌ var — one shared binding
+for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 0);
+}
+// → 3  3  3
+
+// ✅ let — each iteration gets its OWN i
+for (let i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 0);
+}
+// → 0  1  2
+
+// ✅ var workaround: IIFE to capture i by value
+for (var i = 0; i &lt; 3; i++) {
+  ((n) =&gt; setTimeout(() =&gt; console.log(n), 0))(i);
+}
+// → 0  1  2</code></pre>
+        <ul>
+          <li><code>let</code> is the clean fix — it creates a <strong>new binding per iteration</strong></li>
+          <li>Same bug with <code>addEventListener</code> in loops — always use <code>let</code> or <code>forEach</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">Does <code>const</code> make a value immutable?</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>No.</strong> <code>const</code> makes the <em>binding</em> immutable — the reference cannot be reassigned. The object or array the variable points to can still be mutated freely.</p>
+        <pre><code>const obj = { name: 'Alice' };
+obj.name = 'Bob';  // ✅ mutates the object — allowed
+obj = {};          // ❌ TypeError: reassignment not allowed
+
+const arr = [1, 2];
+arr.push(3);       // ✅ mutates the array
+arr = [];          // ❌ TypeError
+
+// True immutability requires Object.freeze() (shallow):
+const frozen = Object.freeze({ x: 1, nested: { y: 2 } });
+frozen.x = 99;           // silently ignored (strict mode: throws)
+frozen.nested.y = 99;    // ✅ nested objects are NOT frozen!</code></pre>
+        <ul>
+          <li>For deep immutability: recursive freeze, Immer, or <code>structuredClone</code> + freeze</li>
+          <li>Use <code>const</code> by default for objects/arrays — signals "this reference won't change"</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">When would you still use <code>var</code> today?</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Almost never.</strong> <code>let</code> and <code>const</code> are strictly better. The only legitimate cases:</p>
+        <ul>
+          <li>Maintaining legacy IE11-or-older code without a transpiler (rare)</li>
+          <li>Intentionally attaching a variable to <code>window</code> (use explicit <code>window.x = ...</code> instead — clearer)</li>
+          <li>Some rare dynamic eval patterns where function scope is explicitly needed</li>
+          <li><strong>Interview answer:</strong> "Never in modern code. <code>var</code> has function scope, silent hoisting to <code>undefined</code>, and can be silently redeclared — all footguns that <code>let</code>/<code>const</code> fix."</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="declarations">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">What happens when you declare a variable without any keyword?</span>
+        <span class="tag tag-traps">Declarations</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>In sloppy mode, an undeclared assignment creates an <strong>implicit global variable</strong> — a property on <code>window</code>. This is one of the worst JS footguns.</p>
+        <pre><code>function oops() {
+  leaked = 42; // no keyword — becomes window.leaked!
+}
+oops();
+console.log(window.leaked); // 42 😱
+
+// Strict mode prevents this:
+'use strict';
+function safe() {
+  leaked = 42; // ❌ ReferenceError: leaked is not defined
+}
+
+// ES Modules are always strict — no accidental globals in modules</code></pre>
+        <ul>
+          <li>Always use <code>'use strict'</code> in scripts, or use ES modules (automatically strict)</li>
+          <li>ESLint <code>no-undef</code> rule catches undeclared variables at lint time</li>
+          <li>TypeScript catches this at compile time</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
   <!-- CORE LANGUAGE Q&A -->
   <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core language</button>
   <div class="qa-grid">
@@ -1318,11 +1725,43 @@ const y = 2
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
-        <p>A closure is a function plus the lexical environment it was created in — it keeps access to outer variables after the outer function has returned.</p>
+        <p><strong>One-liner:</strong> a closure is a function that remembers the variables from the place it was created, even after that place is gone.</p>
+        <p><strong>Analogy:</strong> think of a vending machine 🏧. You press a button and it dispenses a drink — it knows its own stock count without you seeing or touching the internal counter. The internal count is a closure: private, persistent, only the machine can update it.</p>
+        <pre><code>// Real use case 1 — private counter (data privacy)
+function makeCounter(start = 0) {
+  let count = start;                  // hidden from outside
+  return {
+    inc: () =&gt; ++count,
+    dec: () =&gt; --count,
+    val: () =&gt; count,
+  };
+}
+const c = makeCounter(10);
+c.inc(); // 11
+c.inc(); // 12
+// count is inaccessible directly — only via the returned object
+
+// Real use case 2 — factory / partial application
+function multiply(x) {
+  return (y) =&gt; x * y;   // closes over x
+}
+const double = multiply(2);
+double(5); // 10
+double(9); // 18
+
+// Real use case 3 — debounce timer
+function debounce(fn, ms) {
+  let timer;                          // closed over
+  return (...args) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), ms);
+  };
+}</code></pre>
         <ul>
-          <li>Each call creates a fresh environment, so state is private and per-instance</li>
-          <li>Powers data privacy, memoization, currying, debounce/throttle timers, module state</li>
-          <li>Watch the loop trap: <code>var</code> shares one binding; <code>let</code> creates one per iteration</li>
+          <li><strong>Each call = fresh scope:</strong> <code>makeCounter()</code> called twice = two separate, independent <code>count</code> variables</li>
+          <li><strong>Captures the variable, not a snapshot</strong> — sees mutations that happen after creation</li>
+          <li><strong>Loop trap:</strong> <code>var</code> in a <code>for</code> loop shares one binding across all iterations; <code>let</code> creates one per iteration — use <code>let</code></li>
+          <li><strong>Memory:</strong> closure keeps its entire scope alive — avoid capturing large objects unnecessarily</li>
         </ul>
       </div>
     </div>
@@ -1419,10 +1858,26 @@ const y = 2
       </div>
       <div class="card-body">
         <ul>
-          <li><strong>Memory:</strong> a closure pins everything in its scope — large objects can't be collected while it lives</li>
-          <li><strong>Loop trap:</strong> <code>var</code> shares one binding, so callbacks see the final value (use <code>let</code>)</li>
-          <li><strong>Stale values:</strong> a closure captures the variable, not a snapshot — it sees later mutations</li>
-          <li>Accidental retention of DOM nodes via event handlers → leaks</li>
+          <li><strong>Memory leak:</strong> the backpack stays packed as long as the inner function is reachable — if it captures a big DOM node or array, that memory can't be freed. Null out captured refs when done</li>
+          <li><strong>Loop trap (classic interview question):</strong></li>
+        </ul>
+        <pre><code>// ❌ var — all three share ONE i binding
+for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 0); // 3 3 3
+}
+
+// ✅ let — each iteration gets its own i
+for (let i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 0); // 0 1 2
+}
+
+// ✅ also works: pass i as arg to break the shared reference
+for (var i = 0; i &lt; 3; i++) {
+  setTimeout(((n) =&gt; () =&gt; console.log(n))(i), 0); // 0 1 2
+}</code></pre>
+        <ul>
+          <li><strong>Captures the variable, not a snapshot:</strong> if the outer variable changes later, the closure sees the new value — can be surprising</li>
+          <li><strong>Event handler leaks:</strong> handler closes over a DOM node → node removed from DOM but still in memory because handler holds it; always remove listeners on cleanup</li>
         </ul>
       </div>
     </div>
@@ -1935,7 +2390,7 @@ ctrl.abort(); // rejects with AbortError</code></pre>
 
   // term passed by each quick chip -> { title, def } shown at top of column
   const CONCEPT_DEFS = {
-    'closure':      { title: 'Closures', def: 'A function bundled with references to its surrounding lexical scope. It keeps access to outer variables even after the outer function returns — the basis for private state, partial application, and memoization.' },
+    'closure':      { title: 'Closures', def: 'A function that carries a backpack 🎒 of the variables from where it was created. Even after the outer function is gone, the inner function still has access to those variables. Basis for private state, factories, debounce, and memoization.' },
     'this':         { title: 'this', def: '<code>this</code> is the call-site context, not where a function is defined. It depends on how the function is called: method call, plain call, <code>call</code>/<code>apply</code>/<code>bind</code>, <code>new</code>, or the enclosing scope for arrow functions.' },
     'prototype':    { title: 'Prototypes', def: 'Every object links to a prototype object; property lookups walk this prototype chain until found or it hits <code>null</code>. It is how JS does inheritance and how <code>class</code> methods are shared.' },
     'event loop':   { title: 'Event loop', def: 'The mechanism that lets single-threaded JS stay non-blocking. It runs the call stack to empty, then drains the microtask queue, then takes one macrotask (timer, I/O), and repeats.' },

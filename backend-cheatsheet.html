@@ -213,10 +213,10 @@
   .card-body code {
     font-family: 'SF Mono', 'Fira Code', monospace;
     font-size: 0.77rem;
-    background: #f0f0ee;
+    background: #2e2e2c;
     padding: 1px 5px;
     border-radius: 4px;
-    color: var(--text);
+    color: #f0f0ee;
   }
 
   .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
@@ -275,6 +275,18 @@
   .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+  .card-body pre code { background: none; padding: 0; }
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .search-input { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 1200px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; }
+  @media (prefers-color-scheme: dark) { .card-body pre { background: #2a2a28; } .card-body code { background: #2a2a28; } }
 </style>
 </head>
 <body>
@@ -302,6 +314,22 @@
     <button class="btn" onclick="filterBy('security')">Security</button>
     <button class="btn" onclick="filterBy('ops')">Ops</button>
   </div>
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search — REST, GraphQL, SSE, Redis, ACID, JWT, circuit breaker…" oninput="csSearch(this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('REST',this)">REST</button>
+    <button class="chip" onclick="csChip('GraphQL',this)">GraphQL</button>
+    <button class="chip" onclick="csChip('gRPC',this)">gRPC</button>
+    <button class="chip" onclick="csChip('SSE',this)">SSE</button>
+    <button class="chip" onclick="csChip('WebSocket',this)">WebSocket</button>
+    <button class="chip" onclick="csChip('Redis',this)">Redis</button>
+    <button class="chip" onclick="csChip('JWT',this)">JWT</button>
+    <button class="chip" onclick="csChip('circuit breaker',this)">Circuit breaker</button>
+    <button class="chip" onclick="csChip('ACID',this)">ACID</button>
+  </div>
+  <p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
 <main class="page">
 
   <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Fundamentals</button>
@@ -589,6 +617,36 @@
           <li><strong>gRPC:</strong> binary protobuf over HTTP/2, typed contracts, streaming — internal service-to-service; not browser-native</li>
           <li>Senior answer: pick per boundary — gRPC inside, REST/GraphQL at the edge</li>
         </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📡</div>
+        <span class="card-title">Server-Sent Events (SSE)</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>One-way server → client push over plain HTTP. Client opens a persistent connection; server streams <code>text/event-stream</code> data.</p>
+        <ul>
+          <li><strong>vs WebSocket:</strong> SSE is unidirectional (server → client only), HTTP-native (works with existing proxies/CDNs/auth), auto-reconnects; WS is bidirectional but requires proxy support for <code>Upgrade</code></li>
+          <li><strong>vs polling:</strong> SSE holds one long connection; polling wastes requests and adds latency</li>
+          <li>Use for: live feeds, dashboards, AI token streaming, job progress, notifications</li>
+          <li>Wire format: <code>data: &lt;payload&gt;\n\n</code>; optional <code>event:</code>, <code>id:</code>, <code>retry:</code> fields</li>
+          <li>Browser auto-reconnects with <code>Last-Event-ID</code> header — server can replay missed events</li>
+          <li>HTTP/2 removes the browser's 6-connection-per-domain limit — SSE scales fine with HTTP/2</li>
+          <li><strong>Backend:</strong> keep response open, flush chunks; avoid buffering middleware (set <code>X-Accel-Buffering: no</code> for nginx)</li>
+        </ul>
+        <pre><code>// Node.js / Express
+res.setHeader('Content-Type', 'text/event-stream');
+res.setHeader('Cache-Control', 'no-cache');
+res.setHeader('X-Accel-Buffering', 'no');
+
+const send = (data) => res.write(`data: ${JSON.stringify(data)}\n\n`);
+
+const interval = setInterval(() => send({ tick: Date.now() }), 1000);
+req.on('close', () => clearInterval(interval));</code></pre>
       </div>
     </div>
 
@@ -1316,6 +1374,41 @@
 
   function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
   function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+
+  function csSearch(q) {
+    const panel = document.getElementById('tab-cheatsheet');
+    const noRes = document.getElementById('noResultsCheatsheet');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    if (!q.trim()) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+      panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+      panel.querySelector('.filters .btn:nth-child(2)').classList.add('active');
+      noRes.style.display = 'none'; return;
+    }
+    const lq = q.toLowerCase();
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const m = c.textContent.toLowerCase().includes(lq);
+      c.style.display = m ? '' : 'none';
+      if (m) any = true;
+    });
+    panel.querySelectorAll('.grid').forEach(g => {
+      const v = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = v ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = v ? '' : 'none';
+    });
+    noRes.style.display = any ? 'none' : 'block';
+  }
+
+  function csChip(kw, el) {
+    const active = el.classList.contains('active');
+    document.querySelectorAll('#tab-cheatsheet .chips .chip').forEach(c => c.classList.remove('active'));
+    const inp = document.getElementById('searchCheatsheet');
+    if (active) { if (inp) inp.value = ''; csSearch(''); }
+    else { el.classList.add('active'); if (inp) inp.value = kw; csSearch(kw); }
+  }
   function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
   function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
 

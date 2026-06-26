@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Web Networking &amp; Kubernetes Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fdf6e3;
+    --accent-amber-text: #7a5c00;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-proxy       { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-security    { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-k8s         { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-observ      { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-perf        { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #2e2e2c;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #f0f0ee;
+  }
+
+  .card-body pre {
+    margin-top: 0.75rem;
+    background: #f0f0ee;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .card-body pre code { background: none; padding: 0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* search + chips */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .qa-page .search-wrap { max-width: 900px; }
+  .search-input { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qa-page .chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #3d2e00;
+      --accent-amber-text: #e0b84a;
+    }
+    .card-body code { background: #2a2a28; }
+    .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Web Networking &amp; Kubernetes cheatsheet</h1>
+    <p>Request lifecycles, proxies, SSL, and cloud-native mechanics</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+</nav>
+
+
+<!-- ===== CHEATSHEET TAB ===== -->
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('http')">HTTP &amp; request lifecycle</button>
+    <button class="btn" onclick="filterBy('proxy')">Proxies</button>
+    <button class="btn" onclick="filterBy('ssl')">SSL / TLS</button>
+    <button class="btn" onclick="filterBy('dns')">DNS &amp; load balancing</button>
+    <button class="btn" onclick="filterBy('k8s')">Kubernetes</button>
+    <button class="btn" onclick="filterBy('observ')">Observability</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search — TLS, ingress, pod, probe, reverse proxy, TCP, DNS…" oninput="csSearch(this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('TLS',this)">TLS</button>
+    <button class="chip" onclick="csChip('reverse proxy',this)">Reverse proxy</button>
+    <button class="chip" onclick="csChip('ingress',this)">Ingress</button>
+    <button class="chip" onclick="csChip('pod',this)">Pod</button>
+    <button class="chip" onclick="csChip('liveness',this)">Liveness probe</button>
+    <button class="chip" onclick="csChip('HTTP/2',this)">HTTP/2</button>
+    <button class="chip" onclick="csChip('DNS',this)">DNS</button>
+    <button class="chip" onclick="csChip('throttl',this)">CPU throttling</button>
+    <button class="chip" onclick="csChip('service mesh',this)">Service mesh</button>
+  </div>
+  <p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
+
+<main class="page">
+
+  <button class="section-label" data-section="http" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>HTTP &amp; request lifecycle</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌐</div>
+        <span class="card-title">Full request lifecycle (browser → server)</span>
+        <span class="tag tag-core">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ol style="padding-left:1rem;display:flex;flex-direction:column;gap:4px;margin-top:0.75rem">
+          <li style="font-size:0.82rem;color:var(--text-muted)"><strong>DNS resolution</strong> — browser checks cache → OS → recursive resolver → authoritative NS</li>
+          <li style="font-size:0.82rem;color:var(--text-muted)"><strong>TCP handshake</strong> — SYN → SYN-ACK → ACK (3-way)</li>
+          <li style="font-size:0.82rem;color:var(--text-muted)"><strong>TLS handshake</strong> — client hello → server cert → key exchange → session keys</li>
+          <li style="font-size:0.82rem;color:var(--text-muted)"><strong>HTTP request</strong> — sent over encrypted connection; headers, method, path, body</li>
+          <li style="font-size:0.82rem;color:var(--text-muted)"><strong>Server / reverse proxy</strong> — terminates TLS, routes to upstream, response travels back</li>
+          <li style="font-size:0.82rem;color:var(--text-muted)"><strong>Browser renders</strong> — parse HTML → fetch sub-resources → paint</li>
+        </ol>
+        <ul>
+          <li>HTTP/1.1: one request per TCP connection (HOL blocking); <strong>keep-alive</strong> reuses connection</li>
+          <li>HTTP/2: multiplexes many streams over one connection, binary framing, header compression (HPACK)</li>
+          <li>HTTP/3: runs over QUIC (UDP) — removes TCP HOL blocking, built-in encryption</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📨</div>
+        <span class="card-title">HTTP methods, status codes &amp; headers</span>
+        <span class="tag tag-core">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>GET</strong> — safe, idempotent; <strong>POST</strong> — create, not idempotent; <strong>PUT/PATCH</strong> — update (idempotent/partial); <strong>DELETE</strong> — idempotent</li>
+          <li><strong>2xx</strong> success; <strong>3xx</strong> redirect; <strong>4xx</strong> client error; <strong>5xx</strong> server error</li>
+          <li>301 permanent redirect (cached), 302 temporary, 307 temporary (preserves method), 308 permanent (preserves method)</li>
+          <li><strong>Key request headers:</strong> <code>Host</code>, <code>Authorization</code>, <code>Content-Type</code>, <code>Accept</code>, <code>Cookie</code>, <code>Cache-Control</code></li>
+          <li><strong>Key response headers:</strong> <code>Set-Cookie</code>, <code>ETag</code>, <code>Last-Modified</code>, <code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code></li>
+          <li><code>OPTIONS</code> preflight — browser checks CORS policy before cross-origin requests with custom headers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⚡</div>
+        <span class="card-title">TCP vs UDP and when each is used</span>
+        <span class="tag tag-core">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>TCP</strong> — connection-oriented, ordered, reliable delivery; 3-way handshake; used by HTTP, HTTPS, SSH, gRPC</li>
+          <li><strong>UDP</strong> — connectionless, no ordering guarantee, no retransmit; used by DNS queries, video streaming, gaming, QUIC (HTTP/3)</li>
+          <li>TCP adds ~1 RTT for handshake + 1 RTT for TLS; QUIC combines both in 1-RTT (or 0-RTT on resumption)</li>
+          <li>gRPC uses HTTP/2 over TCP; Envoy / Istio handle service-to-service at L4 (TCP) or L7 (HTTP)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔄</div>
+        <span class="card-title">WebSockets &amp; Server-Sent Events</span>
+        <span class="tag tag-core">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>WebSocket</strong> — upgrades HTTP connection to full-duplex TCP; starts with <code>Upgrade: websocket</code> header; bidirectional streaming</li>
+          <li><strong>SSE (Server-Sent Events)</strong> — one-way server→client over HTTP; browser auto-reconnects; simpler than WS for push-only</li>
+          <li>WebSockets don't follow HTTP semantics (no standard headers per message) — harder to proxy/inspect</li>
+          <li>Reverse proxies must be configured to pass <code>Upgrade</code> / <code>Connection</code> headers for WS support</li>
+          <li>gRPC streaming is bidirectional over HTTP/2 frames — preferred for service-to-service in k8s</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="proxy" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Proxies &amp; reverse proxies</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="proxy">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">↔️</div>
+        <span class="card-title">Forward proxy vs reverse proxy</span>
+        <span class="tag tag-proxy">Proxy</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Forward proxy</strong> — sits in front of <em>clients</em>; client sends requests through it to the internet. Client is aware. Used for: anonymity, content filtering, corporate egress control</li>
+          <li><strong>Reverse proxy</strong> — sits in front of <em>servers</em>; clients don't know about upstream servers. Used for: load balancing, TLS termination, caching, WAF, auth offloading</li>
+          <li>Key difference: forward proxy hides the client from the server; reverse proxy hides the server from the client</li>
+          <li>Common reverse proxies: Nginx, Caddy, HAProxy, Envoy, AWS ALB, Cloudflare</li>
+          <li>In k8s: Ingress controller is a reverse proxy (nginx/traefik/envoy) for cluster-external traffic</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="proxy">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚖️</div>
+        <span class="card-title">Load balancing strategies</span>
+        <span class="tag tag-proxy">Proxy</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Round-robin</strong> — requests distributed evenly in order; good for stateless services</li>
+          <li><strong>Least connections</strong> — routes to upstream with fewest active connections; better for variable-cost requests</li>
+          <li><strong>IP hash / sticky sessions</strong> — same client always hits same upstream; needed for stateful apps (avoid in cloud-native)</li>
+          <li><strong>Weighted</strong> — send more traffic to more capable nodes; useful during canary deploys</li>
+          <li><strong>Random</strong> — simple, surprisingly effective at scale (power of two random choices)</li>
+          <li>L4 LB (TCP) — faster, no inspection; L7 LB (HTTP) — can route by path/header, healthcheck at app level</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="proxy">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🛡️</div>
+        <span class="card-title">API Gateway vs reverse proxy</span>
+        <span class="tag tag-proxy">Proxy</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Reverse proxy</strong> — transparent routing; minimal request transformation</li>
+          <li><strong>API Gateway</strong> — reverse proxy + auth, rate limiting, request/response transformation, API key management, observability, schema validation</li>
+          <li>Examples: Kong, AWS API Gateway, Apigee, Traefik (with middleware)</li>
+          <li>In microservices, API Gateway is the single entry point — aggregates multiple downstream services</li>
+          <li>BFF (Backend for Frontend) pattern: dedicated gateway per client type (mobile, web, partner)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="proxy">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">🕸️</div>
+        <span class="card-title">Service mesh (Istio / Linkerd)</span>
+        <span class="tag tag-proxy">Proxy</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Sidecar proxy (Envoy) injected into every pod — intercepts all inbound/outbound traffic transparently</li>
+          <li>Provides: mTLS between services, traffic shaping, retries, circuit breaker, distributed tracing — without app code changes</li>
+          <li><strong>Control plane</strong> (Istiod) distributes config to all sidecar proxies (<strong>data plane</strong>)</li>
+          <li>Cost: CPU + memory overhead per pod; latency added by extra hop; complex to operate</li>
+          <li>Linkerd uses Rust proxy (lighter); Istio uses Envoy (heavier, more features)</li>
+          <li>Alternative: eBPF-based meshes (Cilium) skip sidecar — intercept at kernel level</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="ssl" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>SSL / TLS</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="ssl">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔐</div>
+        <span class="card-title">TLS handshake &amp; SSL termination</span>
+        <span class="tag tag-security">TLS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>TLS 1.3 handshake:</strong> ClientHello (cipher suites, key share) → ServerHello + cert → client verifies cert → both derive session keys → done in <strong>1 RTT</strong></li>
+          <li><strong>SSL termination</strong> — TLS is decrypted at the edge (load balancer / reverse proxy); traffic to upstream is plain HTTP or re-encrypted</li>
+          <li><strong>TLS passthrough</strong> — proxy forwards encrypted TCP without decrypting; upstream handles TLS; proxy can't inspect headers</li>
+          <li><strong>mTLS (mutual TLS)</strong> — both client <em>and</em> server present certificates; used for service-to-service auth in service meshes</li>
+          <li>TLS termination at ingress is the common pattern; use mTLS inside cluster for zero-trust</li>
+          <li>cert-manager (k8s) automates Let's Encrypt cert provisioning and rotation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ssl">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📜</div>
+        <span class="card-title">Certificates, CAs &amp; trust chains</span>
+        <span class="tag tag-security">TLS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Certificate</strong> = public key + identity + signature by a CA; proves server is who it claims</li>
+          <li><strong>CA (Certificate Authority)</strong> — trusted third party that signs certs; browsers have a root CA store</li>
+          <li><strong>Trust chain:</strong> leaf cert → intermediate CA → root CA; browser walks chain to a trusted root</li>
+          <li><strong>SAN (Subject Alternative Name)</strong> — lists domains/IPs the cert covers; wildcard certs cover <code>*.domain.com</code></li>
+          <li><strong>HSTS</strong> — response header forcing browser to always use HTTPS; protects against SSL stripping</li>
+          <li>Certificate pinning — app trusts only a specific cert/key; breaks on rotation if not managed carefully</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ssl">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔑</div>
+        <span class="card-title">HTTPS, CORS, and CSP</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CORS</strong> — browser enforces same-origin policy; server opts in cross-origin via <code>Access-Control-Allow-Origin</code> header; preflight (<code>OPTIONS</code>) for non-simple requests</li>
+          <li><code>Access-Control-Allow-Credentials: true</code> required for cross-origin requests with cookies — cannot use <code>*</code> for origin then</li>
+          <li><strong>CSP (Content-Security-Policy)</strong> — tells browser which sources are trusted for scripts/styles/images; mitigates XSS</li>
+          <li><strong>Mixed content</strong> — HTTPS page loading HTTP resource; blocked by browsers; common after HTTPS migration</li>
+          <li>Reverse proxy handles CORS headers centrally — apps don't need to set them individually</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="dns" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>DNS &amp; load balancing</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="dns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📖</div>
+        <span class="card-title">DNS resolution &amp; record types</span>
+        <span class="tag tag-core">DNS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>A record</strong> — domain → IPv4; <strong>AAAA</strong> → IPv6; <strong>CNAME</strong> → alias to another domain; <strong>MX</strong> → mail; <strong>TXT</strong> → arbitrary (SPF, DKIM, ownership proofs)</li>
+          <li><strong>TTL</strong> — how long resolvers cache the record; low TTL = faster propagation but more DNS load</li>
+          <li><strong>Recursive resolver</strong> — your ISP/8.8.8.8; queries root → TLD → authoritative NS on your behalf</li>
+          <li><strong>Authoritative NS</strong> — owns the zone; returns the actual record value</li>
+          <li>DNS propagation ≠ instant — cached records at all resolvers must expire; lower TTL before a migration</li>
+          <li><strong>DNS-based load balancing</strong> — return multiple A records; clients pick one (often round-robin in resolver); no health awareness — prefer cloud LB</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="dns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🌍</div>
+        <span class="card-title">CDN &amp; edge caching</span>
+        <span class="tag tag-core">DNS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>CDN = network of PoPs (Points of Presence) geographically close to users; cache static assets at edge</li>
+          <li>Anycast routing — same IP routes to nearest PoP; CDN routes to nearest healthy edge node</li>
+          <li><strong>Cache-Control</strong> headers control CDN caching: <code>max-age</code>, <code>s-maxage</code> (CDN-specific), <code>no-store</code>, <code>stale-while-revalidate</code></li>
+          <li><strong>Cache invalidation</strong> — CDN purge by URL/tag; use content-hashed filenames for immutable assets</li>
+          <li>CDN also provides DDoS protection, WAF, TLS termination at edge, and image optimization</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="k8s" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Kubernetes</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">☸️</div>
+        <span class="card-title">Core architecture: control plane &amp; nodes</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Control plane:</strong> kube-apiserver (REST API for everything), etcd (cluster state store), scheduler (assigns pods to nodes), controller-manager (reconciliation loops)</li>
+          <li><strong>Node components:</strong> kubelet (runs pods, reports health), kube-proxy (iptables/IPVS rules for Service routing), container runtime (containerd/CRI-O)</li>
+          <li><strong>Pod</strong> — smallest deployable unit; one or more containers sharing network namespace and volumes</li>
+          <li>All k8s state is in etcd; all control flows through kube-apiserver; kubelet reconciles desired vs actual state</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📦</div>
+        <span class="card-title">Pods, Deployments, and ReplicaSets</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Pod</strong> — ephemeral; IP changes on restart; don't address pods directly in production</li>
+          <li><strong>ReplicaSet</strong> — ensures N pod replicas are running; owned by Deployment</li>
+          <li><strong>Deployment</strong> — manages ReplicaSets; declarative updates, rollout history, rollback with <code>kubectl rollout undo</code></li>
+          <li>Rolling update: new RS scales up, old RS scales down; <code>maxSurge</code> / <code>maxUnavailable</code> control pace</li>
+          <li><strong>StatefulSet</strong> — stable pod identity + ordered scaling; for stateful apps (databases, Kafka)</li>
+          <li><strong>DaemonSet</strong> — one pod per node; for log collectors, monitoring agents, CNI plugins</li>
+          <li><strong>Job / CronJob</strong> — run-to-completion workloads; CronJob schedules Jobs on cron expression</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">❤️</div>
+        <span class="card-title">Liveness, Readiness &amp; Startup probes</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Liveness probe</strong> — "is the container still alive?" Failure → kubelet kills &amp; restarts the container. Use for deadlock detection</li>
+          <li><strong>Readiness probe</strong> — "is the container ready to serve traffic?" Failure → pod removed from Service endpoints (no kill). Use during startup and for temporary unavailability</li>
+          <li><strong>Startup probe</strong> — disables liveness/readiness until it passes; prevents premature kills on slow-starting apps</li>
+          <li>Types: <code>httpGet</code>, <code>tcpSocket</code>, <code>exec</code> (run a command)</li>
+          <li>Key params: <code>initialDelaySeconds</code>, <code>periodSeconds</code>, <code>failureThreshold</code>, <code>timeoutSeconds</code></li>
+          <li><strong>Common mistake:</strong> liveness probe hitting a dependency (DB) — if DB is down, all pods restart in a cascade. Keep liveness minimal (local health only)</li>
+        </ul>
+        <pre><code>livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  failureThreshold: 3</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔧</div>
+        <span class="card-title">CPU &amp; memory requests / limits</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Requests</strong> — guaranteed resources; scheduler uses this to decide which node gets the pod</li>
+          <li><strong>Limits</strong> — hard cap; CPU limit → <strong>throttling</strong> (process slowed, not killed); memory limit → OOMKilled (process killed)</li>
+          <li><strong>CPU throttling</strong> — Linux CFS (Completely Fair Scheduler) enforces CPU quota in 100ms windows. If a container uses its CPU quota in the first 20ms, it's frozen for the rest of the window → high p99 latency even at low average CPU</li>
+          <li>CPU is compressible (throttle); memory is not (OOM kill). Always set memory limits; CPU limits are controversial</li>
+          <li><strong>QoS classes:</strong> Guaranteed (req=limit), Burstable (req&lt;limit), BestEffort (no req/limit) — eviction order: BestEffort first</li>
+          <li>1 CPU = 1000m (millicores); <code>100m</code> = 10% of one core</li>
+        </ul>
+        <pre><code>resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🌐</div>
+        <span class="card-title">Services &amp; Ingress</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Service</strong> — stable virtual IP (ClusterIP) + DNS name for a set of pods; kube-proxy programs iptables rules</li>
+          <li><strong>ClusterIP</strong> — internal only; <strong>NodePort</strong> — exposes on each node's IP:port; <strong>LoadBalancer</strong> — provisions cloud LB; <strong>ExternalName</strong> — CNAME to external DNS</li>
+          <li><strong>Ingress</strong> — L7 HTTP routing rules (host/path-based) into the cluster; requires an Ingress controller (nginx, traefik, AWS ALB)</li>
+          <li><strong>Gateway API</strong> — next-gen replacement for Ingress; more expressive, role-oriented (GatewayClass, Gateway, HTTPRoute)</li>
+          <li>Pod IP is assigned by CNI plugin (Calico, Flannel, Cilium); Services use a different subnet</li>
+        </ul>
+        <pre><code>apiVersion: networking.k8s.io/v1
+kind: Ingress
+spec:
+  rules:
+  - host: app.example.com
+    http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: api-svc
+            port: { number: 80 }</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">📈</div>
+        <span class="card-title">HPA, VPA &amp; autoscaling</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>HPA (Horizontal Pod Autoscaler)</strong> — scales replica count based on metrics (CPU%, custom metrics via Prometheus adapter, KEDA)</li>
+          <li><strong>VPA (Vertical Pod Autoscaler)</strong> — adjusts requests/limits automatically; requires pod restart to apply — not for latency-sensitive apps</li>
+          <li><strong>Cluster Autoscaler</strong> — adds/removes nodes when pods can't be scheduled (insufficient resources)</li>
+          <li>HPA + CA together: HPA adds pods → CA adds nodes if needed</li>
+          <li>KEDA (Kubernetes Event-Driven Autoscaling) — scales to/from zero based on external queues (SQS, Kafka, Redis)</li>
+          <li>Cooldown periods prevent flapping; set sensible <code>minReplicas</code> (never 0 for latency-sensitive services)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔒</div>
+        <span class="card-title">ConfigMaps, Secrets &amp; environment config</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>ConfigMap</strong> — non-sensitive config as key-value or files; mounted as volume or env vars</li>
+          <li><strong>Secret</strong> — base64-encoded (not encrypted by default in etcd); use external-secrets-operator or Vault for real encryption</li>
+          <li>Secrets mounted as volumes update dynamically; env-var injection requires pod restart</li>
+          <li><strong>RBAC</strong> — Role + RoleBinding (namespace-scoped) or ClusterRole + ClusterRoleBinding (cluster-wide); limit secret access by service account</li>
+          <li>Never bake secrets into container images; use imagePullSecrets for private registries</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🏗️</div>
+        <span class="card-title">Namespaces, taints, tolerations &amp; affinity</span>
+        <span class="tag tag-k8s">K8s</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Namespace</strong> — virtual cluster; scope for RBAC, NetworkPolicy, resource quotas; not a security boundary by itself</li>
+          <li><strong>Taint</strong> — marks a node to repel pods; <strong>Toleration</strong> — allows a pod to schedule onto a tainted node; used for dedicated node pools (GPU, spot)</li>
+          <li><strong>Node affinity</strong> — soft/hard rules for which nodes a pod prefers/requires (e.g. <code>disktype=ssd</code>)</li>
+          <li><strong>Pod affinity / anti-affinity</strong> — co-locate pods (cache near app) or spread them (HA replicas across AZs)</li>
+          <li><strong>PodDisruptionBudget (PDB)</strong> — guarantees minimum available pods during voluntary disruptions (node drain, rolling upgrade)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="observ" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Observability &amp; troubleshooting</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📊</div>
+        <span class="card-title">Metrics, logs &amp; traces (three pillars)</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Metrics</strong> — numeric time series; Prometheus scrapes <code>/metrics</code> endpoints; Grafana visualizes; alert on SLOs</li>
+          <li><strong>Logs</strong> — structured (JSON) logs to stdout → collected by Fluentd/Fluentbit → stored in Loki / Elasticsearch</li>
+          <li><strong>Traces</strong> — distributed tracing across services; OpenTelemetry instruments code; Jaeger / Tempo stores spans</li>
+          <li><strong>USE method</strong> (for resources): Utilization, Saturation, Errors</li>
+          <li><strong>RED method</strong> (for services): Rate, Errors, Duration (latency)</li>
+          <li>Correlate logs + traces with a <code>trace-id</code> header propagated through all services</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔍</div>
+        <span class="card-title">kubectl debugging commands</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code># pod status and events
+kubectl get pods -n &lt;ns&gt; -o wide
+kubectl describe pod &lt;pod&gt; -n &lt;ns&gt;   # events + probe results
+kubectl logs &lt;pod&gt; -n &lt;ns&gt; --previous  # crashed container logs
+
+# resource usage
+kubectl top pods -n &lt;ns&gt;
+kubectl top nodes
+
+# exec into container
+kubectl exec -it &lt;pod&gt; -n &lt;ns&gt; -- sh
+
+# check service endpoints (is the pod in rotation?)
+kubectl get endpoints &lt;service&gt; -n &lt;ns&gt;
+
+# rollout status
+kubectl rollout status deployment/&lt;name&gt; -n &lt;ns&gt;
+kubectl rollout history deployment/&lt;name&gt; -n &lt;ns&gt;</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">🚨</div>
+        <span class="card-title">Common pod failure states</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CrashLoopBackOff</strong> — container exits repeatedly; check logs with <code>--previous</code>; common causes: bad config, missing env var, port conflict</li>
+          <li><strong>OOMKilled</strong> — exceeded memory limit; increase limit or fix memory leak; check <code>kubectl describe pod</code> for exit reason</li>
+          <li><strong>Pending</strong> — scheduler can't place pod; check: insufficient resources, taint mismatch, PVC not bound</li>
+          <li><strong>ImagePullBackOff</strong> — can't pull image; check: image name/tag typo, registry credentials (imagePullSecret)</li>
+          <li><strong>Terminating (stuck)</strong> — finalizers blocking deletion; check <code>kubectl get pod -o yaml</code> for finalizers; PVC in use</li>
+          <li><strong>0/1 Ready</strong> — readiness probe failing; pod is running but not serving traffic; check probe endpoint and <code>kubectl describe</code> events</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">⚡</div>
+        <span class="card-title">Network troubleshooting in k8s</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Service not reachable → check <code>kubectl get endpoints</code>: empty = no pods match selector; verify label selectors match pod labels</li>
+          <li>Pod can't reach external internet → check NetworkPolicy (deny-all default?), check node egress rules</li>
+          <li>DNS not resolving inside pod → <code>kubectl exec -it &lt;pod&gt; -- nslookup &lt;service&gt;.&lt;ns&gt;.svc.cluster.local</code>; check CoreDNS pods</li>
+          <li>Use <code>netshoot</code> debug pod (nicolaka/netshoot) for in-cluster network debugging: curl, dig, tcpdump</li>
+          <li><strong>NetworkPolicy</strong> — by default all pods can talk to all pods; apply deny-all + explicit allow for zero-trust</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+
+<!-- ===== Q&A TAB ===== -->
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Expand all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('http')">HTTP &amp; lifecycle</button>
+    <button class="btn" onclick="qaFilter('proxy')">Proxies</button>
+    <button class="btn" onclick="qaFilter('ssl')">SSL / TLS</button>
+    <button class="btn" onclick="qaFilter('dns')">DNS</button>
+    <button class="btn" onclick="qaFilter('k8s')">Kubernetes</button>
+    <button class="btn" onclick="qaFilter('probes')">Probes</button>
+    <button class="btn" onclick="qaFilter('resources')">Resources &amp; scaling</button>
+    <button class="btn" onclick="qaFilter('observ')">Observability</button>
+  </div>
+  <div class="search-wrap qa-page" style="max-width:900px;margin:0 auto 0.75rem">
+    <input type="text" class="search-input" id="searchQa" placeholder="🔍 Search — TLS, liveness, reverse proxy, throttling, ingress…" oninput="qaSearch(this.value)">
+  </div>
+  <div class="chips qa-page" style="max-width:900px;margin:0 auto 1.25rem">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="qaChip('reverse proxy',this)">Reverse proxy</button>
+    <button class="chip" onclick="qaChip('TLS',this)">TLS</button>
+    <button class="chip" onclick="qaChip('liveness',this)">Liveness</button>
+    <button class="chip" onclick="qaChip('throttl',this)">CPU throttling</button>
+    <button class="chip" onclick="qaChip('ingress',this)">Ingress</button>
+    <button class="chip" onclick="qaChip('DNS',this)">DNS</button>
+    <button class="chip" onclick="qaChip('pod',this)">Pod</button>
+    <button class="chip" onclick="qaChip('HPA',this)">HPA</button>
+  </div>
+  <p class="no-results" id="noResultsQa" style="display:none">No matches — try another keyword.</p>
+
+  <div class="qa-page">
+
+<!-- intro cards -->
+<div class="qa-grid" id="qaIntroGrid" style="display:none">
+
+  <div class="card intro-card" data-intro="http" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What happens when you type a URL and press Enter?</span>
+      <span class="tag tag-core">HTTP</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>DNS resolution → TCP handshake → TLS handshake → HTTP request → reverse proxy routes → server responds → browser renders.</p>
+      <ul>
+        <li>HTTP/2 multiplexes many streams over one connection; HTTP/3 uses QUIC (UDP) eliminating TCP HOL blocking</li>
+        <li>Reverse proxy at edge terminates TLS and load-balances to upstreams</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="proxy" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">Forward proxy vs reverse proxy — what's the difference?</span>
+      <span class="tag tag-proxy">Proxy</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p><strong>Forward proxy</strong> hides the client from the server. <strong>Reverse proxy</strong> hides the server from the client.</p>
+      <ul>
+        <li>Reverse proxy: load balancing, TLS termination, caching, WAF — sits in front of your servers</li>
+        <li>In k8s, the Ingress controller is a reverse proxy for external traffic</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="ssl" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What is TLS and what is SSL termination?</span>
+      <span class="tag tag-security">TLS</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>TLS encrypts data in transit. <strong>SSL termination</strong> decrypts TLS at the edge (LB/reverse proxy); traffic to upstream is plain HTTP or re-encrypted.</p>
+      <ul>
+        <li>mTLS — both client and server authenticate; used for service-to-service in service meshes</li>
+        <li>cert-manager automates Let's Encrypt cert provisioning in k8s</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="dns" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">How does DNS resolution work?</span>
+      <span class="tag tag-core">DNS</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Browser cache → OS cache → recursive resolver (ISP / 8.8.8.8) → root NS → TLD NS → authoritative NS → returns record.</p>
+      <ul>
+        <li>TTL controls cache duration — lower before migrations, raise after for performance</li>
+        <li>Inside k8s, CoreDNS resolves <code>service.namespace.svc.cluster.local</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="k8s" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What is Kubernetes and what problem does it solve?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Container orchestration platform — automates deployment, scaling, self-healing, and networking of containerized workloads.</p>
+      <ul>
+        <li>Desired state: you declare what you want; control loops reconcile actual state to match</li>
+        <li>Replaces manual container management, service discovery, health checks, and rolling deploys</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="probes" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">Liveness vs Readiness — what's the difference?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p><strong>Liveness</strong> failure → pod restarted. <strong>Readiness</strong> failure → pod removed from Service endpoints, not restarted.</p>
+      <ul>
+        <li>Don't put external deps in liveness probes — a DB outage will restart all pods (cascade)</li>
+        <li>Startup probe prevents premature liveness failures on slow-starting containers</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="resources" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What is CPU throttling in Kubernetes?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Linux CFS enforces CPU limits in 100ms windows. If a container exhausts its quota early, it's frozen for the remainder — causing latency spikes even at low average CPU.</p>
+      <ul>
+        <li>CPU is compressible (throttle); memory is not (OOM kill)</li>
+        <li>Requests = guaranteed; limits = hard cap. Setting CPU limits too low is a common production issue</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card intro-card" data-intro="observ" style="display:none">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">★</span>
+      <span class="card-title">What are the three pillars of observability?</span>
+      <span class="tag tag-observ">Observability</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p><strong>Metrics</strong> (Prometheus/Grafana), <strong>Logs</strong> (structured JSON → Loki/ELK), <strong>Traces</strong> (OpenTelemetry → Jaeger/Tempo).</p>
+      <ul>
+        <li>RED method for services: Rate, Errors, Duration</li>
+        <li>Correlate all three with a propagated <code>trace-id</code></li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /qaIntroGrid -->
+
+
+<!-- HTTP & LIFECYCLE -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>HTTP &amp; request lifecycle</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="http">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">What is the difference between HTTP/1.1, HTTP/2, and HTTP/3?</span>
+      <span class="tag tag-core">HTTP</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>HTTP/1.1</strong> — text-based; one request per connection at a time (HOL blocking); keep-alive reuses TCP but still sequential</li>
+        <li><strong>HTTP/2</strong> — binary framing; multiplexes multiple streams over one TCP connection; header compression (HPACK); server push</li>
+        <li><strong>HTTP/3</strong> — runs on QUIC (UDP); per-stream loss recovery eliminates TCP HOL blocking; 0-RTT/1-RTT connection setup; built-in TLS</li>
+        <li>HTTP/2 reduces latency via multiplexing; HTTP/3 further reduces on lossy networks (mobile)</li>
+        <li>gRPC uses HTTP/2; most CDNs support HTTP/3 at the edge</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="http">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">What is a TCP handshake and why does it matter for performance?</span>
+      <span class="tag tag-core">HTTP</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>3-way: <strong>SYN</strong> (client) → <strong>SYN-ACK</strong> (server) → <strong>ACK</strong> (client); costs 1 RTT before any data</li>
+        <li>TLS 1.3 adds another 1 RTT (or 0-RTT on resumption) on top</li>
+        <li><strong>Connection reuse</strong> (keep-alive / HTTP/2 multiplexing) amortizes the handshake cost</li>
+        <li>QUIC (HTTP/3) combines TCP + TLS into a 1-RTT handshake (0-RTT for resumed sessions)</li>
+        <li>For APIs: connection pooling at the proxy layer (Nginx upstream keepalive) avoids per-request handshake</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="http">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">3</span>
+      <span class="card-title">What is CORS and how does the preflight work?</span>
+      <span class="tag tag-security">Security</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>Browser enforces <strong>Same-Origin Policy</strong>: scripts on <code>a.com</code> can't read responses from <code>b.com</code> unless <code>b.com</code> opts in</li>
+        <li>Server opts in via <code>Access-Control-Allow-Origin</code> response header</li>
+        <li><strong>Preflight:</strong> browser sends <code>OPTIONS</code> request with <code>Origin</code> + <code>Access-Control-Request-Method/Headers</code> before the real request — server must respond with matching <code>Allow-*</code> headers</li>
+        <li>Simple requests (GET/POST with basic headers) skip preflight</li>
+        <li><code>Access-Control-Allow-Credentials: true</code> + explicit origin (no <code>*</code>) required for cookie-bearing cross-origin requests</li>
+        <li>Configure CORS at the reverse proxy / API gateway to avoid per-service duplication</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="http">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">4</span>
+      <span class="card-title">What are WebSockets and when do you use them over REST?</span>
+      <span class="tag tag-core">HTTP</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>WebSocket upgrades an HTTP connection to full-duplex TCP: <code>Upgrade: websocket</code> header, 101 Switching Protocols response</li>
+        <li>Both sides can push messages at any time — no polling</li>
+        <li>Use when: real-time chat, live updates, collaborative editing, gaming, financial tickers</li>
+        <li>Use REST/SSE instead when: one-way server push only (SSE simpler), HTTP caching needed, stateless client sufficient</li>
+        <li>Reverse proxies must pass <code>Upgrade</code> and <code>Connection: Upgrade</code> headers to the upstream</li>
+        <li>WS connections are long-lived — account for them in connection limits and load balancer timeouts</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- PROXIES -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Proxies &amp; load balancing</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="proxy">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">What is a reverse proxy and what does it do for you?</span>
+      <span class="tag tag-proxy">Proxy</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>Sits in front of servers; clients talk to the proxy, not directly to upstreams</li>
+        <li>Responsibilities: <strong>TLS termination</strong>, <strong>load balancing</strong>, <strong>caching</strong>, <strong>auth offloading</strong>, <strong>rate limiting</strong>, <strong>request routing</strong>, <strong>WAF</strong></li>
+        <li>Hides server topology — clients never know upstream IPs, how many exist, or what software runs</li>
+        <li>Common: Nginx, HAProxy, Caddy, Envoy, Traefik, AWS ALB</li>
+        <li>In k8s: Ingress controller = reverse proxy at the cluster edge</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="proxy">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">What is the difference between L4 and L7 load balancing?</span>
+      <span class="tag tag-proxy">Proxy</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>L4 (Transport layer)</strong> — routes based on TCP/UDP; fast, no HTTP inspection; can't route by path/header; used for raw TCP services (databases, gRPC with passthrough)</li>
+        <li><strong>L7 (Application layer)</strong> — inspects HTTP; can route by path, header, cookie; perform health checks at app level; add/modify headers; terminate TLS</li>
+        <li>L7 enables <strong>canary deployments</strong> (route 5% of traffic to new version by header), <strong>A/B testing</strong>, <strong>auth</strong></li>
+        <li>AWS: NLB = L4, ALB = L7; Nginx/Envoy support both modes</li>
+        <li>Service mesh data plane (Envoy sidecar) is L7 — that's how it does retries, circuit breaking, and observability</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="proxy">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">3</span>
+      <span class="card-title">What is a service mesh and when do you need one?</span>
+      <span class="tag tag-proxy">Proxy</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>Infrastructure layer that handles service-to-service communication — retries, circuit breaking, mTLS, tracing — transparently via sidecar proxies</li>
+        <li>Zero code changes in the application; the mesh handles it at the network level</li>
+        <li><strong>When you need it:</strong> zero-trust security (mTLS everywhere), fine-grained traffic shaping, consistent observability across many services, complex retry/timeout policies</li>
+        <li><strong>When you don't:</strong> small number of services, overhead not justified, team capacity for mesh operations is limited</li>
+        <li>Istio (Envoy) is feature-rich but heavy; Linkerd (Rust proxy) is lighter; Cilium uses eBPF (no sidecar)</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- SSL / TLS -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>SSL / TLS</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="ssl">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">Walk me through the TLS 1.3 handshake.</span>
+      <span class="tag tag-security">TLS</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>ClientHello</strong> — client sends TLS version, cipher suites, and a key share (ephemeral DH public key)</li>
+        <li><strong>ServerHello</strong> — server picks cipher, sends its key share + certificate + (optionally) CertificateRequest for mTLS</li>
+        <li>Both derive session keys immediately from the key shares (no additional round trip)</li>
+        <li><strong>Client verifies cert</strong> — checks signature chain to a trusted root CA, checks hostname matches SAN</li>
+        <li>Client sends <strong>Finished</strong> — handshake authenticated; encrypted application data flows</li>
+        <li>TLS 1.3 = <strong>1 RTT</strong> (vs TLS 1.2's 2 RTTs); 0-RTT possible for session resumption (replay attack risk)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="ssl">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">What is SSL termination vs TLS passthrough?</span>
+      <span class="tag tag-security">TLS</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>SSL termination</strong> — proxy decrypts TLS; inspects/modifies HTTP headers; forwards plain HTTP (or re-encrypts) to upstream. Enables WAF, logging, routing by headers</li>
+        <li><strong>TLS passthrough</strong> — proxy forwards encrypted bytes without decrypting; upstream owns the cert; proxy can only route at L4 (SNI hostname); proxy can't inspect content</li>
+        <li>Use passthrough when: end-to-end encryption required (compliance), upstream must see client cert, proxy doesn't need header inspection</li>
+        <li>Use termination when: you want centralized cert management, logging, header injection (X-Forwarded-For), WAF</li>
+        <li>In k8s: Ingress terminates TLS by default; for passthrough, use <code>nginx.ingress.kubernetes.io/ssl-passthrough: "true"</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="ssl">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">3</span>
+      <span class="card-title">What is mTLS and why is it used inside a cluster?</span>
+      <span class="tag tag-security">TLS</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>Standard TLS: only the server presents a certificate. <strong>mTLS</strong>: both client and server present certs — mutual authentication</li>
+        <li>Inside k8s: even pods on the same cluster can't impersonate each other; a compromised pod can't talk to services it's not authorized for</li>
+        <li>Service mesh (Istio/Linkerd) issues short-lived certs to each workload via SPIFFE/SPIRE; mTLS is transparent to app code</li>
+        <li>Enables <strong>zero-trust networking</strong>: network location is not sufficient for trust; identity must be verified</li>
+        <li>Without service mesh, mTLS requires each service to manage its own certs — operationally complex</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- DNS -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>DNS</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="dns">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">What is the difference between A, CNAME, and TXT records?</span>
+      <span class="tag tag-core">DNS</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>A record</strong> — maps domain to IPv4 address directly; final resolution</li>
+        <li><strong>AAAA record</strong> — maps domain to IPv6 address</li>
+        <li><strong>CNAME record</strong> — alias: maps domain to another domain name (not an IP); resolver follows chain; cannot coexist with other records on the same name; can't use at zone apex (<code>@</code>) — use ALIAS/ANAME instead</li>
+        <li><strong>TXT record</strong> — arbitrary text; used for SPF (email auth), DKIM, DMARC, domain ownership verification (Google/AWS)</li>
+        <li><strong>MX record</strong> — mail exchange; points to mail server hostname with priority</li>
+        <li>Prefer A + health-checked LB over CNAME chains for low-latency; CNAMEs add extra DNS lookups</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="dns">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">How does DNS work inside Kubernetes?</span>
+      <span class="tag tag-k8s">DNS</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>CoreDNS</strong> runs as a Deployment in <code>kube-system</code>; pods' <code>/etc/resolv.conf</code> points to its ClusterIP</li>
+        <li>Service DNS format: <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code> — resolves to the Service ClusterIP</li>
+        <li>Pod DNS: <code>&lt;pod-ip-dashes&gt;.&lt;namespace&gt;.pod.cluster.local</code> (rarely used directly)</li>
+        <li>Short names work within same namespace (<code>api</code> resolves to <code>api.default.svc.cluster.local</code>); cross-namespace requires full name or at least <code>svc.namespace</code></li>
+        <li>CoreDNS is pluggable — can forward specific zones to external DNS (e.g. for AWS Route53 private zones)</li>
+        <li>Debug: <code>kubectl exec -it &lt;pod&gt; -- nslookup &lt;service&gt;.&lt;ns&gt;.svc.cluster.local</code></li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- KUBERNETES -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Kubernetes</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="k8s">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">What is the difference between a Pod, Deployment, and Service?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>Pod</strong> — one or more containers sharing network + storage; ephemeral; new IP on restart; not addressed directly</li>
+        <li><strong>Deployment</strong> — declares desired state (image, replicas, strategy); manages ReplicaSets; handles rolling updates and rollbacks</li>
+        <li><strong>Service</strong> — stable virtual IP + DNS name for a group of pods (selected by label); persists through pod restarts; kube-proxy programs routing rules</li>
+        <li>Flow: Deployment creates ReplicaSet → ReplicaSet creates Pods → Service selects Pods → Ingress routes external traffic to Service</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="k8s">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">How does a rolling deployment work in Kubernetes?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>New ReplicaSet created with updated spec; old RS scaled down as new RS scales up</li>
+        <li><code>maxSurge</code> — how many extra pods above desired count during rollout (e.g. <code>1</code> or <code>25%</code>)</li>
+        <li><code>maxUnavailable</code> — how many pods can be unavailable during rollout; set to <code>0</code> for zero-downtime</li>
+        <li>New pods must pass readiness probe before old pods are removed — this is how zero-downtime works</li>
+        <li><code>kubectl rollout undo deployment/&lt;name&gt;</code> rolls back to previous ReplicaSet</li>
+        <li>Blue/green and canary require multiple Deployments or a traffic-splitting ingress/mesh</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="k8s">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">3</span>
+      <span class="card-title">What is the difference between ClusterIP, NodePort, and LoadBalancer?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>ClusterIP</strong> — internal-only virtual IP; only reachable within the cluster; default type; used for service-to-service communication</li>
+        <li><strong>NodePort</strong> — exposes service on a static port on every node's IP; accessible from outside via <code>NodeIP:NodePort</code>; not suitable for production (fixed port, no LB)</li>
+        <li><strong>LoadBalancer</strong> — provisions a cloud load balancer (AWS NLB, GCP Cloud LB); gets a public IP; routes to NodePort under the hood</li>
+        <li><strong>ExternalName</strong> — CNAME alias to an external DNS name; no proxying, no endpoints</li>
+        <li>In practice: use ClusterIP internally + Ingress for HTTP/HTTPS; LoadBalancer for non-HTTP TCP services</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="k8s">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">4</span>
+      <span class="card-title">What is an Ingress and how does it differ from a Service?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>Service</strong> — L4 routing; no HTTP path awareness; one Service per exposed port</li>
+        <li><strong>Ingress</strong> — L7 HTTP routing; route by host + path to different Services from a single entry point; TLS termination</li>
+        <li>Requires an <strong>Ingress controller</strong> to implement the rules (nginx, Traefik, AWS ALB Controller); the Ingress resource is just config</li>
+        <li>Single LoadBalancer Service behind many Ingress rules = cheaper than one LB per Service</li>
+        <li><strong>Gateway API</strong> is the successor: more expressive, role-separated (infra team manages GatewayClass/Gateway; app team manages HTTPRoute)</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- PROBES -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Probes &amp; health</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="probes">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">What are the three types of health probes in Kubernetes?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>Liveness</strong> — is the container alive? Failure → kubelet kills and restarts it. Use for deadlock, stuck process detection</li>
+        <li><strong>Readiness</strong> — is the container ready to serve traffic? Failure → removed from Service endpoints. Use during warm-up, for temporary unavailability (cache loading, downstream outage)</li>
+        <li><strong>Startup</strong> — overrides liveness/readiness until it passes; for slow-starting apps (JVM warmup, large cache loads)</li>
+        <li>Probe types: <code>httpGet</code> (most common), <code>tcpSocket</code>, <code>exec</code> (shell command)</li>
+        <li>Key params: <code>initialDelaySeconds</code>, <code>periodSeconds</code>, <code>failureThreshold</code>, <code>successThreshold</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="probes">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">What are common liveness probe mistakes?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>Probing external dependencies (DB, cache):</strong> if DB is down, all pods fail liveness → cascade restart storm. Keep liveness local-only</li>
+        <li><strong>Too aggressive thresholds:</strong> low <code>failureThreshold</code> + short <code>periodSeconds</code> = unnecessary restarts under load spikes</li>
+        <li><strong>Same endpoint for liveness and readiness:</strong> if your app is overloaded (should stop receiving traffic), liveness should still pass; readiness should fail. Use different endpoints</li>
+        <li><strong>No startup probe on slow apps:</strong> liveness kills containers before they finish starting</li>
+        <li><strong>Heavy computation in probe handler:</strong> probe times out → false failure → restart loop</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- RESOURCES & SCALING -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Resources &amp; scaling</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="resources">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">What is CPU throttling and how do you diagnose it?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>Linux CFS (Completely Fair Scheduler) allocates CPU in <strong>100ms periods</strong>. A container with a 200m limit gets 20ms of CPU per period</li>
+        <li>If the container uses its 20ms early, it's <strong>frozen for the remaining 80ms</strong> — latency spike even at low average utilization</li>
+        <li>Diagnose: <code>container_cpu_cfs_throttled_periods_total</code> metric in Prometheus; <code>kubectl top pods</code> shows averages (not throttling)</li>
+        <li>Fix: raise CPU limit, or remove CPU limits entirely (rely on requests only for scheduling) — controversial but common in latency-sensitive services</li>
+        <li>Memory limits are different: exceed → OOMKilled; no equivalent to throttling</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="resources">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">What is the difference between HPA and VPA?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>HPA (Horizontal Pod Autoscaler)</strong> — scales <em>replica count</em> up/down based on metrics (CPU%, custom metrics); pods are stateless so safe to scale horizontally; no downtime</li>
+        <li><strong>VPA (Vertical Pod Autoscaler)</strong> — adjusts <em>resource requests/limits</em> per container; requires pod restart to apply new values; risky for latency-sensitive production traffic</li>
+        <li>HPA + VPA can conflict if both target CPU — use VPA in recommendation mode + HPA for horizontal scaling</li>
+        <li><strong>KEDA</strong> — event-driven HPA; scale-to-zero based on queue depth (SQS, Kafka, Redis, cron)</li>
+        <li>HPA requires metrics-server (CPU/memory) or custom metrics adapter (Prometheus); scale down has a cooldown to prevent flapping</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="resources">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">3</span>
+      <span class="card-title">What are QoS classes in Kubernetes?</span>
+      <span class="tag tag-k8s">K8s</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>Guaranteed</strong> — requests = limits for every container in the pod; highest priority; last to be evicted</li>
+        <li><strong>Burstable</strong> — at least one container has requests &lt; limits; can burst above request when node has spare capacity</li>
+        <li><strong>BestEffort</strong> — no requests or limits set; first to be evicted under memory pressure</li>
+        <li>Node memory pressure eviction order: BestEffort → Burstable (farthest over request) → Guaranteed</li>
+        <li>For production: set both requests and limits (Guaranteed or Burstable); never BestEffort</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- OBSERVABILITY -->
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Observability</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="observ">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">A pod is in CrashLoopBackOff — how do you debug it?</span>
+      <span class="tag tag-observ">Debug</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><code>kubectl describe pod &lt;name&gt;</code> — check Events section; see exit code, last probe failure, OOMKilled reason</li>
+        <li><code>kubectl logs &lt;pod&gt; --previous</code> — logs from the crashed container (not the restarting one)</li>
+        <li>Exit code <code>137</code> = OOMKilled (SIGKILL); <code>1</code> = application error; <code>139</code> = segfault; <code>143</code> = SIGTERM (graceful shutdown)</li>
+        <li>Check: env vars missing? Config mount missing? Port conflict? Health endpoint crashing?</li>
+        <li>Temporarily set <code>command: ["sleep", "infinity"]</code> to keep container up for exec inspection</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="observ">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">What are the RED and USE methods for monitoring?</span>
+      <span class="tag tag-observ">Observability</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>RED (for services / microservices):</strong></li>
+        <li><strong>R</strong>ate — requests per second; <strong>E</strong>rrors — error rate (5xx/4xx ratio); <strong>D</strong>uration — latency (p50/p95/p99)</li>
+        <li><strong>USE (for infrastructure / resources):</strong></li>
+        <li><strong>U</strong>tilization — % time resource is busy; <strong>S</strong>aturation — queue depth / wait; <strong>E</strong>rrors — hardware/driver errors</li>
+        <li>RED for: API endpoints, service-to-service calls, database queries</li>
+        <li>USE for: CPU, memory, disk, network, k8s node resources</li>
+        <li>Alert on SLO breaches (error rate, p99 latency) not on raw resource metrics (CPU%)</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+  </div><!-- /qa-page -->
+</div><!-- /tab-qa -->
+
+
+<script>
+  // ── Tab switching ──────────────────────────────────────────────────────────
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // ── Card toggle ────────────────────────────────────────────────────────────
+  function toggle(header) {
+    const card = header.parentElement;
+    const expanded = card.classList.toggle('open');
+    header.setAttribute('aria-expanded', String(expanded));
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.hasAttribute('aria-expanded') && e.target.hasAttribute('role')) {
+      e.preventDefault(); toggle(e.target);
+    }
+  });
+
+  // ── Section collapse ───────────────────────────────────────────────────────
+  function toggleSection(btn) {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!expanded));
+    const grid = btn.nextElementSibling;
+    if (grid) grid.classList.toggle('collapsed', expanded);
+  }
+
+  // ── Cheatsheet filter ──────────────────────────────────────────────────────
+  function panelFilterAll(panelId, gridSel, ev) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    if (ev) ev.currentTarget.classList.add('active');
+    document.getElementById('noResultsCheatsheet') && (document.getElementById('noResultsCheatsheet').style.display = 'none');
+  }
+
+  function panelFilter(panelId, gridSel, attr, val, ev) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = (c.dataset[attr.replace('data-','').replace(/-([a-z])/g, (_,l) => l.toUpperCase())] === val) ? '' : 'none';
+    });
+    panel.querySelectorAll(gridSel).forEach(g => {
+      const visible = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = visible ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    if (ev) ev.currentTarget.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) {
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.dataset.tag === tag ? '' : 'none';
+    });
+    panel.querySelectorAll('.grid').forEach(g => {
+      const visible = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = visible ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+
+  // ── Cheatsheet search ──────────────────────────────────────────────────────
+  function csSearch(q) {
+    const panel = document.getElementById('tab-cheatsheet');
+    const noRes = document.getElementById('noResultsCheatsheet');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    if (!q.trim()) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+      panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+      panel.querySelector('.filters .btn:nth-child(2)').classList.add('active');
+      noRes.style.display = 'none'; return;
+    }
+    const lq = q.toLowerCase();
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const m = c.textContent.toLowerCase().includes(lq);
+      c.style.display = m ? '' : 'none';
+      if (m) any = true;
+    });
+    panel.querySelectorAll('.grid').forEach(g => {
+      const v = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = v ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = v ? '' : 'none';
+    });
+    noRes.style.display = any ? 'none' : 'block';
+  }
+
+  function csChip(kw, el) {
+    const active = el.classList.contains('active');
+    document.querySelectorAll('#tab-cheatsheet .chips .chip').forEach(c => c.classList.remove('active'));
+    const inp = document.getElementById('searchCheatsheet');
+    if (active) { if (inp) inp.value = ''; csSearch(''); }
+    else { el.classList.add('active'); if (inp) inp.value = kw; csSearch(kw); }
+  }
+
+  // ── Q&A search ────────────────────────────────────────────────────────────
+  function qaSearch(q) {
+    const panel = document.getElementById('tab-qa');
+    const noRes = document.getElementById('noResultsQa');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    if (!q.trim()) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = c.classList.contains('intro-card') ? 'none' : '');
+      panel.querySelectorAll('.section-label, .qa-grid').forEach(el => el.style.display = '');
+      panel.querySelector('.qa-page-filters .btn:nth-child(2)').classList.add('active');
+      noRes.style.display = 'none'; return;
+    }
+    const lq = q.toLowerCase();
+    let any = false;
+    panel.querySelectorAll('.card:not(.intro-card)').forEach(c => {
+      const m = c.textContent.toLowerCase().includes(lq);
+      c.style.display = m ? '' : 'none';
+      if (m) any = true;
+    });
+    panel.querySelectorAll('.intro-card').forEach(c => c.style.display = 'none');
+    panel.querySelectorAll('.qa-grid').forEach(g => {
+      const v = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = v ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = v ? '' : 'none';
+    });
+    noRes.style.display = any ? 'none' : 'block';
+  }
+
+  function qaChip(kw, el) {
+    const active = el.classList.contains('active');
+    document.querySelectorAll('#tab-qa .chips .chip').forEach(c => c.classList.remove('active'));
+    const inp = document.getElementById('searchQa');
+    if (active) { if (inp) inp.value = ''; qaSearch(''); }
+    else { el.classList.add('active'); if (inp) inp.value = kw; qaSearch(kw); }
+  }
+
+  // ── Q&A filter by category ─────────────────────────────────────────────────
+  const QA_KEYWORDS = {
+    http:      /http|tcp|udp|websocket|sse|server-sent|cors|preflight|handshake|h2|http\/2|http\/3|quic|multiplexing/,
+    proxy:     /proxy|reverse proxy|load balanc|nginx|traefik|envoy|haproxy|api gateway|service mesh|istio|linkerd|cilium|sidecar/,
+    ssl:       /tls|ssl|https|certificate|cert|mtls|mutual tls|termination|passthrough|hsts|trust chain|ca\b|cipher/,
+    dns:       /\bdns\b|coredns|a record|cname|txt record|mx record|nameserver|authoritative|ttl\b|resolver|propagation/,
+    k8s:       /kubernetes|\bk8s\b|\bpod\b|deployment|replicaset|service\b|ingress|namespace|statefulset|daemonset|cronjob|configmap|secret|rbac|node\b/,
+    probes:    /liveness|readiness|startup probe|health probe|crashloop|initialdelayseconds|periodseconds|failurethreshold/,
+    resources: /cpu limit|memory limit|throttl|oom|evict|qos|guaranteed|burstable|bestef|hpa|vpa|autoscal|keda|replicas|scale/,
+    observ:    /observ|metric|log\b|trace|prometheus|grafana|jaeger|opentelemetry|red method|use method|crashloopbackoff|oomkill|pending pod|debug/
+  };
+
+  document.querySelectorAll('#tab-qa .card:not(.intro-card)').forEach(card => {
+    const title = card.querySelector('.card-title').textContent.toLowerCase();
+    const body = card.querySelector('.card-body').textContent.toLowerCase();
+    card.dataset.kw = Object.keys(QA_KEYWORDS).filter(k => {
+      if (QA_KEYWORDS[k].test(title)) return true;
+      const hits = body.match(new RegExp(QA_KEYWORDS[k].source, 'g'));
+      return hits && hits.length >= 2;
+    }).join(' ');
+  });
+
+  function qaFilterAll() {
+    const panel = document.getElementById('tab-qa');
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.classList.contains('intro-card') ? 'none' : '';
+    });
+    panel.querySelectorAll('.section-label, .qa-grid').forEach(el => el.style.display = '');
+    panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('qaIntroGrid').style.display = 'none';
+  }
+
+  function qaFilter(key) {
+    const panel = document.getElementById('tab-qa');
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = c.classList.contains('intro-card')
+        ? c.dataset.intro === key
+        : (c.dataset.kw || '').split(' ').includes(key);
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', match);
+      c.querySelector('[aria-expanded]').setAttribute('aria-expanded', String(match));
+    });
+    panel.querySelectorAll('.qa-grid').forEach(grid => {
+      const visible = [...grid.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    const introGrid = document.getElementById('qaIntroGrid');
+    const hasIntro = [...introGrid.querySelectorAll('.intro-card')].some(c => c.style.display !== 'none');
+    introGrid.style.display = hasIntro ? '' : 'none';
+  }
+
+  // ── Collapse all / Expand all (cheatsheet) ────────────────────────────────
+  const toggleAllBtn = document.getElementById('toggleAll');
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', () => {
+      const panel = document.getElementById('tab-cheatsheet');
+      const visible = [...panel.querySelectorAll('.card')].filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      toggleAllBtn.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+
+  // ── Collapse all / Expand all (Q&A) ──────────────────────────────────────
+  const toggleAllQaBtn = document.getElementById('toggleAllQa');
+  if (toggleAllQaBtn) {
+    toggleAllQaBtn.addEventListener('click', () => {
+      const panel = document.getElementById('tab-qa');
+      const visible = [...panel.querySelectorAll('.card')].filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      toggleAllQaBtn.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+</script>
+</body>
+</html>

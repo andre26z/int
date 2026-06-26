@@ -212,10 +212,10 @@
   .card-body code {
     font-family: 'SF Mono', 'Fira Code', monospace;
     font-size: 0.77rem;
-    background: #f0f0ee;
+    background: #2e2e2c;
     padding: 1px 5px;
     border-radius: 4px;
-    color: var(--text);
+    color: #f0f0ee;
   }
 
   .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
@@ -258,6 +258,48 @@
     .card-body code { background: #2a2a28; }
     .pill { background: #252523; }
   }
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* migration tab */
+  .mig-page { max-width: 1000px; margin: 0 auto; }
+  .mig-intro { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .mig-intro strong { color: var(--text); }
+  .mig-section-title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); margin: 2rem 0 0.75rem; }
+  .mig-section-title:first-of-type { margin-top: 0; }
+  .step-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .step { display: flex; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .step:last-child { border-bottom: none; }
+  .step-num { font-size: 0.72rem; font-weight: 700; color: var(--text-faint); background: var(--bg); border: 1px solid var(--border); border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-content { flex: 1; }
+  .step-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .step-desc { font-size: 0.81rem; color: var(--text-muted); line-height: 1.6; }
+  .step-desc strong { color: var(--text); font-weight: 600; }
+  .step-desc code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  .mig-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .mig-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .mig-card-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
+  .mig-card ul { padding-left: 1rem; display: flex; flex-direction: column; gap: 4px; }
+  .mig-card li { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+  .mig-card strong { font-weight: 600; color: var(--text); }
+  .mig-card code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  .mig-card pre { margin-top: 0.6rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; overflow-x: auto; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; line-height: 1.55; color: var(--text); }
+  .mig-card pre code { background: none; padding: 0; }
+  .tip-row { display: flex; gap: 8px; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.75rem; }
+  .tip-row.warn  { background: var(--accent-coral-bg); color: var(--accent-coral-text); border: 1px solid #e8b8aa; }
+  .tip-row.good  { background: var(--accent-teal-bg); color: var(--accent-teal-text); border: 1px solid #a0d9c8; }
+  .tip-row.info  { background: var(--accent-blue-bg); color: var(--accent-blue-text); border: 1px solid #aac9ed; }
+  .tip-row strong { font-weight: 600; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+  @media (prefers-color-scheme: dark) {
+    .step-desc code, .mig-card code, .mig-card pre { background: #2a2a28; }
+  }
 </style>
 </head>
 <body>
@@ -267,7 +309,15 @@
     <h1>Frontend architecture cheatsheet</h1>
     <p>Scalability, performance, networking, quality, and security</p>
   </div>
-  <div class="controls">
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet', this)">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-migration" onclick="switchTab('migration', this)">Legacy Migration</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters" style="max-width:1200px;margin:0 auto 1.5rem;display:flex;gap:8px;flex-wrap:wrap;">
     <button class="btn" id="toggleAll">Collapse all</button>
     <button class="btn active" onclick="filterAll()">All</button>
     <button class="btn" onclick="filterBy('scalability')">Scalability</button>
@@ -276,8 +326,6 @@
     <button class="btn" onclick="filterBy('quality')">Quality</button>
     <button class="btn" onclick="filterBy('security')">Security</button>
   </div>
-</header>
-
 <main class="page">
 
   <button class="section-label" data-section="scalability" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Scalability & architecture</button>
@@ -538,8 +586,233 @@
   </div>
 
 </main>
+</div><!-- /tab-cheatsheet -->
+
+
+<!-- ===== MIGRATION TAB ===== -->
+<div id="tab-migration" class="tab-panel" role="tabpanel">
+<div class="mig-page">
+
+  <div class="mig-intro">
+    <strong>Strangler Fig pattern</strong> — incrementally replace a legacy codebase by routing new functionality to a new system while the old one stays live. Named after the strangler fig tree that grows around a host tree, eventually replacing it. <strong>Key principle:</strong> the legacy app never goes down; you migrate surface by surface until the old system can be deleted.
+  </div>
+
+  <div class="mig-section-title">Core concept</div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🌿 What is the Strangler Fig?</div>
+      <ul>
+        <li>Pattern by Martin Fowler (2004): wrap the legacy system, intercept traffic at a facade (reverse proxy / router), redirect routes one by one to the new system</li>
+        <li><strong>Never rewrite from scratch</strong> ("big bang") — new system not proven; legacy not understood; deadline pressure causes partial delivery</li>
+        <li>At any point: some routes go to old system, some to new — both coexist behind the same URL</li>
+        <li>Migration is <em>complete</em> when the proxy sends 100% of traffic to the new system and the old system is deleted</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🎯 When to use it</div>
+      <ul>
+        <li>Legacy codebase: difficult to test, slow to deploy, blocking new features</li>
+        <li>Business can't afford downtime or a feature freeze during a full rewrite</li>
+        <li>Team needs to build confidence in the new stack incrementally</li>
+        <li><strong>Not suitable when:</strong> data model needs a complete break (migrate data layer first), or the legacy is so coupled it can't be wrapped</li>
+        <li>Works best for SPAs, server-rendered MPA → React, jQuery → React, monolith → micro-frontends</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🔄 Big bang rewrite vs strangler fig</div>
+      <ul>
+        <li><strong>Big bang:</strong> freeze features → rewrite everything → cut over. Risk: months of parallel maintenance, high chance of missed edge cases, single point of failure at cutover</li>
+        <li><strong>Strangler fig:</strong> migrate one route/feature at a time → ship → validate → repeat. Risk is isolated to the current slice</li>
+        <li>Strangler fig lets you stop at any point — partial migration still delivers value</li>
+        <li>Real examples: Facebook (PHP → Hack), Airbnb (Rails → React+Node), LinkedIn (Rails → Ember → React)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mig-section-title">Migration steps</div>
+  <div class="step-list">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Audit &amp; map the legacy surface</div>
+        <div class="step-desc">Catalog every route, page, component, and API contract. Identify: what's high traffic, what's actively developed, what's dead code. Build a <strong>dependency map</strong> — what can be extracted without pulling half the app. Prioritise low-coupling, high-value pages first (login, landing, checkout).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Set up the routing facade</div>
+        <div class="step-desc">Place a <strong>reverse proxy</strong> (nginx, Caddy, Cloudflare Workers, Next.js rewrites) in front of both systems. All traffic enters through one URL. Proxy rules decide: <code>/dashboard → new app</code>, everything else <code>→ legacy</code>. This is the facade — the strangler's anchor point.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Bootstrap the new app alongside legacy</div>
+        <div class="step-desc">Create the new React (or other framework) app in a separate repo or <code>/apps/new</code> monorepo package. Set up CI/CD, design system, routing, auth, and data-fetching patterns <em>before</em> migrating any real pages. This becomes the <strong>foundation</strong> every migrated page will build on.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Define a shared API contract</div>
+        <div class="step-desc">Both old and new frontends talk to the same backend, or the new app proxies through a <strong>BFF (Backend for Frontend)</strong>. Avoid duplicating backend logic in the new frontend. If the legacy app has a tightly coupled backend, extract an API layer first — this decouples migration from backend changes.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Migrate one slice at a time</div>
+        <div class="step-desc">Pick the smallest independent page/feature. Build it in the new system. Update the proxy to route that path to the new app. <strong>Ship to production</strong> — real users validate it. Repeat. Each slice: new app grows, legacy shrinks. Shared state (auth session, cart) must be accessible from both — use shared cookies, localStorage keys, or a shared API.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <div class="step-title">Handle shared state &amp; auth across both systems</div>
+        <div class="step-desc">The hardest part. Users navigate between old and new pages — session must be consistent. Options: <strong>shared cookies</strong> (same domain, httpOnly, SameSite); <strong>token in localStorage</strong> (readable by both apps on same origin); <strong>auth relay</strong> (new app reads legacy session via a shared endpoint). Never require re-login when crossing the boundary.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-content">
+        <div class="step-title">Establish a component library &amp; design system early</div>
+        <div class="step-desc">If migrating UI: create a shared component library (buttons, inputs, typography, tokens) before migrating pages. Every migrated page uses the same system. Prevents UI drift between old and new surfaces. <strong>Don't recreate legacy UI 1:1</strong> — use the migration as an opportunity to clean up the design.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">8</div>
+      <div class="step-content">
+        <div class="step-title">Test at the boundary, not just within each app</div>
+        <div class="step-desc">Write <strong>E2E tests</strong> (Playwright/Cypress) that cross the old/new boundary — navigate from a legacy page to a new one. Test: auth persists, navigation works, data loads. Integration tests within each app aren't enough — the seam between systems is where bugs hide.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">9</div>
+      <div class="step-content">
+        <div class="step-title">Monitor &amp; compare metrics during cutover</div>
+        <div class="step-desc">For each migrated route, compare: <strong>Core Web Vitals</strong> (LCP, CLS, INP), error rates, conversion rates, session duration. Use feature flags to gradually increase traffic to the new version (<strong>canary release</strong>). Roll back by changing the proxy rule — no deploy needed. Don't declare success until metrics match or improve.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">10</div>
+      <div class="step-content">
+        <div class="step-title">Delete the legacy system</div>
+        <div class="step-desc">When 100% of routes are migrated and metrics are validated: remove the proxy rules, shut down the legacy app, delete the codebase. This is the moment the strangler fig completes. Don't keep the old app running "just in case" — it rots, gets out of sync, and becomes a liability. <strong>Hard delete is the goal.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mig-section-title">Common patterns &amp; techniques</div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🔀 Proxy routing strategies</div>
+      <ul>
+        <li><strong>Path-based:</strong> <code>/app/new-feature → new</code>, rest → legacy; simplest, no client-side logic</li>
+        <li><strong>Header-based:</strong> route by <code>X-App-Version</code> or feature flag cookie; enables A/B or canary per-user</li>
+        <li><strong>Subdomain:</strong> <code>new.app.com</code> vs <code>app.com</code>; easier separation but breaks same-origin auth</li>
+        <li>Next.js <code>rewrites</code> in <code>next.config.js</code> can proxy legacy paths to old server transparently</li>
+      </ul>
+      <pre><code>// next.config.js
+rewrites: async () => [
+  { source: '/legacy/:path*',
+    destination: 'https://old.internal/:path*' }
+]</code></pre>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🧩 Micro-frontends as a migration tool</div>
+      <ul>
+        <li>Embed new React components inside legacy pages via <strong>Web Components</strong> or <strong>iframes</strong> — strangler fig at component level</li>
+        <li>Module Federation (Webpack 5): lazy-load a React component from the new app into the legacy shell</li>
+        <li>Good for: migrating widgets/sections without owning the whole page</li>
+        <li>Risk: multiple framework bundles loaded simultaneously (React + jQuery + legacy CSS); measure bundle cost</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🚩 Feature flags during migration</div>
+      <ul>
+        <li>Route users to old or new implementation at runtime — no deploy to switch</li>
+        <li>Start: 1% of users → new. Monitor errors + metrics. Ramp to 100%</li>
+        <li>Flags per route, per user segment (internal → beta → all), or per device type</li>
+        <li>Tools: LaunchDarkly, GrowthBook, PostHog flags, or a simple cookie check</li>
+        <li>Kill switch: instant rollback without a deploy — critical for production safety</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🗂️ Monorepo setup for coexistence</div>
+      <ul>
+        <li>Put old and new apps in the same monorepo (Turborepo, Nx): shared packages, shared CI, shared deploys</li>
+        <li><code>apps/legacy</code>, <code>apps/web</code> (new), <code>packages/ui</code> (shared components), <code>packages/api-client</code></li>
+        <li>Lets you gradually move files from <code>legacy</code> to <code>web</code> while sharing utilities from day one</li>
+        <li>Both apps deploy on every PR — proxy config determines which one serves traffic</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">⚠️ Common migration traps</div>
+      <ul>
+        <li><strong>Scope creep:</strong> "while we're at it" refactors balloon the slice; keep each migration PR minimal</li>
+        <li><strong>Copying legacy bugs:</strong> document intentional behavior vs accidental; don't migrate bugs</li>
+        <li><strong>Skipping the facade:</strong> trying to migrate without a proxy means changing all links — fragile and slow</li>
+        <li><strong>No feature parity checklist:</strong> migrated page misses edge cases (empty states, error states, a11y)</li>
+        <li><strong>Shared global CSS:</strong> legacy CSS bleeds into new components — scope new app CSS with CSS Modules or Tailwind from day one</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">📐 Migration prioritisation matrix</div>
+      <ul>
+        <li><strong>High traffic + low coupling</strong> → migrate first (quick win, high impact)</li>
+        <li><strong>High traffic + high coupling</strong> → decouple first, then migrate</li>
+        <li><strong>Low traffic + low coupling</strong> → migrate opportunistically or delete</li>
+        <li><strong>Low traffic + high coupling</strong> → lowest priority; may never be worth migrating</li>
+        <li>Plot each page/feature on this 2×2 and work top-left to bottom-right</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mig-section-title">Interview framing</div>
+  <div class="tip-row info">
+    <span>💡</span>
+    <span><strong>Senior signal:</strong> don't say "rewrite it in React." Say: "I'd use the strangler fig pattern — set up a reverse proxy facade, migrate the highest-traffic low-coupling routes first, validate with feature flags and CWV metrics, and keep the legacy running until the proxy is 100% redirected."</span>
+  </div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🎤 How to answer "migrate legacy codebase"</div>
+      <ul>
+        <li><strong>1. Clarify:</strong> what's legacy (framework? build tool? patterns?), what's the constraint (feature freeze? timeline? team size?)</li>
+        <li><strong>2. Audit:</strong> map routes/pages, identify coupling, find quick wins</li>
+        <li><strong>3. Facade:</strong> proxy setup — old and new behind one URL</li>
+        <li><strong>4. Foundation:</strong> new app skeleton, CI/CD, design system, auth</li>
+        <li><strong>5. Incremental slices:</strong> route by route, validated in production</li>
+        <li><strong>6. Metrics:</strong> compare CWV, errors, conversion before/after each slice</li>
+        <li><strong>7. Delete:</strong> when done, remove the legacy — no zombie codebases</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">📊 Success metrics for a migration</div>
+      <ul>
+        <li>LCP, INP, CLS on migrated pages ≥ legacy (or improved)</li>
+        <li>Error rate on new pages ≤ legacy</li>
+        <li>Conversion rate unchanged or improved</li>
+        <li>Build/deploy time reduced (faster CI = faster iteration)</li>
+        <li>New feature velocity: how long to ship a new page? Should decrease post-migration</li>
+        <li>Developer experience: onboarding time, test coverage, type safety</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-migration -->
+
 
 <script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+  }
+
   function toggle(header) {
     const card = header.parentElement;
     const isOpen = card.classList.contains('open');
@@ -548,32 +821,37 @@
   }
 
   const toggleAllBtn = document.getElementById('toggleAll');
-  toggleAllBtn.addEventListener('click', function () {
-    const visible = Array.from(document.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
-    const anyOpen = visible.some(c => c.classList.contains('open'));
-    visible.forEach(c => {
-      if (anyOpen) {
-        c.classList.remove('open');
-        c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
-      } else {
-        c.classList.add('open');
-        c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
-      }
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', function () {
+      const panel = document.getElementById('tab-cheatsheet');
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) {
+          c.classList.remove('open');
+          c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
+        } else {
+          c.classList.add('open');
+          c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+        }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
     });
-    this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
-  });
+  }
 
   function filterAll() {
-    document.querySelectorAll('.card').forEach(c => c.style.display = '');
-    document.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
     setActive(event.target);
   }
 
   function filterBy(tag) {
-    document.querySelectorAll('.card').forEach(c => {
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => {
       c.style.display = c.dataset.tag === tag ? '' : 'none';
     });
-    document.querySelectorAll('.grid').forEach(grid => {
+    panel.querySelectorAll('.grid').forEach(grid => {
       const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
       grid.style.display = visible ? '' : 'none';
       const label = grid.previousElementSibling;
@@ -585,7 +863,7 @@
   }
 
   function setActive(btn) {
-    document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
 
