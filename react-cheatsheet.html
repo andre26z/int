@@ -170,6 +170,7 @@
   .tag-ecosystem   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
   .tag-internals   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
   .tag-spa         { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-tanstack    { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
 
   .chevron {
     font-size: 0.75rem;
@@ -333,7 +334,6 @@
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-arch" onclick="switchTab('arch')">Architecture</button>
-  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-tanstack" onclick="switchTab('tanstack')">TanStack</button>
 </nav>
 
 
@@ -350,6 +350,7 @@
     <button class="btn" onclick="filterBy('lifecycle')">Lifecycle</button>
     <button class="btn" onclick="filterBy('immutability')">Immutability</button>
     <button class="btn" onclick="filterBy('spa')">SPA</button>
+    <button class="btn" onclick="filterBy('tanstack')">TanStack Query</button>
   </div>
 
 <div class="search-wrap">
@@ -361,13 +362,23 @@
   <button class="chip" onclick="csChip('useReducer',this)">useReducer</button>
   <button class="chip" onclick="csChip('useContext',this)">useContext</button>
   <button class="chip" onclick="csChip('useMemo',this)">useMemo</button>
+  <button class="chip" onclick="csChip('useCallback',this)">useCallback</button>
   <button class="chip" onclick="csChip('useEffect',this)">useEffect</button>
+  <button class="chip" onclick="csChip('useRef',this)">useRef</button>
   <button class="chip" onclick="csChip('memo',this)">React.memo</button>
+  <button class="chip" onclick="csChip('virtual dom',this)">Virtual DOM</button>
+  <button class="chip" onclick="csChip('hydrat',this)">Hydration</button>
+  <button class="chip" onclick="csChip('fiber',this)">Fiber</button>
+  <button class="chip" onclick="csChip('reconcil',this)">Reconciliation</button>
+  <button class="chip" onclick="csChip('context',this)">Context</button>
   <button class="chip" onclick="csChip('zustand',this)">Zustand</button>
   <button class="chip" onclick="csChip('redux',this)">Redux</button>
-  <button class="chip" onclick="csChip('context',this)">Context</button>
-  <button class="chip" onclick="csChip('fiber',this)">Fiber</button>
+  <button class="chip" onclick="csChip('key',this)">Keys</button>
+  <button class="chip" onclick="csChip('suspense',this)">Suspense</button>
+  <button class="chip" onclick="csChip('error boundar',this)">Error Boundary</button>
   <button class="chip" onclick="csChip('lazy',this)">Lazy loading</button>
+  <button class="chip" onclick="csChip('immutab',this)">Immutability</button>
+  <button class="chip" onclick="csChip('prop drill',this)">Prop drilling</button>
 </div>
 <p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
 
@@ -639,8 +650,11 @@
       <div class="card-body">
         <ul>
           <li><strong>Per-route modes:</strong> SSR (dynamic, per request), SSG (build time), ISR (static + revalidate timer/on-demand) — pick per page, not per app</li>
-          <li><strong>Server Components (RSC):</strong> default in App Router — run only on server, ship zero JS; fetch data directly (async components), no client API layer</li>
-          <li><strong>'use client'</strong> marks the interactive boundary — keep it low in the tree so most of the page stays server-only</li>
+          <li><strong>Server Components (RSC):</strong> default in App Router — run only on server, ship zero JS; can <code>async/await</code> directly, access DB/secrets; <strong>no hooks, no event handlers, no browser APIs</strong></li>
+          <li><strong>Client Components:</strong> add <code>'use client'</code> at top of file — run on server (SSR) + hydrate on client; can use <strong>hooks, event listeners, browser APIs</strong></li>
+          <li><strong>Hook rule:</strong> hooks (<code>useState</code>, <code>useEffect</code>, <code>useRef</code>, etc.) only work in Client Components. If a component uses any hook it must be <code>'use client'</code> or inside a Client Component subtree</li>
+          <li><strong>Import rule:</strong> Server Components can import Client Components. Client Components <strong>cannot</strong> import Server Components — but can receive them as <code>children</code> props (they stay server-rendered)</li>
+          <li><strong>Push <code>'use client'</code> to leaves</strong> — keep data fetching, layout, and non-interactive rendering on the server; only interactive leaves need the client bundle</li>
           <li><strong>Streaming SSR:</strong> shell renders immediately, <code>Suspense</code> boundaries stream in as data resolves — better TTFB and LCP</li>
           <li><strong>Server Actions:</strong> mutations without hand-written API routes; caching layers: fetch cache, route cache, <code>revalidatePath/Tag</code></li>
         </ul>
@@ -1160,6 +1174,175 @@ setState(prev =&gt; ({
           <li><code>useMemo</code> / <code>useCallback</code> depend on stable inputs — mutated objects defeat dep array checks</li>
           <li>Selectors in Zustand/Redux return stable refs when data hasn't changed — immutability makes this possible</li>
           <li>Structural sharing (Immer/Immutable.js) keeps unchanged subtrees as the same reference = no wasted re-renders</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- TANSTACK QUERY -->
+  <button class="section-label" data-section="tanstack" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>TanStack Query</button>
+  <div class="grid" data-section="tanstack">
+
+    <div class="card open" data-tag="tanstack">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📦</div>
+        <span class="card-title">Install &amp; QueryClientProvider</span>
+        <span class="tag tag-spa">Setup</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>npm i @tanstack/react-query @tanstack/react-query-devtools</code></pre>
+        <pre><code>import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60,     // 1 min — fresh, no refetch
+      gcTime:    1000 * 60 * 5, // 5 min — cache kept after unmount
+      retry: 1,
+    },
+  },
+});
+
+function App() {
+  return (
+    &lt;QueryClientProvider client={queryClient}&gt;
+      &lt;YourRoutes /&gt;
+      &lt;ReactQueryDevtools initialIsOpen={false} /&gt;
+    &lt;/QueryClientProvider&gt;
+  );
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="tanstack">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔍</div>
+        <span class="card-title">useQuery — basic fetch</span>
+        <span class="tag tag-hooks">Query</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const { data, isLoading, isError, error, isFetching, refetch } =
+  useQuery({
+    queryKey: ['todos', userId],   // cache key — array, be specific
+    queryFn: () => fetchTodos(userId),
+    staleTime: 30_000,             // override default per-query
+    enabled: !!userId,             // don't run until userId exists
+    select: (d) => d.items,        // transform/select before return
+    placeholderData: keepPreviousData,
+  });</code></pre>
+        <ul>
+          <li><strong>isLoading</strong> — no cached data yet, fetching now</li>
+          <li><strong>isFetching</strong> — any fetch in progress (including background refetch)</li>
+          <li><strong>staleTime: Infinity</strong> → never auto-refetch (static reference data)</li>
+          <li><strong>enabled: false</strong> → manual fetch only, call <code>refetch()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="tanstack">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗝️</div>
+        <span class="card-title">Query keys — cache fingerprint</span>
+        <span class="tag tag-hooks">Query</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Query keys are serialized as JSON. Same structure = same cache entry.</p>
+        <pre><code>queryKey: ['todos']                       // simple
+queryKey: ['todos', userId]               // separate cache per userId
+queryKey: ['todos', { status: 'active' }] // object params
+
+// Hierarchical invalidation
+queryClient.invalidateQueries({ queryKey: ['todos'] })
+// ↑ invalidates ALL: ['todos'], ['todos', 1], ['todos', { page: 2 }]
+
+// Factory pattern — avoids string typos
+const todoKeys = {
+  all:    () =&gt; ['todos'] as const,
+  detail: (id) =&gt; [...todoKeys.all(), id] as const,
+};</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="tanstack">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">✏️</div>
+        <span class="card-title">useMutation — create / update / delete</span>
+        <span class="tag tag-performance">Mutation</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const mutation = useMutation({
+  mutationFn: (newTodo) => axios.post('/todos', newTodo),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] }),
+  onError:   (err) => toast.error(err.message),
+  onSettled: () => { /* runs on success OR error */ },
+});
+
+mutation.mutate({ title: 'New todo' });
+await mutation.mutateAsync({ title: 'New todo' });</code></pre>
+        <ul>
+          <li><strong>mutation.isPending</strong> — in-flight</li>
+          <li>Mutations don't cache — they trigger cache invalidation</li>
+          <li>Default <code>retry: false</code> for mutations — don't retry writes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="tanstack">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⚡</div>
+        <span class="card-title">Optimistic updates</span>
+        <span class="tag tag-performance">Mutation</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>useMutation({
+  mutationFn: updateTodo,
+  onMutate: async (updated) => {
+    await queryClient.cancelQueries({ queryKey: ['todos'] });
+    const previous = queryClient.getQueryData(['todos']);
+    queryClient.setQueryData(['todos'], (old) =>
+      old.map(t => t.id === updated.id ? updated : t)
+    );
+    return { previous };
+  },
+  onError: (_err, _vars, ctx) => queryClient.setQueryData(['todos'], ctx.previous),
+  onSettled: () => queryClient.invalidateQueries({ queryKey: ['todos'] }),
+});</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="tanstack">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">♾️</div>
+        <span class="card-title">useInfiniteQuery &amp; QueryClient API</span>
+        <span class="tag tag-core">Advanced</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Infinite scroll
+const { data, fetchNextPage, hasNextPage } = useInfiniteQuery({
+  queryKey: ['projects'],
+  queryFn: ({ pageParam }) => fetchProjects(pageParam),
+  initialPageParam: 1,
+  getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+});
+
+// Imperative cache control
+const qc = useQueryClient();
+qc.invalidateQueries({ queryKey: ['todos'] });  // mark stale → refetch
+qc.setQueryData(['todos'], newData);            // write to cache directly
+qc.prefetchQuery({ queryKey: ['todos'], queryFn: … }); // warm before navigate</code></pre>
+        <ul>
+          <li><strong>staleTime</strong> — fresh window, no refetch on focus/mount</li>
+          <li><strong>gcTime</strong> — how long unmounted cache survives (default 5 min)</li>
+          <li>Keep <code>gcTime</code> &gt;= <code>staleTime</code> or cache evicts before data is "fresh"</li>
         </ul>
       </div>
     </div>
@@ -2502,6 +2685,136 @@ setState(prev =&gt; prev.map(x =&gt; x.id === id ? { ...x, done: true } : x));</
 
 </div>
 
+
+<button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>TanStack Query</button>
+<div class="qa-grid">
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">1</span>
+      <span class="card-title">What is TanStack Query and what problem does it solve?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>TanStack Query is an <strong>async server-state management library</strong>. It solves fetching, caching, synchronizing, and updating server data — work painful to do manually with <code>useEffect</code> + <code>useState</code>.</p>
+      <ul>
+        <li>Automatic caching with configurable freshness (<code>staleTime</code>)</li>
+        <li>Background refetching without UI jank</li>
+        <li>Deduplication — parallel <code>useQuery</code> calls with same key share one request</li>
+        <li>Loading / error / success states out of the box</li>
+        <li>Optimistic updates with rollback</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">2</span>
+      <span class="card-title">staleTime vs gcTime — what's the difference?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>staleTime</strong> — how long data is fresh. No refetch on mount/focus within this window. Default: <code>0</code></li>
+        <li><strong>gcTime</strong> (was <code>cacheTime</code>) — how long inactive query data stays in memory before GC. Default: 5 min</li>
+      </ul>
+      <p>Keep <code>gcTime</code> &gt;= <code>staleTime</code> — otherwise cache evicts before data can ever be "fresh".</p>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">3</span>
+      <span class="card-title">How does request deduplication work?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Multiple components calling <code>useQuery</code> with the same key simultaneously → TanStack fires <strong>one</strong> request and shares the result. Automatic — no coordination needed. Biggest win over bare <code>useEffect</code>.</p>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">4</span>
+      <span class="card-title">isLoading vs isFetching — what's the difference?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>isLoading</strong> — no cache yet AND currently fetching. Show skeleton.</li>
+        <li><strong>isFetching</strong> — any in-flight request, including background refresh. Show subtle spinner.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">5</span>
+      <span class="card-title">TanStack Query vs Zustand — when to use each?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li><strong>TanStack Query</strong> — server state: data from APIs, needs caching, background refetch, invalidation after writes</li>
+        <li><strong>Zustand</strong> — client state: UI state (modal, theme, cart), no async fetch needed</li>
+        <li>They solve different problems — most production apps use both</li>
+        <li>Never store server data in Zustand — double source of truth, sync bugs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">6</span>
+      <span class="card-title">What is an optimistic update and when do you use it?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Update local cache immediately on <code>mutate</code> before server confirms. Roll back on error using snapshot saved in <code>onMutate</code>.</p>
+      <p>Use for: toggles, likes, reorders — where responsiveness matters and failures are rare. Avoid for: payments, inventory — complex business failures.</p>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">7</span>
+      <span class="card-title">How does query key design affect caching?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Each unique key = separate cache slot. Too broad → stale data for different params. Too narrow → cache misses, duplicate requests.</p>
+      <pre><code>queryKey: ['todos', userId]  // separate entry per user
+queryClient.invalidateQueries({ queryKey: ['todos'] }) // invalidates all todos/*</code></pre>
+      <p>Use a <strong>query key factory</strong> object to keep keys consistent across the codebase.</p>
+    </div>
+  </div>
+
+  <div class="card" data-qa-tag="tanstack">
+    <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+      <span class="q-num">8</span>
+      <span class="card-title">When would you NOT use TanStack Query?</span>
+      <span class="tag tag-tanstack">TanStack</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <ul>
+        <li>Pure client-only state — Zustand/useState suffices</li>
+        <li>Very simple app with 1-2 fetch calls</li>
+        <li>WebSocket-only real-time where you control the subscription lifecycle</li>
+        <li>Already using SWR and don't need extra features</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
   </div><!-- /qa-page -->
 </div><!-- /tab-qa -->
 
@@ -2796,659 +3109,70 @@ export async function requireAuth() {
     </div>
   </div>
 
+
+  <hr class="divider">
+  <p class="arch-section-title">TanStack Query — server state vs client state</p>
+  <div class="arch-intro">
+    TanStack Query handles <strong>server state</strong> — remote data that can be stale, needs caching and sync. Zustand handles <strong>client state</strong> — UI state with no server. They are not competitors; most production apps use both.
+  </div>
+
+  <div class="layer-stack">
+    <div class="layer">
+      <div class="layer-icon">🌐</div>
+      <div><div class="layer-name">Server state</div><div class="layer-desc">Persisted remotely. Can be stale. Shared with other users. Needs fetch, cache, sync, invalidation.</div></div>
+      <div class="layer-tools"><span class="layer-tool">TanStack Query</span><span class="layer-tool">SWR</span><span class="layer-tool">RTK Query</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">💻</div>
+      <div><div class="layer-name">Client state</div><div class="layer-desc">Lives only in the browser. Synchronous. You own mutation logic entirely.</div></div>
+      <div class="layer-tools"><span class="layer-tool">Zustand</span><span class="layer-tool">Redux</span><span class="layer-tool">useState/useReducer</span></div>
+    </div>
+  </div>
+
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">✅ Use TanStack Query when</div>
+      <ul>
+        <li>Data comes from an API/database</li>
+        <li>Multiple components need the same remote data</li>
+        <li>Need background refetch / polling</li>
+        <li>Cache invalidation after writes matters</li>
+        <li>Want loading/error states managed for you</li>
+        <li>Optimistic updates with auto-rollback</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">✅ Use Zustand when</div>
+      <ul>
+        <li>State is purely client-side (cart, theme, modal)</li>
+        <li>No async fetch needed</li>
+        <li>Cross-component sync of non-server data</li>
+        <li>Replacing prop drilling for app-global UI state</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">TanStack Query vs SWR</div>
+      <ul>
+        <li><strong>TanStack:</strong> mutations lifecycle, optimistic updates, infinite scroll, fine-grained cache control, DevTools</li>
+        <li><strong>SWR:</strong> simpler API, smaller bundle, GET-heavy apps, Vercel/Next.js ecosystem</li>
+        <li><strong>RTK Query:</strong> already using Redux Toolkit, want unified store</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">⚠️ Pitfalls</div>
+      <ul>
+        <li>Storing server data in Zustand — double source of truth</li>
+        <li><code>staleTime: 0</code> everywhere — excessive refetching on every focus</li>
+        <li>Missing <code>enabled</code> guard — fires with undefined param</li>
+        <li><code>gcTime &lt; staleTime</code> — cache evicts before data is "fresh"</li>
+      </ul>
+    </div>
+  </div>
+
 </div><!-- /arch-page -->
 </div><!-- /tab-arch -->
 
-<!-- ===== TANSTACK TAB ===== -->
-<div id="tab-tanstack" class="tab-panel" role="tabpanel">
-
-  <nav class="tab-nav" role="tablist" style="border-bottom:none;margin-bottom:0.5rem;">
-    <button class="tab-btn active" role="tab" id="ts-sub-cs-btn" onclick="switchTsSub('cs')">Cheatsheet</button>
-    <button class="tab-btn" role="tab" id="ts-sub-qa-btn" onclick="switchTsSub('qa')">Interview Q&amp;A</button>
-    <button class="tab-btn" role="tab" id="ts-sub-why-btn" onclick="switchTsSub('why')">Why TanStack?</button>
-  </nav>
-
-  <!-- ── CHEATSHEET ── -->
-  <div id="ts-cs" class="ts-subpanel">
-    <div class="filters">
-      <button class="btn" id="toggleAllTs">Collapse all</button>
-    </div>
-    <div class="search-wrap">
-      <input type="text" class="search-input" placeholder="🔍 Search — useQuery, mutations, cache, infinite…" oninput="tsSearch(this.value,'ts-cs')">
-    </div>
-    <main class="page">
-
-      <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Setup &amp; Core concepts</button>
-      <div class="grid">
-
-        <div class="card open" data-tag="setup">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#e6f1fb">📦</div>
-            <span class="card-title">Install &amp; QueryClientProvider</span>
-            <span class="tag tag-patterns">Setup</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>npm i @tanstack/react-query @tanstack/react-query-devtools</code></pre>
-            <pre><code>import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60,   // 1 min — fresh, no refetch
-      gcTime:    1000 * 60 * 5, // 5 min — cache kept after unmount
-      retry: 1,
-    },
-  },
-});
-
-function App() {
-  return (
-    &lt;QueryClientProvider client={queryClient}&gt;
-      &lt;YourRoutes /&gt;
-      &lt;ReactQueryDevtools initialIsOpen={false} /&gt;
-    &lt;/QueryClientProvider&gt;
-  );
-}</code></pre>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="query">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#e1f5ee">🔍</div>
-            <span class="card-title">useQuery — basic fetch</span>
-            <span class="tag tag-hooks">Query</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>const { data, isLoading, isError, error, isFetching, refetch } =
-  useQuery({
-    queryKey: ['todos', userId],   // cache key — array, be specific
-    queryFn: () => fetchTodos(userId),
-    staleTime: 30_000,             // override default per-query
-    enabled: !!userId,             // don't run until userId exists
-    select: (d) => d.items,        // transform/select before return
-    placeholderData: keepPreviousData, // no loading flash on pagination
-  });</code></pre>
-            <ul>
-              <li><strong>isLoading</strong> — no cached data yet, fetching now</li>
-              <li><strong>isFetching</strong> — any fetch in progress (including background refetch)</li>
-              <li><strong>isError</strong> — last fetch failed</li>
-              <li><strong>staleTime: Infinity</strong> → never auto-refetch (static reference data)</li>
-              <li><strong>enabled: false</strong> → manual fetch only, call <code>refetch()</code></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="query">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#e1f5ee">🗝️</div>
-            <span class="card-title">Query keys — cache fingerprint</span>
-            <span class="tag tag-hooks">Query</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <p>Query keys are serialized as JSON. Same structure = same cache entry.</p>
-            <pre><code>// Simple
-queryKey: ['todos']
-
-// With params — separate cache entry per userId
-queryKey: ['todos', userId]
-
-// Object params — object key order ignored (serialized stably)
-queryKey: ['todos', { status: 'active', page: 2 }]
-
-// Hierarchical invalidation
-queryClient.invalidateQueries({ queryKey: ['todos'] })
-// ↑ invalidates ALL: ['todos'], ['todos', 1], ['todos', { page: 2 }]</code></pre>
-            <ul>
-              <li>Co-locate keys in a <strong>queryKeys factory</strong> object to avoid string typos</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="mutation">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#faece7">✏️</div>
-            <span class="card-title">useMutation — create / update / delete</span>
-            <span class="tag tag-performance">Mutation</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>const mutation = useMutation({
-  mutationFn: (newTodo) => axios.post('/todos', newTodo),
-  onSuccess: (data, variables, context) => {
-    queryClient.invalidateQueries({ queryKey: ['todos'] });
-  },
-  onError: (err, variables, context) => {
-    toast.error(err.message);
-  },
-  onSettled: () => { /* runs on success OR error */ },
-});
-
-// In handler:
-mutation.mutate({ title: 'New todo' });
-// Or await:
-await mutation.mutateAsync({ title: 'New todo' });</code></pre>
-            <ul>
-              <li><strong>mutation.isPending</strong> — in-flight</li>
-              <li><strong>mutation.isSuccess / isError</strong> — last result</li>
-              <li>Mutations don't cache — they trigger cache invalidation</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="mutation">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#faece7">⚡</div>
-            <span class="card-title">Optimistic updates</span>
-            <span class="tag tag-performance">Mutation</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>const mutation = useMutation({
-  mutationFn: updateTodo,
-  onMutate: async (updatedTodo) => {
-    await queryClient.cancelQueries({ queryKey: ['todos'] });
-    const previous = queryClient.getQueryData(['todos']);
-    queryClient.setQueryData(['todos'], (old) =>
-      old.map(t => t.id === updatedTodo.id ? updatedTodo : t)
-    );
-    return { previous }; // context
-  },
-  onError: (_err, _vars, context) => {
-    queryClient.setQueryData(['todos'], context.previous); // rollback
-  },
-  onSettled: () => {
-    queryClient.invalidateQueries({ queryKey: ['todos'] }); // sync server
-  },
-});</code></pre>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="advanced">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#eeedfe">♾️</div>
-            <span class="card-title">useInfiniteQuery — pagination</span>
-            <span class="tag tag-core">Advanced</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-  useInfiniteQuery({
-    queryKey: ['projects'],
-    queryFn: ({ pageParam }) => fetchProjects(pageParam),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-  });
-
-// data.pages — array of page responses
-// data.pageParams — array of cursors used</code></pre>
-            <ul>
-              <li><code>hasNextPage</code> = <code>getNextPageParam</code> returned non-undefined</li>
-              <li>Call <code>fetchNextPage()</code> on scroll sentinel visibility</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="advanced">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#eeedfe">🔗</div>
-            <span class="card-title">Dependent &amp; parallel queries</span>
-            <span class="tag tag-core">Advanced</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>// Dependent — run B only after A resolves
-const { data: user } = useQuery({ queryKey: ['user'], queryFn: getUser });
-const { data: projects } = useQuery({
-  queryKey: ['projects', user?.id],
-  queryFn: () => getProjects(user.id),
-  enabled: !!user?.id,
-});
-
-// Parallel — just call useQuery twice (runs simultaneously)
-const usersQ    = useQuery({ queryKey: ['users'],    queryFn: getUsers });
-const projectsQ = useQuery({ queryKey: ['projects'], queryFn: getProjects });
-
-// Dynamic parallel — useQueries
-const results = useQueries({
-  queries: ids.map(id => ({ queryKey: ['item', id], queryFn: () => fetchItem(id) })),
-});</code></pre>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="setup">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#e6f1fb">🧰</div>
-            <span class="card-title">QueryClient imperative API</span>
-            <span class="tag tag-patterns">Setup</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>const qc = useQueryClient();
-
-qc.invalidateQueries({ queryKey: ['todos'] });        // mark stale → refetch
-qc.refetchQueries({ queryKey: ['todos'] });           // force immediate refetch
-qc.setQueryData(['todos'], newData);                  // write directly to cache
-qc.getQueryData(['todos']);                           // read from cache sync
-qc.prefetchQuery({ queryKey: ['todos'], queryFn: … }); // warm before navigate
-qc.cancelQueries({ queryKey: ['todos'] });            // abort in-flight</code></pre>
-          </div>
-        </div>
-
-        <div class="card open" data-tag="advanced">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <div class="card-icon" style="background:#fbeaf0">🔔</div>
-            <span class="card-title">Subscriptions &amp; background refetch</span>
-            <span class="tag tag-core">Advanced</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <ul>
-              <li><strong>refetchOnWindowFocus</strong> (default: true) — refetch when tab regains focus</li>
-              <li><strong>refetchOnReconnect</strong> (default: true) — refetch on network recovery</li>
-              <li><strong>refetchInterval: 5000</strong> — polling every 5 s</li>
-              <li><strong>staleTime</strong> controls whether a background refetch is triggered — data within staleTime won't trigger refetch even on focus</li>
-              <li><strong>gcTime</strong> (formerly cacheTime) — how long unused cache survives. After gcTime the cache is garbage collected</li>
-            </ul>
-          </div>
-        </div>
-
-      </div><!-- /grid -->
-    </main>
-  </div><!-- /ts-cs -->
-
-  <!-- ── Q&A ── -->
-  <div id="ts-qa" class="ts-subpanel" style="display:none">
-    <div class="qa-page">
-      <div class="search-wrap">
-        <input type="text" class="search-input" placeholder="🔍 Search TanStack Q&amp;A…" oninput="tsSearch(this.value,'ts-qa')">
-      </div>
-      <div class="chips">
-        <span class="chips-label">Quick:</span>
-        <button class="chip" onclick="tsChip('query',this,'ts-qa')">useQuery</button>
-        <button class="chip" onclick="tsChip('mutation',this,'ts-qa')">useMutation</button>
-        <button class="chip" onclick="tsChip('compare',this,'ts-qa')">vs Zustand</button>
-        <button class="chip" onclick="tsChip('advanced',this,'ts-qa')">Advanced</button>
-        <button class="chip" onclick="tsChip('setup',this,'ts-qa')">Setup</button>
-        <button class="chip" onclick="tsChip('error',this,'ts-qa')">Error handling</button>
-      </div>
-      <p class="no-results" id="noResultsTs" style="display:none">No matches.</p>
-
-      <div class="qa-grid">
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q1</span>
-            <span class="card-title">What is TanStack Query and what problem does it solve?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <p>TanStack Query (formerly React Query) is an <strong>async server-state management library</strong>. It solves the problem of fetching, caching, synchronizing, and updating server data in React apps — work that is painful to do manually with <code>useEffect</code> + <code>useState</code>.</p>
-            <ul>
-              <li>Automatic caching with configurable freshness (staleTime)</li>
-              <li>Background refetching without UI jank</li>
-              <li>Deduplication — parallel <code>useQuery</code> calls with same key share one request</li>
-              <li>Loading / error / success states out of the box</li>
-              <li>Optimistic updates with rollback</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q2</span>
-            <span class="card-title">What is staleTime vs gcTime (cacheTime)?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <ul>
-              <li><strong>staleTime</strong> — how long data is considered fresh. During this window TanStack Query won't refetch on mount/focus. Default: <code>0</code> (immediately stale)</li>
-              <li><strong>gcTime</strong> (v5+, was <code>cacheTime</code>) — how long inactive (unmounted) query data stays in memory before garbage collection. Default: <code>5 min</code></li>
-            </ul>
-            <p>Rule of thumb: bump <code>staleTime</code> for data that doesn't change often; keep <code>gcTime</code> &gt;= <code>staleTime</code> otherwise the cache is evicted before data can ever be "fresh".</p>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q3</span>
-            <span class="card-title">How does query key design affect caching?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <p>Every unique query key is a separate cache slot. Overly broad keys → stale data served for different params. Overly narrow keys → cache misses, duplicate requests.</p>
-            <pre><code>// Bad — all users share one cache entry
-queryKey: ['user']
-
-// Good — separate entry per id
-queryKey: ['user', userId]
-
-// Invalidate all user queries at once (hierarchical)
-queryClient.invalidateQueries({ queryKey: ['user'] })
-
-// Factory pattern keeps keys consistent
-const userKeys = {
-  all:    () =&gt; ['users'] as const,
-  detail: (id) =&gt; [...userKeys.all(), id] as const,
-  posts:  (id) =&gt; [...userKeys.detail(id), 'posts'] as const,
-};</code></pre>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q4</span>
-            <span class="card-title">How do you handle errors and retries?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>useQuery({
-  queryKey: ['todos'],
-  queryFn: fetchTodos,
-  retry: 3,                     // default — retries 3 times
-  retryDelay: attemptIndex =&gt; Math.min(1000 * 2 ** attemptIndex, 30_000),
-});</code></pre>
-            <ul>
-              <li><code>isError</code> + <code>error</code> in the return object — render error UI directly</li>
-              <li><code>throwOnError: true</code> — bubble to nearest React Error Boundary</li>
-              <li>Global error handler via <code>QueryCache onError</code>: log to Sentry, show toast</li>
-              <li>For mutations: <code>retry: false</code> is the default — usually don't retry writes</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q5</span>
-            <span class="card-title">What is an optimistic update and when do you use it?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <p>Optimistic update = update the local cache immediately on <code>mutate</code>, before server confirms. If server fails, roll back to the snapshot saved in <code>onMutate</code>.</p>
-            <p>Use when: UI responsiveness matters (like/toggle/reorder) and the operation rarely fails. Avoid when: the operation can fail for complex business reasons (payments, inventory).</p>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q6</span>
-            <span class="card-title">How does request deduplication work?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <p>If multiple components call <code>useQuery</code> with the same key simultaneously, TanStack Query fires <strong>one</strong> network request and shares the result across all subscribers. This happens automatically — no coordination code needed.</p>
-            <p>This is one of the biggest wins over bare <code>useEffect</code>: in a component tree with shared data fetching you get dedup for free.</p>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q7</span>
-            <span class="card-title">How do you prefetch data before a route navigates?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <pre><code>// In a loader (React Router / TanStack Router) or on hover
-await queryClient.prefetchQuery({
-  queryKey: ['post', id],
-  queryFn: () => fetchPost(id),
-  staleTime: 60_000,
-});
-// Component renders — cache is warm, no loading state shown</code></pre>
-            <ul>
-              <li>Pair with <code>staleTime</code> so the prefetched data isn't immediately discarded</li>
-              <li>TanStack Router has native loaders that integrate with TanStack Query</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q8</span>
-            <span class="card-title">isLoading vs isFetching — what's the difference?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <ul>
-              <li><strong>isLoading</strong> (<code>status === 'pending' &amp;&amp; fetchStatus === 'fetching'</code>) — no data in cache yet and currently fetching. Show skeleton.</li>
-              <li><strong>isFetching</strong> — any in-flight request, including background refresh with cached data present. Show spinner in corner, not skeleton.</li>
-            </ul>
-            <p>Pattern: use <code>isLoading</code> for full-page skeleton, <code>isFetching</code> for a subtle loading indicator.</p>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q9</span>
-            <span class="card-title">How does TanStack Query v5 differ from v4?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <ul>
-              <li><code>cacheTime</code> renamed to <code>gcTime</code></li>
-              <li><code>isLoading</code> split into <code>isLoading</code> + <code>isPending</code> — <code>isLoading</code> now requires active fetch</li>
-              <li><code>status: 'loading'</code> renamed to <code>status: 'pending'</code></li>
-              <li>Object-only params — no more positional overloads (<code>useQuery(key, fn, opts)</code>)</li>
-              <li><code>useInfiniteQuery</code> requires <code>initialPageParam</code></li>
-              <li>Smaller bundle, improved TypeScript inference</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card open">
-          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
-            <span class="q-num">Q10</span>
-            <span class="card-title">When would you NOT use TanStack Query?</span>
-            <span class="chevron">▼</span>
-          </div>
-          <div class="card-body">
-            <ul>
-              <li>Pure <strong>client-only state</strong> (modal open/close, theme, form state) — no server sync needed, Zustand/useState suffices</li>
-              <li>Very simple apps with 1-2 fetch calls where <code>useEffect</code> complexity is manageable</li>
-              <li>WebSocket-only real-time apps where you control the subscription lifecycle manually</li>
-              <li>When you already have SWR and don't need the extra features</li>
-            </ul>
-          </div>
-        </div>
-
-      </div><!-- /qa-grid -->
-    </div><!-- /qa-page -->
-  </div><!-- /ts-qa -->
-
-  <!-- ── WHY TANSTACK ── -->
-  <div id="ts-why" class="ts-subpanel" style="display:none">
-    <div class="arch-page">
-
-      <div class="arch-intro">
-        TanStack Query handles <strong>server state</strong> — data that lives on a server, can be stale, needs caching, and must be synchronized. Zustand handles <strong>client state</strong> — UI state, derived values, app-wide non-server data. They are not competitors; most production apps use both.
-      </div>
-
-      <p class="arch-section-title">Server state vs client state</p>
-      <div class="layer-stack">
-        <div class="layer">
-          <div class="layer-icon">🌐</div>
-          <div>
-            <div class="layer-name">Server state</div>
-            <div class="layer-desc">Persisted remotely. Can be stale. Shared with other users. Needs fetch, cache, sync, invalidation.</div>
-          </div>
-          <div class="layer-tools"><span class="layer-tool">TanStack Query</span><span class="layer-tool">SWR</span><span class="layer-tool">RTK Query</span></div>
-        </div>
-        <div class="layer">
-          <div class="layer-icon">💻</div>
-          <div>
-            <div class="layer-name">Client state</div>
-            <div class="layer-desc">Lives only in the browser. Synchronous. You own mutation logic entirely.</div>
-          </div>
-          <div class="layer-tools"><span class="layer-tool">Zustand</span><span class="layer-tool">Redux</span><span class="layer-tool">useState/useReducer</span></div>
-        </div>
-      </div>
-
-      <p class="arch-section-title">TanStack Query vs Zustand — decision table</p>
-      <div class="arch-cards">
-        <div class="arch-card">
-          <div class="arch-card-title">✅ Use TanStack Query when</div>
-          <ul>
-            <li>Data comes from an API/database</li>
-            <li>Multiple components need the same remote data</li>
-            <li>You need background refetch / polling</li>
-            <li>Cache invalidation after writes matters</li>
-            <li>You want loading/error states handled for you</li>
-            <li>Optimistic updates with auto-rollback</li>
-          </ul>
-        </div>
-        <div class="arch-card">
-          <div class="arch-card-title">✅ Use Zustand when</div>
-          <ul>
-            <li>State is purely client-side (cart, theme, modal, steps)</li>
-            <li>No async fetch needed</li>
-            <li>You need cross-component sync of non-server data</li>
-            <li>Replacing prop drilling for app-global UI state</li>
-            <li>State machine / complex derived state without server</li>
-          </ul>
-        </div>
-        <div class="arch-card">
-          <div class="arch-card-title">🔀 Use both together</div>
-          <ul>
-            <li>TanStack Query fetches &amp; caches user profile</li>
-            <li>Zustand holds sidebar collapsed state</li>
-            <li>TanStack Query loads product list</li>
-            <li>Zustand manages shopping cart (client-only until checkout)</li>
-            <li>No duplication — they solve different problems</li>
-          </ul>
-        </div>
-      </div>
-
-      <p class="arch-section-title">TanStack Query vs raw useEffect + useState</p>
-      <div class="arch-cards">
-        <div class="arch-card">
-          <div class="arch-card-title">❌ Manual fetch (pain points)</div>
-          <pre><code>useEffect(() =&gt; {
-  setLoading(true);
-  fetch('/api/todos')
-    .then(r =&gt; r.json())
-    .then(setData)
-    .catch(setError)
-    .finally(() =&gt; setLoading(false));
-}, [userId]); // re-run? dedup? cache?</code></pre>
-          <ul>
-            <li>No deduplication — 3 components = 3 requests</li>
-            <li>No cache — every mount triggers a fetch</li>
-            <li>Race conditions if userId changes fast</li>
-            <li>No background refetch</li>
-            <li>You write all loading/error boilerplate</li>
-          </ul>
-        </div>
-        <div class="arch-card">
-          <div class="arch-card-title">✅ TanStack Query</div>
-          <pre><code>const { data, isLoading, isError } = useQuery({
-  queryKey: ['todos', userId],
-  queryFn: () => fetchTodos(userId),
-});</code></pre>
-          <ul>
-            <li>3 components → 1 request, shared result</li>
-            <li>Cached — instant on revisit within staleTime</li>
-            <li>Stale-while-revalidate by default</li>
-            <li>Auto retry on network error</li>
-            <li>DevTools for cache inspection</li>
-          </ul>
-        </div>
-      </div>
-
-      <p class="arch-section-title">TanStack Query vs SWR</p>
-      <div class="arch-cards">
-        <div class="arch-card">
-          <div class="arch-card-title">TanStack Query — choose when</div>
-          <ul>
-            <li>Need mutations with <code>onSuccess</code>/<code>onError</code> lifecycle</li>
-            <li>Need optimistic updates with rollback</li>
-            <li>Need <code>useInfiniteQuery</code> cursor/page pagination</li>
-            <li>Need fine-grained cache control (setQueryData, prefetch)</li>
-            <li>Larger team — query key factories, DevTools, TypeScript inference</li>
-          </ul>
-        </div>
-        <div class="arch-card">
-          <div class="arch-card-title">SWR — choose when</div>
-          <ul>
-            <li>Simple GET-heavy app, minimal mutations</li>
-            <li>Already in Vercel / Next.js ecosystem (same team)</li>
-            <li>Smaller bundle size priority</li>
-            <li>Simpler API surface preferred</li>
-          </ul>
-        </div>
-        <div class="arch-card">
-          <div class="arch-card-title">RTK Query — choose when</div>
-          <ul>
-            <li>Already using Redux Toolkit</li>
-            <li>Want queries &amp; global client state in one store</li>
-            <li>REST + normalized entity caching needed</li>
-          </ul>
-        </div>
-      </div>
-
-      <p class="arch-section-title">Common pitfalls</p>
-      <div class="arch-cards">
-        <div class="arch-card">
-          <div class="arch-card-title">⚠️ Pitfalls to avoid</div>
-          <ul>
-            <li><strong>Storing server data in Zustand</strong> — double source of truth, sync bugs</li>
-            <li><strong>staleTime: 0 everywhere</strong> — excessive refetching on every focus/mount</li>
-            <li><strong>Unstable queryFn refs</strong> — always define outside render or stable deps</li>
-            <li><strong>Missing enabled guard</strong> — query fires with undefined param, bad API call</li>
-            <li><strong>Mutating cache directly</strong> — always use <code>setQueryData</code> with a new reference</li>
-            <li><strong>gcTime &lt; staleTime</strong> — cache evicted before data can be "fresh"</li>
-          </ul>
-        </div>
-      </div>
-
-    </div><!-- /arch-page -->
-  </div><!-- /ts-why -->
-
-</div><!-- /tab-tanstack -->
-
 <script>
-  function switchTsSub(id) {
-    ['cs','qa','why'].forEach(s => {
-      const panel = document.getElementById('ts-' + s);
-      const btn   = document.getElementById('ts-sub-' + s + '-btn');
-      if (panel) panel.style.display = s === id ? '' : 'none';
-      if (btn)   { btn.classList.toggle('active', s === id); btn.setAttribute('aria-selected', s === id); }
-    });
-  }
-
-  function tsSearch(val, panelId) {
-    const q = val.toLowerCase().trim();
-    const panel = document.getElementById(panelId);
-    if (!panel) return;
-    panel.querySelectorAll('.card').forEach(c => {
-      const text = c.textContent.toLowerCase();
-      c.style.display = (!q || text.includes(q)) ? '' : 'none';
-    });
-  }
-
-  function tsChip(kw, el, panelId) {
-    const active = el.classList.contains('active');
-    document.querySelectorAll('#' + panelId + ' .chip').forEach(c => c.classList.remove('active'));
-    const panel = document.getElementById(panelId);
-    if (active) {
-      panel.querySelectorAll('.card').forEach(c => c.style.display = '');
-    } else {
-      el.classList.add('active');
-      panel.querySelectorAll('.card').forEach(c => {
-        const match = (c.dataset.kw || '').split(' ').includes(kw) ||
-                      c.textContent.toLowerCase().includes(kw);
-        c.style.display = match ? '' : 'none';
-      });
-    }
-    const noR = document.getElementById('noResultsTs');
-    if (noR) {
-      const any = panel.querySelectorAll('.card:not([style*="none"])').length > 0;
-      noR.style.display = any ? 'none' : '';
-    }
-  }
-
   function switchTab(id) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
@@ -3655,28 +3379,6 @@ await queryClient.prefetchQuery({
     });
   });
 
-  // TanStack Q&A keyword chips
-  const TS_KEYWORDS = {
-    query:      /\bquery\b|usequery|querykey|queryfn|staleTime|gcTime|cache|fetch|invalidate|prefetch/,
-    mutation:   /\bmutation\b|usemutation|mutate|onSuccess|onError|onSettled|optimistic/,
-    devtools:   /devtools|debug/,
-    compare:    /zustand|redux|vs\b|compare|differ|choose|when to use|tradeoff|server state|client state/,
-    setup:      /setup|install|provider|queryclient|queryClientProvider|config|option/,
-    advanced:   /infinite|paginate|dependent|parallel|suspense|select|placeholder|keepPreviousData|enabled/,
-    error:      /error|retry|fallback|boundary|onError/
-  };
-
-  document.querySelectorAll('#tab-tanstack .qa-grid .card').forEach(card => {
-    const title = card.querySelector('.card-title').textContent.toLowerCase();
-    const body  = card.querySelector('.card-body').textContent.toLowerCase();
-    card.dataset.kw = Object.keys(TS_KEYWORDS).filter(k => {
-      if (TS_KEYWORDS[k].test(title)) return true;
-      const hits = body.match(new RegExp(TS_KEYWORDS[k].source, 'g'));
-      return hits && hits.length >= 2;
-    }).join(' ');
-  });
-
-  bindToggleAll('toggleAllTs', 'tab-tanstack');
 </script>
 
 </body>
