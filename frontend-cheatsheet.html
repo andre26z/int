@@ -594,7 +594,7 @@
 <div class="mig-page">
 
   <div class="mig-intro">
-    <strong>Strangler Fig pattern</strong> — incrementally replace a legacy codebase by routing new functionality to a new system while the old one stays live. Named after the strangler fig tree that grows around a host tree, eventually replacing it. <strong>Key principle:</strong> the legacy app never goes down; you migrate surface by surface until the old system can be deleted.
+    <strong>Strangler Fig pattern</strong> — incrementally replace a legacy codebase by routing new functionality to a new system while the old one stays live. Named after the strangler fig tree that grows around a host tree, eventually replacing it. <strong>Key principle:</strong> the legacy app never goes down; you migrate surface by surface until the old system can be deleted <strong>The key discipline is: never break existing clients, never do a big cutover, always have a rollback path. Each rerouted endpoint is a small, independent win</strong>.
   </div>
 
   <div class="mig-section-title">Core concept</div>
