@@ -275,7 +275,7 @@
   .qa-page { max-width: 900px; margin: 0 auto; }
   .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
-  .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+  .card-body pre { margin-top: 0.75rem; background: #2e2e2c; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: #f0f0ee; }
   .card-body pre code { background: none; padding: 0; }
   /* search + chips */
   .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
@@ -287,7 +287,7 @@
   .qa-page .chips { max-width: 900px; }
   .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
   .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
-  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip:hover { border-color: var(--border-hover); background: #4a4a48; color: #f0f0ee; }
   .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
   .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
   /* Architecture tab */
@@ -309,10 +309,9 @@
   .arch-card ul { padding-left: 1rem; display: flex; flex-direction: column; gap: 4px; }
   .arch-card li { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
   .arch-card strong { font-weight: 600; color: var(--text); }
-  .arch-card code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
-  .arch-card pre { margin-top: 0.6rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; overflow-x: auto; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; line-height: 1.55; color: var(--text); }
+  .arch-card code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; background: #2e2e2c; padding: 1px 5px; border-radius: 4px; color: #f0f0ee; }
+  .arch-card pre { margin-top: 0.6rem; background: #2e2e2c; border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; overflow-x: auto; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; line-height: 1.55; color: #f0f0ee; }
   .arch-card pre code { background: none; padding: 0; }
-  @media (prefers-color-scheme: dark) { .arch-card code, .arch-card pre { background: #2a2a28; } }
   .tip-row { display: flex; gap: 8px; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.75rem; }
   .tip-row.info  { background: var(--accent-blue-bg); color: var(--accent-blue-text); border: 1px solid #aac9ed; }
   .tip-row.warn  { background: var(--accent-amber-bg); color: var(--accent-amber-text); border: 1px solid #e8c87a; }
@@ -3449,7 +3448,6 @@ await queryClient.prefetchQuery({
       noR.style.display = any ? 'none' : '';
     }
   }
-</script>
 
   function switchTab(id) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
