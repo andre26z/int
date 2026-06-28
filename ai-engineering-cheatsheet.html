@@ -346,6 +346,7 @@
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-build" onclick="switchTab('build')">Build Guide</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-eval" onclick="switchTab('eval')">Model Eval</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -2818,6 +2819,153 @@ chain.invoke("What does the doc say about X?")</code></pre>
 
 </div><!-- /build-page -->
 </div><!-- /tab-build -->
+
+<div id="tab-eval" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:0.25rem">Model Evaluation</h2>
+  <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:2rem">Frameworks, metrics, and workflows for evaluating LLM quality in production and research settings.</p>
+
+  <!-- MAIN APPROACHES -->
+  <h3 style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:1rem">Main Approaches</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-bottom:2rem">
+
+    <div style="border:1px solid var(--border);border-radius:10px;padding:1.25rem;background:var(--surface)">
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem">
+        <span style="font-size:1.4rem">🤖</span>
+        <strong style="font-size:0.95rem">LLM-as-a-Judge</strong>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin:0 0 0.75rem">Use an advanced model (like GPT-4 or Claude 3) to evaluate outputs from a smaller model, measuring factors like alignment, hallucination, and relevance.</p>
+      <ul style="font-size:0.82rem;color:var(--text-muted);margin:0;padding-left:1.2rem;line-height:1.8">
+        <li><strong>Pointwise:</strong> score each output independently (1–5 rubric)</li>
+        <li><strong>Pairwise:</strong> compare output A vs B, judge picks winner</li>
+        <li><strong>Reference-based:</strong> judge compares against gold answer</li>
+        <li><strong>Bias risks:</strong> position bias, verbosity bias, self-preference</li>
+      </ul>
+    </div>
+
+    <div style="border:1px solid var(--border);border-radius:10px;padding:1.25rem;background:var(--surface)">
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem">
+        <span style="font-size:1.4rem">👥</span>
+        <strong style="font-size:0.95rem">Human Evaluation</strong>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin:0 0 0.75rem">Expert review through rubric-based scoring, side-by-side (A/B) comparisons, or spot checks on production traffic.</p>
+      <ul style="font-size:0.82rem;color:var(--text-muted);margin:0;padding-left:1.2rem;line-height:1.8">
+        <li><strong>Rubric scoring:</strong> rate on fluency, accuracy, safety</li>
+        <li><strong>A/B side-by-side:</strong> blind comparison between model versions</li>
+        <li><strong>Spot checks:</strong> random sample review on prod traffic</li>
+        <li><strong>Gold datasets:</strong> annotator-agreed reference set for regression</li>
+      </ul>
+    </div>
+
+    <div style="border:1px solid var(--border);border-radius:10px;padding:1.25rem;background:var(--surface)">
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem">
+        <span style="font-size:1.4rem">🔗</span>
+        <strong style="font-size:0.95rem">Agent &amp; RAG Testing</strong>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin:0 0 0.75rem">Evaluate multi-step workflows, logical reasoning, and instruction-following using realistic scenario benchmarks.</p>
+      <ul style="font-size:0.82rem;color:var(--text-muted);margin:0;padding-left:1.2rem;line-height:1.8">
+        <li><strong>Trajectory eval:</strong> score each tool call step, not just final answer</li>
+        <li><strong>RAG triad:</strong> context relevance, groundedness, answer relevance</li>
+        <li><strong>Task completion rate:</strong> did agent finish the goal?</li>
+        <li><strong>Hallucination rate:</strong> claims not supported by retrieved context</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- METRICS -->
+  <h3 style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:1rem">Key Metrics</h3>
+  <table class="decision-table" style="margin-bottom:2rem">
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>What it measures</th>
+        <th>When to use</th>
+        <th>Tool / framework</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>BLEU / ROUGE</strong></td><td>N-gram overlap with reference text</td><td>Translation, summarization</td><td>sacrebleu, rouge-score</td></tr>
+      <tr><td><strong>BERTScore</strong></td><td>Semantic similarity via embeddings</td><td>When surface wording varies</td><td>bert-score lib</td></tr>
+      <tr><td><strong>Faithfulness</strong></td><td>Output grounded in source context</td><td>RAG, summarization</td><td>RAGAS, TruLens</td></tr>
+      <tr><td><strong>Context Recall</strong></td><td>How much ground truth is in retrieved docs</td><td>RAG retrieval quality</td><td>RAGAS</td></tr>
+      <tr><td><strong>LLM Score (1–5)</strong></td><td>Rubric-based quality via judge model</td><td>Open-ended generation</td><td>OpenAI Evals, Braintrust</td></tr>
+      <tr><td><strong>Win Rate</strong></td><td>% of pairwise comparisons won</td><td>Model A/B comparison</td><td>Chatbot Arena, custom</td></tr>
+      <tr><td><strong>Task Success Rate</strong></td><td>Did agent complete the goal?</td><td>Agentic workflows</td><td>AgentBench, custom traces</td></tr>
+      <tr><td><strong>Hallucination Rate</strong></td><td>Factual errors per N outputs</td><td>QA, knowledge tasks</td><td>FactScore, TruLens</td></tr>
+    </tbody>
+  </table>
+
+  <!-- FRAMEWORKS -->
+  <h3 style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:1rem">Eval Frameworks &amp; Platforms</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.75rem;margin-bottom:2rem">
+
+    <div style="border:1px solid var(--border);border-radius:8px;padding:1rem;background:var(--surface)">
+      <strong style="font-size:0.88rem">RAGAS</strong>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0.4rem 0 0;line-height:1.5">RAG-specific metrics: faithfulness, context precision/recall, answer relevancy. Automated, no human needed.</p>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:1rem;background:var(--surface)">
+      <strong style="font-size:0.88rem">TruLens</strong>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0.4rem 0 0;line-height:1.5">Tracks LLM app feedback functions (groundedness, relevance) + feedback logging UI. Works with LangChain/LlamaIndex.</p>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:1rem;background:var(--surface)">
+      <strong style="font-size:0.88rem">Braintrust</strong>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0.4rem 0 0;line-height:1.5">Eval platform with dataset management, LLM-as-judge scoring, experiment tracking, and prompt versioning.</p>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:1rem;background:var(--surface)">
+      <strong style="font-size:0.88rem">OpenAI Evals</strong>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0.4rem 0 0;line-height:1.5">Open-source eval registry. Define tasks as YAML/JSON, run model against gold data, log pass/fail.</p>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:1rem;background:var(--surface)">
+      <strong style="font-size:0.88rem">LangSmith</strong>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0.4rem 0 0;line-height:1.5">Tracing + eval for LangChain apps. Annotate runs, create datasets from traces, run evaluators.</p>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:1rem;background:var(--surface)">
+      <strong style="font-size:0.88rem">Chatbot Arena / LMSYS</strong>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0.4rem 0 0;line-height:1.5">Human pairwise blind battles → Elo-ranked leaderboard. Gold standard for open-ended chat quality.</p>
+    </div>
+
+  </div>
+
+  <!-- PIPELINE -->
+  <h3 style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:1rem">Eval Pipeline (CI/CD for LLMs)</h3>
+  <div style="border:1px solid var(--border);border-radius:10px;padding:1.25rem;background:var(--surface);margin-bottom:2rem">
+    <ol style="font-size:0.85rem;color:var(--text-muted);line-height:2;margin:0;padding-left:1.2rem">
+      <li><strong>Define task:</strong> clear input/output spec + what "correct" means</li>
+      <li><strong>Build dataset:</strong> golden examples (human-annotated or prod samples), edge cases, adversarials</li>
+      <li><strong>Run evals:</strong> automated (LLM-judge / metrics) + periodic human review</li>
+      <li><strong>Track regressions:</strong> gate model updates on eval pass rate ≥ baseline</li>
+      <li><strong>Log everything:</strong> store inputs, outputs, scores — enables forensics and dataset growth</li>
+      <li><strong>Iterate prompts/model:</strong> use failures as fine-tune or few-shot examples</li>
+    </ol>
+  </div>
+
+  <!-- COMMON PITFALLS -->
+  <h3 style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:1rem">Common Pitfalls</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0.75rem">
+    <div style="border-left:3px solid #f87171;padding:0.75rem 1rem;background:var(--surface);border-radius:0 8px 8px 0;font-size:0.83rem;color:var(--text-muted);line-height:1.6">
+      <strong style="color:var(--text)">Eval set contamination</strong> — test data leaked into training. Use held-out splits and versioned datasets.
+    </div>
+    <div style="border-left:3px solid #f87171;padding:0.75rem 1rem;background:var(--surface);border-radius:0 8px 8px 0;font-size:0.83rem;color:var(--text-muted);line-height:1.6">
+      <strong style="color:var(--text)">Metric gaming</strong> — model learns to maximize BLEU/ROUGE without actual quality gain. Always pair automated metrics with human spot checks.
+    </div>
+    <div style="border-left:3px solid #f87171;padding:0.75rem 1rem;background:var(--surface);border-radius:0 8px 8px 0;font-size:0.83rem;color:var(--text-muted);line-height:1.6">
+      <strong style="color:var(--text)">LLM judge self-preference</strong> — GPT-4 scores GPT-4 outputs higher. Use a neutral judge or multi-judge ensemble.
+    </div>
+    <div style="border-left:3px solid #f87171;padding:0.75rem 1rem;background:var(--surface);border-radius:0 8px 8px 0;font-size:0.83rem;color:var(--text-muted);line-height:1.6">
+      <strong style="color:var(--text)">Dataset too small</strong> — &lt;100 samples gives noisy signal. Aim for 500+ per task category for reliable scores.
+    </div>
+    <div style="border-left:3px solid #f87171;padding:0.75rem 1rem;background:var(--surface);border-radius:0 8px 8px 0;font-size:0.83rem;color:var(--text-muted);line-height:1.6">
+      <strong style="color:var(--text)">Evaluating wrong thing</strong> — measuring grammar instead of factual accuracy. Define eval criteria before building the dataset.
+    </div>
+    <div style="border-left:3px solid #f87171;padding:0.75rem 1rem;background:var(--surface);border-radius:0 8px 8px 0;font-size:0.83rem;color:var(--text-muted);line-height:1.6">
+      <strong style="color:var(--text)">Position bias in pairwise</strong> — judges prefer the first option ~60% of the time. Randomize A/B order and average scores.
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-eval -->
 
 <script>
   function switchTab(id) {

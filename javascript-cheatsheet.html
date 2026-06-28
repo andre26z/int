@@ -276,6 +276,7 @@
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-traps" onclick="switchTab('traps')">JS Traps</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -2328,6 +2329,385 @@ ctrl.abort(); // rejects with AbortError</code></pre>
 
   </div><!-- /qa-page -->
 </div><!-- /tab-qa -->
+
+<div id="tab-traps" class="tab-panel" role="tabpanel">
+<div style="max-width:1200px;margin:0 auto;padding:1.5rem 1rem">
+
+  <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:0.25rem">JavaScript Traps</h2>
+  <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:2rem">Common JS gotchas — hoisting, async ordering, coercion, scoping. Each card shows the trap + what actually happens.</p>
+
+  <style>
+    .trap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-bottom: 1.75rem; }
+    @media (max-width: 700px) { .trap-grid { grid-template-columns: 1fr; } }
+    .trap-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; background: var(--surface); }
+    .trap-card h4 { font-size: 0.92rem; font-weight: 700; margin: 0 0 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .trap-card p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; margin: 0 0 0.75rem; }
+    .trap-code { background: #1e1e1e; color: #d4d4d4; border-radius: 7px; padding: 0.85rem 1rem; font-family: 'Fira Code', 'Cascadia Code', monospace; font-size: 0.78rem; line-height: 1.7; overflow-x: auto; margin: 0; white-space: pre; }
+    .trap-label { display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 4px; }
+    .trap-label-warn { background: #fef3c7; color: #92400e; }
+    .trap-label-danger { background: #fee2e2; color: #991b1b; }
+    .trap-section-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-faint); margin: 0 0 0.75rem; }
+    .trap-result { font-size: 0.78rem; color: #f87171; margin-top: 0.5rem; font-family: monospace; }
+    .trap-explain { font-size: 0.78rem; color: #4ade80; margin-top: 0.25rem; font-family: monospace; }
+  </style>
+
+  <!-- HOISTING -->
+  <p class="trap-section-title">Hoisting</p>
+  <div class="trap-grid">
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> var hoisting — undefined, not ReferenceError</h4>
+      <p><code>var</code> declarations are hoisted to the top of the function and initialized to <code>undefined</code>. Accessing before the assignment gives <code>undefined</code>, not an error.</p>
+      <pre class="trap-code">console.log(x); // ❓ what logs?
+var x = 5;
+console.log(x);
+
+// JS sees it as:
+var x;          // hoisted, x = undefined
+console.log(x); // undefined  ← TRAP
+x = 5;
+console.log(x); // 5</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> Function declaration vs expression hoisting</h4>
+      <p>Function <em>declarations</em> are fully hoisted (callable before defined). Function <em>expressions</em> assigned to <code>var</code> are only hoisted as <code>undefined</code>.</p>
+      <pre class="trap-code">hello();  // ✅ "Hello!" — declaration hoisted
+bye();    // ❌ TypeError: bye is not a function
+
+function hello() { console.log("Hello!"); }
+var bye = function() { console.log("Bye!"); };
+
+// bye is hoisted as `var bye = undefined`
+// calling undefined() → TypeError</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> let / const — Temporal Dead Zone (TDZ)</h4>
+      <p><code>let</code> and <code>const</code> are hoisted but NOT initialized. Accessing them before declaration throws a <code>ReferenceError</code>, not <code>undefined</code>.</p>
+      <pre class="trap-code">console.log(a); // ❌ ReferenceError: Cannot access 'a'
+                 //    before initialization
+let a = 10;
+
+// Contrast with var:
+console.log(b); // ✅ undefined  ← confusing, not an error
+var b = 10;</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> var in for-loop leaks to function scope</h4>
+      <p><code>var</code> has no block scope — it leaks out of <code>for</code> / <code>if</code> blocks into the enclosing function (or global).</p>
+      <pre class="trap-code">for (var i = 0; i < 3; i++) {
+  // ...
+}
+console.log(i); // 3  ← leaked!
+
+// Fix: use let
+for (let j = 0; j < 3; j++) {}
+console.log(j); // ❌ ReferenceError — block-scoped</pre>
+    </div>
+
+  </div>
+
+  <!-- CLOSURES + ASYNC -->
+  <p class="trap-section-title">Closures &amp; Async Traps</p>
+  <div class="trap-grid">
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> setTimeout with var — all print the same value</h4>
+      <p>Classic closure trap. All callbacks share the same <code>i</code> variable (one binding). By the time they fire, the loop is done.</p>
+      <pre class="trap-code">for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+// Logs: 3, 3, 3  ← NOT 0, 1, 2
+
+// Fix 1: use let (new binding per iteration)
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+// Logs: 0, 1, 2  ✅
+
+// Fix 2: IIFE to capture value
+for (var i = 0; i < 3; i++) {
+  (function(n) {
+    setTimeout(() => console.log(n), 0);
+  })(i);
+}</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> What logs first? — Event loop order</h4>
+      <p>Microtasks (Promises) drain before macrotasks (setTimeout). Know the queue order.</p>
+      <pre class="trap-code">console.log('1');
+
+setTimeout(() => console.log('2'), 0);
+
+Promise.resolve().then(() => console.log('3'));
+
+console.log('4');
+
+// Output order:
+// 1  ← sync
+// 4  ← sync
+// 3  ← microtask (Promise.then)
+// 2  ← macrotask (setTimeout)
+
+// Rule: sync → microtasks → macrotasks</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> async/await — forgotten await</h4>
+      <p>Forgetting <code>await</code> means you get a Promise object, not the resolved value. No error thrown — silent trap.</p>
+      <pre class="trap-code">async function getData() {
+  return 42;
+}
+
+async function main() {
+  const a = getData();     // ❌ forgot await
+  console.log(a);          // Promise { 42 }
+  console.log(a + 1);      // "Promise { 42 }1" ← string concat!
+
+  const b = await getData(); // ✅
+  console.log(b);            // 42
+  console.log(b + 1);        // 43
+}</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> Promise.all fails fast — one rejection kills all</h4>
+      <p><code>Promise.all</code> rejects as soon as any promise rejects. Other pending promises still run but results are discarded.</p>
+      <pre class="trap-code">const p1 = Promise.resolve('ok');
+const p2 = Promise.reject('boom');
+const p3 = Promise.resolve('also ok');
+
+Promise.all([p1, p2, p3])
+  .then(r => console.log(r))    // never runs
+  .catch(e => console.log(e));  // 'boom'
+
+// Fix: use Promise.allSettled to get all results
+Promise.allSettled([p1, p2, p3])
+  .then(results => console.log(results));
+// [{status:'fulfilled', value:'ok'},
+//  {status:'rejected',  reason:'boom'},
+//  {status:'fulfilled', value:'also ok'}]</pre>
+    </div>
+
+  </div>
+
+  <!-- TYPE COERCION -->
+  <p class="trap-section-title">Type Coercion</p>
+  <div class="trap-grid">
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> == vs === coercion surprises</h4>
+      <p><code>==</code> coerces types before comparing. Results are often counterintuitive. Always use <code>===</code>.</p>
+      <pre class="trap-code">0 == false          // true  ← coercion
+0 === false         // false ✅
+
+'' == false         // true
+'' === false        // false
+
+null == undefined   // true  ← special rule
+null === undefined  // false
+
+[] == false         // true  ([] → '' → 0 → false)
+[] === false        // false
+
+'' == 0             // true  ('' → 0)
+'0' == 0            // true
+'0' == false        // true
+'' == false         // true
+'' == '0'           // false ← both strings, no coerce</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> + operator — addition or concatenation?</h4>
+      <p><code>+</code> prefers string concatenation when any operand is a string. All other operators coerce to numbers.</p>
+      <pre class="trap-code">'5' + 3       // '53'  ← string concat
+'5' - 3       // 2    ← numeric (- forces number)
+'5' * '2'     // 10   ← numeric
++ '5'         // 5    ← unary + converts to number
++ ''          // 0
++ null        // 0
++ undefined   // NaN
++ true        // 1
++ []          // 0    ([] → '' → 0)
++ {}          // NaN  ({} → '[object Object]' → NaN)
+
+// Gotcha with arrays:
+[] + []       // ''
+[] + {}       // '[object Object]'
+{} + []       // 0  (in statement ctx, {} = empty block)</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> NaN is not equal to itself</h4>
+      <p><code>NaN !== NaN</code> — the only value in JS not equal to itself. Use <code>Number.isNaN()</code>, not <code>isNaN()</code>.</p>
+      <pre class="trap-code">NaN === NaN          // false  ← unique!
+NaN == NaN           // false
+
+isNaN('hello')       // true   ← TRAP: coerces first
+isNaN(undefined)     // true   ← also a trap
+Number.isNaN('hello')// false  ✅ no coercion
+Number.isNaN(NaN)    // true   ✅
+
+// Safe NaN check:
+const x = NaN;
+x !== x              // true  ← old trick
+Number.isNaN(x)      // true  ✅ preferred</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> typeof null === 'object'</h4>
+      <p>Historical bug in JS that can never be fixed (breaking change). <code>null</code> is not an object.</p>
+      <pre class="trap-code">typeof null        // 'object'  ← bug, not a feature
+typeof undefined   // 'undefined'
+typeof []          // 'object'   ← arrays are objects
+typeof {}          // 'object'
+typeof function(){}// 'function'
+typeof NaN         // 'number'   ← another surprise
+
+// Proper null check:
+value === null     // ✅
+
+// Array check:
+Array.isArray([])  // ✅ true
+[] instanceof Array// ✅ true (but fails cross-frame)</pre>
+    </div>
+
+  </div>
+
+  <!-- THIS BINDING -->
+  <p class="trap-section-title">this Binding</p>
+  <div class="trap-grid">
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> Lost this in callbacks</h4>
+      <p>Passing a method as a callback loses its <code>this</code> context — it runs as a plain function call.</p>
+      <pre class="trap-code">const obj = {
+  name: 'Alice',
+  greet() { console.log(this.name); }
+};
+
+obj.greet();                   // 'Alice' ✅
+
+const fn = obj.greet;
+fn();                          // undefined ❌ (or error strict mode)
+
+setTimeout(obj.greet, 100);    // undefined ❌
+
+// Fixes:
+setTimeout(() => obj.greet(), 100);     // ✅ arrow wraps
+setTimeout(obj.greet.bind(obj), 100);   // ✅ bind
+const bound = obj.greet.bind(obj);      // ✅</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> Arrow functions don't have their own this</h4>
+      <p>Arrow functions capture <code>this</code> from enclosing lexical scope. They cannot be used as methods that need their own <code>this</code>.</p>
+      <pre class="trap-code">const obj = {
+  name: 'Bob',
+  // ❌ arrow as method — this = outer (window/undefined)
+  greet: () => console.log(this.name),
+
+  // ✅ regular method — this = obj
+  hello() { console.log(this.name); },
+
+  // ✅ arrow inside method — captures method's this
+  delayed() {
+    setTimeout(() => console.log(this.name), 100);
+  }
+};
+
+obj.greet();    // undefined ❌
+obj.hello();    // 'Bob' ✅
+obj.delayed();  // 'Bob' ✅</pre>
+    </div>
+
+  </div>
+
+  <!-- OBJECT / ARRAY TRAPS -->
+  <p class="trap-section-title">Objects &amp; Arrays</p>
+  <div class="trap-grid">
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> Object reference equality</h4>
+      <p>Objects and arrays compare by reference, not value. Two identical-looking objects are never <code>===</code>.</p>
+      <pre class="trap-code">const a = { x: 1 };
+const b = { x: 1 };
+a === b  // false ← different references
+
+const c = a;
+c === a  // true  ← same reference
+
+// Array same trap:
+[1,2,3] === [1,2,3]  // false
+
+// Shallow equal check:
+JSON.stringify(a) === JSON.stringify(b)  // true (simple cases)
+// Or: structuredClone(a) for deep copy</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> const doesn't freeze objects</h4>
+      <p><code>const</code> prevents reassignment of the binding, but the object itself is still mutable.</p>
+      <pre class="trap-code">const obj = { x: 1 };
+obj.x = 99;        // ✅ works — mutating, not reassigning
+obj.y = 'new';     // ✅ adding properties also works
+
+obj = { x: 2 };   // ❌ TypeError: Assignment to constant
+
+// To truly freeze:
+const frozen = Object.freeze({ x: 1 });
+frozen.x = 99;     // silently fails (or throws strict mode)
+console.log(frozen.x); // 1 — unchanged
+
+// Note: Object.freeze is shallow only
+const nested = Object.freeze({ a: { b: 1 } });
+nested.a.b = 99;   // ✅ works — nested not frozen!</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-danger">Trap</span> Array sort is lexicographic by default</h4>
+      <p><code>Array.prototype.sort()</code> converts elements to strings and sorts by UTF-16 code unit. No comparator = wrong for numbers.</p>
+      <pre class="trap-code">[10, 9, 2, 1, 100].sort()
+// [1, 10, 100, 2, 9]  ← lexicographic, WRONG
+
+// Fix: provide comparator
+[10, 9, 2, 1, 100].sort((a, b) => a - b)
+// [1, 2, 9, 10, 100]  ✅
+
+// Descending:
+[10, 9, 2, 1, 100].sort((a, b) => b - a)
+// [100, 10, 9, 2, 1]  ✅
+
+// sort() mutates original array!
+const arr = [3,1,2];
+const sorted = arr.sort((a,b) => a - b);
+arr === sorted  // true — same array, mutated</pre>
+    </div>
+
+    <div class="trap-card">
+      <h4><span class="trap-label trap-label-warn">Trap</span> Spread / Object.assign is shallow copy</h4>
+      <p>Spread and <code>Object.assign</code> only copy top-level properties. Nested objects are still shared references.</p>
+      <pre class="trap-code">const original = { a: 1, nested: { b: 2 } };
+const copy = { ...original };
+
+copy.a = 99;           // ✅ original.a still 1
+copy.nested.b = 99;    // ❌ original.nested.b = 99 too!
+
+// They share the same nested object reference
+
+// Deep clone options:
+const deep1 = structuredClone(original);  // ✅ modern
+const deep2 = JSON.parse(JSON.stringify(original)); // ✅ simple
+// JSON method fails on: undefined, functions, Date, RegExp, circular</pre>
+    </div>
+
+  </div>
+
+</div>
+</div><!-- /tab-traps -->
 
 <script>
   function switchTab(id) {
