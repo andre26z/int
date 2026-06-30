@@ -168,6 +168,8 @@
   .tag-performance { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
   .tag-patterns    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
   .tag-ecosystem   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-express     { background: #e8f5e9; color: #1b5e20; }
+  .tag-lib         { background: #fff3e0; color: #e65100; }
 
   .chevron {
     font-size: 0.75rem;
@@ -212,10 +214,10 @@
   .card-body code {
     font-family: 'SF Mono', 'Fira Code', monospace;
     font-size: 0.77rem;
-    background: #f0f0ee;
+    background: #1e1e1c;
     padding: 1px 5px;
     border-radius: 4px;
-    color: var(--text);
+    color: #e8e8e6;
   }
 
   .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
@@ -255,8 +257,8 @@
       --accent-pink-bg: #4b1528;
       --accent-pink-text: #ed93b1;
     }
-    .card-body code { background: #2a2a28; }
-    .card-body pre { background: #2a2a28; }
+    .card-body code { background: #111110; }
+    .card-body pre { background: #111110; }
     .pill { background: #252523; }
   }
 
@@ -273,7 +275,19 @@
   .qa-page { max-width: 900px; margin: 0 auto; }
   .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
-  .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+  .card-body pre { margin-top: 0.75rem; background: #1e1e1c; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: #e8e8e6; }
+
+  /* search + chips for Q&A */
+  .qa-search-wrap { max-width: 900px; margin: 0 auto 0.75rem; }
+  .qa-search-input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .qa-search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .qa-search-input::placeholder { color: var(--text-faint); }
+  .qa-chips { max-width: 900px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { background: #4a4a48; }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .qa-no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
 </style>
 </head>
 <body>
@@ -287,6 +301,7 @@
 
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-express" onclick="switchTab('express')">Express</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
 </nav>
 
@@ -299,6 +314,18 @@
     <button class="btn" onclick="filterBy('patterns')">Patterns</button>
     <button class="btn" onclick="filterBy('performance')">Performance</button>
     <button class="btn" onclick="filterBy('ecosystem')">Ecosystem</button>
+    <button class="btn" onclick="filterBy('libs')">Libraries</button>
+  </div>
+  <div class="filters" style="margin-top:-0.75rem">
+    <span style="font-size:0.72rem;color:var(--text-faint);align-self:center;font-weight:600;letter-spacing:0.06em;text-transform:uppercase">libs</span>
+    <button class="btn" onclick="filterLib('express')">Express</button>
+    <button class="btn" onclick="filterLib('axios')">Axios</button>
+    <button class="btn" onclick="filterLib('zod')">Zod</button>
+    <button class="btn" onclick="filterLib('prisma')">Prisma</button>
+    <button class="btn" onclick="filterLib('pino')">Pino</button>
+    <button class="btn" onclick="filterLib('bullmq')">BullMQ</button>
+    <button class="btn" onclick="filterLib('socket.io')">Socket.io</button>
+    <button class="btn" onclick="filterLib('dotenv')">dotenv</button>
   </div>
 <main class="page">
 
@@ -568,8 +595,437 @@
 
   </div>
 
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Key libraries</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="libs" data-lib="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🚂</div>
+        <span class="card-title">Express</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Minimal, unopinionated HTTP framework. Adds routing + middleware on top of Node's <code>http</code> module.</p>
+        <ul>
+          <li>Install: <code>npm i express</code></li>
+          <li><code>app.use()</code> — mount middleware globally or per-path</li>
+          <li><code>app.get/post/put/delete()</code> — route handlers</li>
+          <li>Error middleware: 4-arg <code>(err,req,res,next)</code>, registered last</li>
+          <li>Pair with: Helmet, cors, express-rate-limit, zod for validation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="libs" data-lib="axios">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e3f2fd">🌐</div>
+        <span class="card-title">Axios</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Promise-based HTTP client for Node and browser. Sits on top of <code>http/https</code> in Node, <code>XMLHttpRequest</code> in browser.</p>
+        <ul>
+          <li>Install: <code>npm i axios</code></li>
+          <li>Auto JSON serialization/parsing; throws on 4xx/5xx</li>
+          <li>Interceptors for auth headers, retry logic, logging</li>
+          <li>Create instances: <code>axios.create({ baseURL, timeout })</code></li>
+          <li>Alternative: native <code>fetch</code> (Node 18+) for simple cases</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="libs" data-lib="zod">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fce4ec">🛡️</div>
+        <span class="card-title">Zod</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>TypeScript-first schema validation. Define a schema once, infer the TS type from it.</p>
+        <ul>
+          <li>Install: <code>npm i zod</code></li>
+          <li><code>z.object({ name: z.string(), age: z.number().min(0) })</code></li>
+          <li><code>schema.parse(data)</code> throws; <code>safeParse</code> returns <code>{ success, data, error }</code></li>
+          <li>Use at API boundaries: route body, env vars, config files</li>
+          <li>Integrates with <code>react-hook-form</code>, tRPC, Prisma</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="libs" data-lib="prisma">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ede7f6">🗄️</div>
+        <span class="card-title">Prisma</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Type-safe ORM. Schema declared in <code>schema.prisma</code>, Prisma generates a fully typed client.</p>
+        <ul>
+          <li>Install: <code>npm i prisma @prisma/client</code></li>
+          <li><code>prisma migrate dev</code> — generates + applies SQL migration</li>
+          <li><code>prisma generate</code> — regenerates client after schema change</li>
+          <li>Singleton client pattern: one <code>PrismaClient</code> instance per process</li>
+          <li>Use raw SQL via <code>prisma.$queryRaw</code> for hot paths</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="libs" data-lib="pino">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fff8e1">📋</div>
+        <span class="card-title">Pino</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Fast structured (JSON) logger. ~5× faster than Winston — outputs NDJSON, parses in log aggregators.</p>
+        <ul>
+          <li>Install: <code>npm i pino pino-pretty</code></li>
+          <li><code>logger.info({ userId }, 'request')</code> — structured context, not string concat</li>
+          <li>Child loggers: <code>logger.child({ requestId })</code> — inherit context</li>
+          <li>Dev: pipe to <code>pino-pretty</code>; prod: raw JSON to stdout</li>
+          <li>Level via <code>LOG_LEVEL</code> env; never log secrets</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="libs" data-lib="bullmq">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8eaf6">⚙️</div>
+        <span class="card-title">BullMQ</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Redis-backed job/message queue. Offload slow/CPU work out of the request cycle.</p>
+        <ul>
+          <li>Install: <code>npm i bullmq ioredis</code></li>
+          <li><code>new Queue('emails')</code> + <code>queue.add('send', data)</code></li>
+          <li><code>new Worker('emails', async job => { ... })</code></li>
+          <li>Built-in: retries, backoff, delay, priorities, rate limiting, cron jobs</li>
+          <li>Bull Board: dashboard UI for queue visibility</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="libs" data-lib="socket.io">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e0f7fa">📡</div>
+        <span class="card-title">Socket.io</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Bidirectional event-driven communication over WebSocket (falls back to long-polling). Server + client library.</p>
+        <ul>
+          <li>Install: <code>npm i socket.io</code> (server), <code>socket.io-client</code> (client)</li>
+          <li><code>io.on('connection', socket => { ... })</code></li>
+          <li>Rooms: <code>socket.join('room')</code>, <code>io.to('room').emit('event', data)</code></li>
+          <li>Scale: Redis adapter for multi-instance pub/sub</li>
+          <li>Use raw <code>ws</code> lib when you don't need Socket.io abstractions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="libs" data-lib="dotenv">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#f3e5f5">🔑</div>
+        <span class="card-title">dotenv</span>
+        <span class="tag tag-lib">Lib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Loads <code>.env</code> file into <code>process.env</code>. Dev-only convenience — production uses real env vars.</p>
+        <ul>
+          <li>Install: <code>npm i dotenv</code></li>
+          <li>Load early: <code>import 'dotenv/config'</code> (ESM) or <code>require('dotenv').config()</code></li>
+          <li>Node 20.6+: <code>node --env-file=.env</code> built-in, no package needed</li>
+          <li>Always gitignore <code>.env</code>; commit <code>.env.example</code> with keys, no values</li>
+          <li>Validate values at boot with Zod — don't let missing vars fail mid-request</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
 </main>
 </div><!-- /tab-cheatsheet -->
+
+<div id="tab-express" class="tab-panel" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAllExpress">Collapse all</button>
+  </div>
+  <main class="page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>What is Express?</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🚂</div>
+        <span class="card-title">What Express is</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Express is a minimal, unopinionated web framework for Node.js. It wraps Node's built-in <code>http</code> module and adds routing, middleware chaining, and helpers — nothing more. It doesn't dictate folder structure, database, or template engine.</p>
+        <ul>
+          <li>Released 2010 — still the most-used Node web framework</li>
+          <li>Thin layer: you get routing + middleware, you choose everything else</li>
+          <li>Install: <code>npm i express</code> &nbsp;|&nbsp; types: <code>npm i -D @types/express</code></li>
+        </ul>
+        <pre>import express from 'express';
+const app = express();
+app.use(express.json());
+
+app.get('/health', (req, res) => res.json({ ok: true }));
+
+app.listen(3000);</pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🎯</div>
+        <span class="card-title">What Express is for</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>REST APIs</strong> — route HTTP verbs to handlers, return JSON</li>
+          <li><strong>BFFs</strong> (Backend for Frontend) — aggregate/transform upstream service calls</li>
+          <li><strong>Server-side rendering</strong> — pair with a template engine (EJS, Handlebars, Pug)</li>
+          <li><strong>Proxies / gateways</strong> — forward requests, add auth/rate-limit layer</li>
+          <li><strong>Webhooks</strong> — receive HTTP events from third-party services</li>
+          <li>NOT for: CPU-heavy work (blocks the loop), static file hosting at scale (use CDN/nginx)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Middleware</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🔗</div>
+        <span class="card-title">Middleware pipeline</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Every <code>app.use()</code> or <code>app.METHOD()</code> handler is middleware — functions called in registration order. Call <code>next()</code> to proceed, or end the cycle with <code>res.send()</code>.</p>
+        <pre>// global middleware (runs on every request)
+app.use(express.json());
+app.use(helmet());
+app.use(authMiddleware);
+
+// route-specific
+app.post('/orders', validateBody, createOrder);</pre>
+        <ul>
+          <li>Order matters — auth before routes, error handler last</li>
+          <li><code>next(err)</code> skips to error middleware</li>
+          <li>Error middleware: <strong>4 args</strong> <code>(err, req, res, next)</code> — must be last <code>app.use()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">📋</div>
+        <span class="card-title">Essential built-in middleware</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>express.json()</code> — parse <code>application/json</code> bodies into <code>req.body</code></li>
+          <li><code>express.urlencoded({ extended: true })</code> — parse form bodies</li>
+          <li><code>express.static('public')</code> — serve static files from a folder</li>
+          <li><code>express.Router()</code> — mini-app to group routes, mountable at a prefix</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🔒</div>
+        <span class="card-title">Popular third-party middleware</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>helmet</strong> — sets secure HTTP headers (XSS protection, CSP, etc.)</li>
+          <li><strong>cors</strong> — configures Cross-Origin Resource Sharing headers</li>
+          <li><strong>express-rate-limit</strong> — limit requests per IP window</li>
+          <li><strong>morgan</strong> — HTTP request logger</li>
+          <li><strong>multer</strong> — multipart/form-data (file uploads)</li>
+          <li><strong>compression</strong> — gzip/brotli response bodies</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Routing</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🛣️</div>
+        <span class="card-title">Route anatomy</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>// req.params — path segments
+app.get('/users/:id', (req, res) => {
+  const { id } = req.params;       // '/users/42' → id='42'
+});
+
+// req.query — query string
+// GET /search?q=node&page=2
+app.get('/search', (req, res) => {
+  const { q, page } = req.query;
+});
+
+// req.body — parsed JSON/form body
+app.post('/orders', (req, res) => {
+  const { item, qty } = req.body;
+});</pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">📁</div>
+        <span class="card-title">Router — modular routes</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>// routes/users.js
+const router = express.Router();
+router.get('/',    listUsers);
+router.post('/',   createUser);
+router.get('/:id', getUser);
+export default router;
+
+// app.js
+import usersRouter from './routes/users.js';
+app.use('/users', usersRouter);</pre>
+        <ul><li>Each feature owns its router; app just mounts them</li></ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🚨</div>
+        <span class="card-title">Error handling</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>// wrap async handlers (Express 4 doesn't catch rejections)
+const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+app.get('/users/:id', wrap(async (req, res) => {
+  const user = await db.find(req.params.id);
+  if (!user) return res.status(404).json({ error: 'Not found' });
+  res.json(user);
+}));
+
+// centralized error middleware — always last
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status ?? 500).json({ error: err.message });
+});</pre>
+        <ul><li>Express 5 (stable 2024): async route errors auto-forward to error middleware — no wrapper needed</li></ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Patterns & best practices</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">✅</div>
+        <span class="card-title">Input validation with Zod</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>import { z } from 'zod';
+
+const CreateUserSchema = z.object({
+  name:  z.string().min(1),
+  email: z.string().email(),
+  age:   z.number().int().min(0).optional(),
+});
+
+app.post('/users', (req, res, next) => {
+  const result = CreateUserSchema.safeParse(req.body);
+  if (!result.success) return res.status(400).json(result.error.flatten());
+  // result.data is typed and validated
+  next();
+}, createUser);</pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">🏗️</div>
+        <span class="card-title">Project structure</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="pills">
+          <span class="pill">src/app.ts — express setup</span>
+          <span class="pill">src/server.ts — listen + graceful shutdown</span>
+          <span class="pill">src/routes/ — one file per resource</span>
+          <span class="pill">src/controllers/ — req/res, delegate to services</span>
+          <span class="pill">src/services/ — business logic, no Express imports</span>
+          <span class="pill">src/middleware/ — auth, validation, logging</span>
+          <span class="pill">src/config/ — env validation with Zod</span>
+        </div>
+        <ul style="margin-top:0.75rem">
+          <li>Keep business logic framework-free — easier to test and migrate</li>
+          <li>One <code>app.ts</code> (no listen) + one <code>server.ts</code> (listen) — lets supertest import app without binding port</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="express">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f5e9">⚡</div>
+        <span class="card-title">Express vs Fastify</span>
+        <span class="tag tag-express">Express</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Express:</strong> huge ecosystem, simpler mental model, massive StackOverflow coverage, Express 5 now stable</li>
+          <li><strong>Fastify:</strong> ~2× throughput, built-in JSON Schema validation, TypeScript-native, plugin system with dependency injection</li>
+          <li>Choose Express for teams who know it or when middleware ecosystem matters</li>
+          <li>Choose Fastify for new high-throughput services or when you want schema-first validation out of the box</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </main>
+</div><!-- /tab-express -->
 
 <div id="tab-qa" class="tab-panel" role="tabpanel">
   <div class="qa-page-filters">
@@ -580,6 +1036,33 @@
     <button class="btn" onclick="qaFilter('patterns')">APIs</button>
     <button class="btn" onclick="qaFilter('performance')">Performance</button>
   </div>
+  <div class="qa-search-wrap">
+    <input type="text" class="qa-search-input" id="qaSearch" placeholder="🔍 Search questions — event loop, JWT, streams, memory leak…" oninput="qaSearchFn(this.value)">
+  </div>
+  <div class="qa-chips">
+    <span class="chips-label">Hot topics:</span>
+    <button class="chip" onclick="qaChip('event loop', this)">Event loop</button>
+    <button class="chip" onclick="qaChip('stream', this)">Streams</button>
+    <button class="chip" onclick="qaChip('promise', this)">Promises</button>
+    <button class="chip" onclick="qaChip('async', this)">Async/Await</button>
+    <button class="chip" onclick="qaChip('worker', this)">Worker threads</button>
+    <button class="chip" onclick="qaChip('cluster', this)">Cluster</button>
+    <button class="chip" onclick="qaChip('memory', this)">Memory leak</button>
+    <button class="chip" onclick="qaChip('middleware', this)">Middleware</button>
+    <button class="chip" onclick="qaChip('jwt', this)">JWT</button>
+    <button class="chip" onclick="qaChip('session', this)">Sessions</button>
+    <button class="chip" onclick="qaChip('upload', this)">File upload</button>
+    <button class="chip" onclick="qaChip('shutdown', this)">Graceful shutdown</button>
+    <button class="chip" onclick="qaChip('rejection', this)">Unhandled rejection</button>
+    <button class="chip" onclick="qaChip('module', this)">CJS vs ESM</button>
+    <button class="chip" onclick="qaChip('buffer', this)">Buffer</button>
+    <button class="chip" onclick="qaChip('concurrent', this)">Concurrency</button>
+    <button class="chip" onclick="qaChip('process.env', this)">Config / env</button>
+    <button class="chip" onclick="qaChip('structure', this)">Project structure</button>
+    <button class="chip" onclick="qaChip('monitor', this)">Monitoring</button>
+    <button class="chip" onclick="qaChip('sql\|inject\|secure\|xss\|bcrypt', this)">Security</button>
+  </div>
+  <div class="qa-no-results" id="qaNoResults">No questions match. Try another keyword.</div>
   <div class="qa-page">
 
   <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core & runtime</button>
@@ -984,8 +1467,55 @@
 
   function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
   function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+  function filterLib(lib) {
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.getAttribute('data-lib') === lib ? '' : 'none';
+    });
+    panel.querySelectorAll('.grid').forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
   function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
   function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  function qaSearchFn(term) {
+    const panel = document.getElementById('tab-qa');
+    const noResults = document.getElementById('qaNoResults');
+    const re = term.trim() ? new RegExp(term.trim(), 'i') : null;
+    let anyVisible = false;
+    panel.querySelectorAll('.qa-grid .card').forEach(c => {
+      const text = c.textContent;
+      const show = !re || re.test(text);
+      c.style.display = show ? '' : 'none';
+      if (show) anyVisible = true;
+    });
+    panel.querySelectorAll('.qa-grid').forEach(grid => {
+      const vis = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = vis ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = vis ? '' : 'none';
+    });
+    noResults.style.display = anyVisible || !term.trim() ? 'none' : 'block';
+    // clear category active state when searching
+    if (term.trim()) panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    else panel.querySelector('.qa-page-filters .btn:nth-child(2)').classList.add('active');
+    // clear chip active
+    panel.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  }
+
+  function qaChip(term, el) {
+    const input = document.getElementById('qaSearch');
+    const wasActive = el.classList.contains('active');
+    document.querySelectorAll('#tab-qa .chip').forEach(b => b.classList.remove('active'));
+    if (wasActive) { input.value = ''; qaSearchFn(''); }
+    else { el.classList.add('active'); input.value = term; qaSearchFn(term); }
+  }
 
   function bindToggleAll(btnId, panelId) {
     const btn = document.getElementById(btnId);
@@ -1002,6 +1532,7 @@
     });
   }
   bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllExpress', 'tab-express');
   bindToggleAll('toggleAllQa', 'tab-qa');
 
   function toggle(header) {

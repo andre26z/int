@@ -347,6 +347,7 @@
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-build" onclick="switchTab('build')">Build Guide</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-eval" onclick="switchTab('eval')">Model Eval</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-automation" onclick="switchTab('automation')">AI Automation</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -2966,6 +2967,365 @@ chain.invoke("What does the doc say about X?")</code></pre>
 
 </div><!-- /build-page -->
 </div><!-- /tab-eval -->
+
+<div id="tab-automation" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>AI Automation</strong> — using AI models + workflow tools to replace or augment manual processes. Ranges from no-code visual pipelines (n8n, Make) to code-first orchestrators (LangChain, LangGraph) to fully agentic systems. Pick the right layer for the job.
+  </div>
+
+  <!-- WHAT IS AI AUTOMATION -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">What is AI Automation?</div>
+        <div class="step-subtitle">Connecting AI models to real-world triggers and actions</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>AI Automation = an LLM or AI model sitting inside a workflow that can <strong>read data, reason about it, and take action</strong> — without a human in the loop for each step.</p>
+      <ul>
+        <li><strong>Trigger:</strong> a webhook, schedule, email, form, database change, or API event starts the flow</li>
+        <li><strong>AI step:</strong> the model classifies, extracts, generates, summarizes, or decides</li>
+        <li><strong>Action:</strong> send email, update CRM, post to Slack, call an API, write to a DB</li>
+        <li>The difference from plain scripting: the AI handles <em>unstructured</em> input (free text, PDFs, images) that rules can't parse</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Rule of thumb:</strong> if the decision or extraction requires reading natural language, use an LLM. If it's structured data + fixed rules, a plain script or workflow condition is cheaper and faster.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- TOOL LANDSCAPE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Tool landscape</div>
+        <div class="step-subtitle">No-code → low-code → code-first</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="layer-diagram">
+        <div class="layer">
+          <span class="layer-icon">🎨</span>
+          <span class="layer-name">Visual / no-code</span>
+          <span class="layer-desc">Drag-and-drop pipelines. Fast to build, limited flexibility.</span>
+          <div class="layer-tools">
+            <span class="layer-tool">n8n</span>
+            <span class="layer-tool">Make</span>
+            <span class="layer-tool">Zapier</span>
+            <span class="layer-tool">Activepieces</span>
+          </div>
+        </div>
+        <div class="layer">
+          <span class="layer-icon">⚙️</span>
+          <span class="layer-name">Hybrid / low-code</span>
+          <span class="layer-desc">Visual + custom code nodes. Best of both worlds.</span>
+          <div class="layer-tools">
+            <span class="layer-tool">n8n (Code node)</span>
+            <span class="layer-tool">Flowise</span>
+            <span class="layer-tool">Dify</span>
+          </div>
+        </div>
+        <div class="layer">
+          <span class="layer-icon">🐍</span>
+          <span class="layer-name">Code-first orchestration</span>
+          <span class="layer-desc">Full control, testable, version-controlled. Steeper setup.</span>
+          <div class="layer-tools">
+            <span class="layer-tool">LangChain</span>
+            <span class="layer-tool">LangGraph</span>
+            <span class="layer-tool">LlamaIndex</span>
+            <span class="layer-tool">CrewAI</span>
+          </div>
+        </div>
+        <div class="layer">
+          <span class="layer-icon">🤖</span>
+          <span class="layer-name">Agentic / autonomous</span>
+          <span class="layer-desc">LLM decides its own next step in a loop. Requires guardrails.</span>
+          <div class="layer-tools">
+            <span class="layer-tool">LangGraph</span>
+            <span class="layer-tool">AutoGen</span>
+            <span class="layer-tool">OpenAI Assistants</span>
+            <span class="layer-tool">Claude Agents</span>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box good"><span class="tip-box-icon">✅</span><div><strong>Start with n8n</strong> for rapid prototyping and internal tools. Graduate to LangChain/LangGraph when you need custom logic, testability, or multi-agent coordination.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- N8N EXAMPLE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Real example: n8n — AI email triage</div>
+        <div class="step-subtitle">Auto-classify inbound emails → route to Slack + CRM</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Every inbound support email gets classified by GPT/Claude, routed to the right Slack channel, and a CRM ticket is created — zero manual triage.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">n8n workflow</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">📧</span><span class="box-label">Email Trigger</span><span class="box-sub">IMAP / Gmail</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box purple"><span class="box-icon">🤖</span><span class="box-label">AI Node</span><span class="box-sub">Classify + extract</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">🔀</span><span class="box-label">Switch</span><span class="box-sub">by category</span></div>
+        </div>
+        <div class="arch-arrow-down">↓ (branch per category)</div>
+        <div class="arch-row">
+          <div class="arch-box teal"><span class="box-icon">💬</span><span class="box-label">Slack</span><span class="box-sub">#support-urgent</span></div>
+          <div class="arch-arrow" style="opacity:0">→</div>
+          <div class="arch-box coral"><span class="box-icon">🗄️</span><span class="box-label">HubSpot CRM</span><span class="box-sub">Create ticket</span></div>
+          <div class="arch-arrow" style="opacity:0">→</div>
+          <div class="arch-box pink"><span class="box-icon">📤</span><span class="box-label">Auto-reply</span><span class="box-sub">Gmail send</span></div>
+        </div>
+      </div>
+
+      <p><strong>n8n AI Node prompt (system):</strong></p>
+      <pre>You are a support email classifier. Given an email, return ONLY valid JSON:
+{
+  "category": "billing" | "bug" | "feature_request" | "general",
+  "priority": "urgent" | "normal" | "low",
+  "summary": "one sentence summary",
+  "customer_name": "extracted name or null"
+}
+Do not include any text outside the JSON object.</pre>
+
+      <ul>
+        <li>Use the <strong>AI Agent node</strong> (n8n ≥1.x) or <strong>OpenAI / Anthropic node</strong> with a structured output prompt</li>
+        <li>Parse the JSON with a Code node: <code>return JSON.parse($json.text)</code></li>
+        <li>Switch node routes on <code>{{ $json.category }}</code></li>
+        <li>Set a retry on the AI node (network failures) and a fallback branch for invalid JSON</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>Always add a <strong>fallback branch</strong> in n8n for when the AI returns unexpected output. Never assume the JSON is valid — validate before the Switch node.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- LANGCHAIN EXAMPLE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Real example: LangChain — document Q&A pipeline</div>
+        <div class="step-subtitle">Upload PDFs → chunk → embed → answer questions with sources</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>A RAG pipeline in LangChain: ingest PDFs, store in a vector DB, answer user questions citing the source chunks.</p>
+      <pre>// npm i langchain @langchain/openai @langchain/community chromadb
+import { ChatOpenAI } from '@langchain/openai';
+import { OpenAIEmbeddings } from '@langchain/openai';
+import { Chroma } from '@langchain/community/vectorstores/chroma';
+import { PDFLoader } from '@langchain/community/document_loaders/fs/pdf';
+import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
+import { createRetrievalChain } from 'langchain/chains/retrieval';
+import { createStuffDocumentsChain } from 'langchain/chains/combine_documents';
+import { ChatPromptTemplate } from '@langchain/core/prompts';
+
+// 1. Load + chunk
+const loader = new PDFLoader('docs/report.pdf');
+const docs = await loader.load();
+const splitter = new RecursiveCharacterTextSplitter({ chunkSize: 1000, chunkOverlap: 200 });
+const chunks = await splitter.splitDocuments(docs);
+
+// 2. Embed + store
+const vectorStore = await Chroma.fromDocuments(chunks, new OpenAIEmbeddings(), {
+  collectionName: 'my-docs',
+});
+
+// 3. Retrieval chain
+const llm = new ChatOpenAI({ model: 'gpt-4o-mini', temperature: 0 });
+const prompt = ChatPromptTemplate.fromTemplate(`
+Answer using ONLY the context below. If not in context, say "I don't know."
+Context: {context}
+Question: {input}`);
+
+const combineDocsChain = await createStuffDocumentsChain({ llm, prompt });
+const chain = await createRetrievalChain({
+  retriever: vectorStore.asRetriever({ k: 4 }),
+  combineDocsChain,
+});
+
+// 4. Query
+const result = await chain.invoke({ input: 'What are the key findings?' });
+console.log(result.answer);
+console.log(result.context); // source chunks</pre>
+      <ul>
+        <li>Swap <code>Chroma</code> for <code>Pinecone</code>, <code>Qdrant</code>, or <code>pgvector</code> — same interface</li>
+        <li>Swap <code>PDFLoader</code> for <code>DocxLoader</code>, <code>CSVLoader</code>, <code>WebBaseLoader</code>…</li>
+        <li>Add a reranker between retriever and chain for better context quality</li>
+        <li>Use <code>ChatAnthropic</code> (<code>@langchain/anthropic</code>) to swap to Claude</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- LANGGRAPH EXAMPLE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Real example: LangGraph — ReAct agent with tools</div>
+        <div class="step-subtitle">Agent that searches the web + runs code + decides when it's done</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>LangGraph gives you a state machine with cycles — the model loops (Think → Act → Observe) until it calls the <code>finish</code> tool.</p>
+      <pre>// npm i @langchain/langgraph @langchain/openai
+import { createReactAgent } from '@langchain/langgraph/prebuilt';
+import { ChatOpenAI } from '@langchain/openai';
+import { TavilySearchResults } from '@langchain/community/tools/tavily_search';
+import { tool } from '@langchain/core/tools';
+import { z } from 'zod';
+
+// Define tools
+const searchTool = new TavilySearchResults({ maxResults: 3 });
+
+const calcTool = tool(
+  async ({ expression }) => String(eval(expression)), // use mathjs in prod
+  {
+    name: 'calculator',
+    description: 'Evaluate a math expression. Input: { expression: string }',
+    schema: z.object({ expression: z.string() }),
+  }
+);
+
+// Build agent
+const agent = createReactAgent({
+  llm: new ChatOpenAI({ model: 'gpt-4o', temperature: 0 }),
+  tools: [searchTool, calcTool],
+});
+
+// Run
+const result = await agent.invoke({
+  messages: [{ role: 'user', content: 'What is the GDP of Brazil in 2024, multiplied by 0.02?' }],
+});
+
+console.log(result.messages.at(-1).content);</pre>
+      <ul>
+        <li><code>createReactAgent</code> = prebuilt Think→Act→Observe loop; use <code>StateGraph</code> for custom flows</li>
+        <li>Add <code>checkpointer</code> (e.g. <code>MemorySaver</code>) for multi-turn conversation memory</li>
+        <li>Add <code>interruptBefore: ['tools']</code> for human-in-the-loop approval before every action</li>
+        <li>Max steps via <code>recursionLimit</code> in <code>invoke</code> config — always set it</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>Never use <code>eval()</code> in production — the example above is illustrative. Use <code>mathjs</code> or a sandboxed executor for real code evaluation.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- N8N + LANGCHAIN TOGETHER -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Combining n8n + LangChain/LangGraph</div>
+        <div class="step-subtitle">Use n8n as the trigger/action layer, LangChain as the AI brain</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>n8n handles integrations (webhooks, SaaS APIs, scheduling). Your LangChain/LangGraph service handles the AI logic. n8n calls it via HTTP.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Hybrid architecture</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">⏰</span><span class="box-label">n8n Trigger</span><span class="box-sub">schedule / webhook</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">🌐</span><span class="box-label">HTTP Request</span><span class="box-sub">POST /ai-agent</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box purple"><span class="box-icon">🐍</span><span class="box-label">Express API</span><span class="box-sub">LangGraph agent</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box teal"><span class="box-icon">✅</span><span class="box-label">n8n result</span><span class="box-sub">act on response</span></div>
+        </div>
+      </div>
+
+      <pre>// Express endpoint wrapping a LangGraph agent
+app.post('/ai-agent', async (req, res) => {
+  const { task, context } = req.body;
+  const result = await agent.invoke({
+    messages: [{ role: 'user', content: `${context}\n\nTask: ${task}` }],
+  });
+  res.json({ answer: result.messages.at(-1).content });
+});</pre>
+      <ul>
+        <li>n8n triggers on schedule/webhook; sends the task + context as JSON</li>
+        <li>Your agent service runs the LangGraph loop and returns a structured result</li>
+        <li>n8n receives the response and routes it to Slack, DB, email, etc.</li>
+        <li><strong>Best of both:</strong> n8n's 400+ integrations + LangGraph's agentic control</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- DECISION TABLE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-title">When to use what</div>
+        <div class="step-subtitle">Decision guide for picking your automation layer</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="decision-table">
+        <thead>
+          <tr><th>Situation</th><th>Use</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Internal tool, no devs available</td><td><strong>n8n / Make</strong></td><td>Visual, fast, 400+ connectors</td></tr>
+          <tr><td>RAG Q&amp;A over documents</td><td><strong>LangChain</strong></td><td>Loaders, splitters, retrievers built-in</td></tr>
+          <tr><td>Multi-step agent with tools</td><td><strong>LangGraph</strong></td><td>Cyclic graph, checkpoints, HITL support</td></tr>
+          <tr><td>Multiple specialized agents</td><td><strong>LangGraph / CrewAI</strong></td><td>Supervisor + worker graph</td></tr>
+          <tr><td>Rapid prototype + integrations</td><td><strong>n8n + HTTP → LangChain</strong></td><td>Best of both layers</td></tr>
+          <tr><td>High-volume, narrow task</td><td><strong>Direct API call</strong></td><td>No framework overhead needed</td></tr>
+          <tr><td>Non-dev team, complex AI flows</td><td><strong>Flowise / Dify</strong></td><td>Visual LangChain builder</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- PRODUCTION CHECKLIST -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">8</div>
+      <div>
+        <div class="step-title">Production checklist</div>
+        <div class="step-subtitle">Before going live with any AI automation</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li>✅ <strong>Max steps / budget limit</strong> — agents must have a hard stop</li>
+        <li>✅ <strong>Fallback branch</strong> — handle invalid/unexpected AI output</li>
+        <li>✅ <strong>Validate structured output</strong> — parse + schema-check before using</li>
+        <li>✅ <strong>Retry with backoff</strong> on LLM API errors (rate limits, timeouts)</li>
+        <li>✅ <strong>Log every AI call</strong> — prompt, output, tokens, latency (LangSmith / Langfuse)</li>
+        <li>✅ <strong>Secrets in env vars</strong> — never hardcode API keys in n8n credentials or code</li>
+        <li>✅ <strong>Human approval gate</strong> for irreversible actions (send email, delete record)</li>
+        <li>✅ <strong>Rate-limit your triggers</strong> — a runaway webhook can burn your LLM budget</li>
+        <li>✅ <strong>Test with adversarial input</strong> — prompt injection in emails/webhooks is real</li>
+        <li>✅ <strong>Monitor drift</strong> — model behavior changes on version updates; pin model versions</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-automation -->
 
 <script>
   function switchTab(id) {
