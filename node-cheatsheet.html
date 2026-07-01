@@ -169,6 +169,7 @@
   .tag-patterns    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
   .tag-ecosystem   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
   .tag-express     { background: #e8f5e9; color: #1b5e20; }
+  .tag-nest        { background: #ffe4e1; color: #8b1d3d; }
   .tag-lib         { background: #fff3e0; color: #e65100; }
 
   .chevron {
@@ -302,6 +303,7 @@
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-express" onclick="switchTab('express')">Express</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-nest" onclick="switchTab('nest')">Nest.js</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
 </nav>
 
@@ -1027,6 +1029,197 @@ app.post('/users', (req, res, next) => {
   </main>
 </div><!-- /tab-express -->
 
+<div id="tab-nest" class="tab-panel" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAllNest">Collapse all</button>
+  </div>
+  <main class="page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>What is Nest.js?</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">🐈</div>
+        <span class="card-title">What Nest.js is</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Nest is an opinionated, TypeScript-first framework built on top of Express (or Fastify). It borrows Angular's architecture — modules, dependency injection, decorators — to impose structure on server apps.</p>
+        <ul>
+          <li>Install: <code>npm i -g @nestjs/cli</code> then <code>nest new project-name</code></li>
+          <li>Compiles to Express/Fastify under the hood — you can drop to the underlying request/response when needed</li>
+          <li>Built-in support for GraphQL, WebSockets, microservices, CQRS</li>
+        </ul>
+        <pre>// main.ts
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  await app.listen(3000);
+}
+bootstrap();</pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">🎯</div>
+        <span class="card-title">Nest.js vs Express</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Express:</strong> minimal, unopinionated, you assemble structure yourself</li>
+          <li><strong>Nest:</strong> opinionated architecture (modules/controllers/providers), DI container, decorators, testing utilities built in</li>
+          <li>Choose Nest for large teams/apps needing enforced structure and long-term maintainability</li>
+          <li>Choose Express for small services or full control with minimal ceremony</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core building blocks</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">🧩</div>
+        <span class="card-title">Modules</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Every app has a root <code>AppModule</code>. Feature modules group related controllers/providers and are imported into the root.</p>
+        <pre>@Module({
+  imports: [UsersModule, AuthModule],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}</pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">🎮</div>
+        <span class="card-title">Controllers</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Handle incoming requests, delegate business logic to providers/services.</p>
+        <pre>@Controller('users')
+export class UsersController {
+  constructor(private usersService: UsersService) {}
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.usersService.findOne(id);
+  }
+
+  @Post()
+  create(@Body() dto: CreateUserDto) {
+    return this.usersService.create(dto);
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">💉</div>
+        <span class="card-title">Providers & dependency injection</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>@Injectable()</code> classes (services, repositories) get constructor-injected wherever needed. Nest resolves the dependency graph automatically.</p>
+        <pre>@Injectable()
+export class UsersService {
+  constructor(@InjectRepository(User) private repo: Repository<User>) {}
+
+  findOne(id: string) {
+    return this.repo.findOneBy({ id });
+  }
+}</pre>
+        <ul><li>Default scope is singleton — one instance shared app-wide</li></ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Patterns</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">✅</div>
+        <span class="card-title">Validation with DTOs</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>export class CreateUserDto {
+  @IsString() @IsNotEmpty()
+  name: string;
+
+  @IsEmail()
+  email: string;
+}
+
+// main.ts — enable globally
+app.useGlobalPipes(new ValidationPipe({ whitelist: true }));</pre>
+        <ul><li>Uses <code>class-validator</code> + <code>class-transformer</code></li></ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">🛡️</div>
+        <span class="card-title">Guards, pipes, interceptors, filters</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Guards</strong> — authorization, run before route handler (<code>@UseGuards(AuthGuard)</code>)</li>
+          <li><strong>Pipes</strong> — transform/validate input (<code>ValidationPipe</code>, <code>ParseIntPipe</code>)</li>
+          <li><strong>Interceptors</strong> — wrap handler execution (logging, caching, response mapping)</li>
+          <li><strong>Exception filters</strong> — catch and format thrown errors (<code>@Catch(HttpException)</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="nest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#ffe4e1">🏗️</div>
+        <span class="card-title">Project structure</span>
+        <span class="tag tag-nest">Nest.js</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="pills">
+          <span class="pill">src/main.ts — bootstrap</span>
+          <span class="pill">src/app.module.ts — root module</span>
+          <span class="pill">src/users/users.module.ts</span>
+          <span class="pill">src/users/users.controller.ts</span>
+          <span class="pill">src/users/users.service.ts</span>
+          <span class="pill">src/users/dto/</span>
+        </div>
+        <ul style="margin-top:0.75rem"><li><code>nest g module|controller|service users</code> scaffolds each piece</li></ul>
+      </div>
+    </div>
+
+  </div>
+
+  </main>
+</div><!-- /tab-nest -->
+
 <div id="tab-qa" class="tab-panel" role="tabpanel">
   <div class="qa-page-filters">
     <button class="btn" id="toggleAllQa">Expand all</button>
@@ -1533,6 +1726,7 @@ app.post('/users', (req, res, next) => {
   }
   bindToggleAll('toggleAll', 'tab-cheatsheet');
   bindToggleAll('toggleAllExpress', 'tab-express');
+  bindToggleAll('toggleAllNest', 'tab-nest');
   bindToggleAll('toggleAllQa', 'tab-qa');
 
   function toggle(header) {

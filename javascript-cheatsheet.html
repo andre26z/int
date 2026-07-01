@@ -314,6 +314,10 @@
   <button class="chip" onclick="chipSearch('tab-cheatsheet','memory',this)">Memory leaks</button>
   <button class="chip" onclick="chipSearch('tab-cheatsheet','tree shaking',this)">Tree shaking</button>
   <button class="chip" onclick="chipSearch('tab-cheatsheet','var let const',this)">var / let / const</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','recursion',this)">Recursion</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','pure',this)">Pure function</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','composition',this)">Composition vs inheritance</button>
+  <button class="chip" onclick="chipSearch('tab-cheatsheet','immutab',this)">Immutability</button>
 </div>
 <div class="concept-banner" id="conceptCheatsheet" role="status"></div>
 
@@ -366,7 +370,8 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
-        <p>Imagine a function is a backpack 🎒. When a function is created <em>inside</em> another function, it packs the surrounding variables into that backpack and carries them forever — even after the outer function is gone.</p>
+        <p><strong>Closure is a function having access to the parent scope even after the parent function is closed.</strong></p>
+        <p style="margin-top:0.5rem">Imagine a function is a backpack 🎒. When a function is created <em>inside</em> another function, it packs the surrounding variables into that backpack and carries them forever — even after the outer function is gone.</p>
         <p style="margin-top:0.5rem">Technical: a closure = function + a reference to the <strong>scope it was born in</strong>. It keeps outer variables <em>alive</em> as long as the inner function exists.</p>
         <pre><code>function makeCounter() {
   let count = 0;          // lives in the backpack
@@ -1057,6 +1062,103 @@ console.log(2);
       </div>
     </div>
 
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔁</div>
+        <span class="card-title">Recursion</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Recursion is a function that calls itself, breaking a problem into smaller sub-problems, until it hits a base case that stops it.</strong></p>
+        <pre><code>function factorial(n) {
+  if (n <= 1) return 1;       // base case
+  return n * factorial(n - 1); // recursive case
+}
+factorial(5); // 120</code></pre>
+        <ul>
+          <li>Needs a <strong>base case</strong> or it recurses forever → stack overflow</li>
+          <li>Natural fit for trees, graphs, nested data (DOM traversal, JSON walking)</li>
+          <li>JS has no guaranteed tail-call optimization — deep recursion can blow the call stack; an iterative loop is safer for large N</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧼</div>
+        <span class="card-title">Pure functions</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>A pure function always returns the same output for the same input, and causes no side effects.</strong></p>
+        <pre><code>// pure
+const add = (a, b) => a + b;
+
+// impure — depends on / mutates outside state
+let total = 0;
+const addToTotal = n => { total += n; return total; };</code></pre>
+        <ul>
+          <li>No mutating arguments, no reading/writing outside variables, no I/O, no <code>Math.random()</code>/<code>Date.now()</code></li>
+          <li>Easier to test, reason about, memoize, and run in parallel</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧱</div>
+        <span class="card-title">Composition vs inheritance</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Inheritance builds new types as an "is-a" extension of a parent class; composition builds behavior by combining small, independent pieces — "has-a".</strong></p>
+        <pre><code>// inheritance
+class Animal { move() {} }
+class Bird extends Animal { fly() {} }
+
+// composition
+const canFly = obj => ({ ...obj, fly: () => {} });
+const canSwim = obj => ({ ...obj, swim: () => {} });
+const duck = canSwim(canFly({ name: 'duck' }));</code></pre>
+        <ul>
+          <li>Inheritance chains get rigid/fragile as hierarchies deepen (fragile base class problem)</li>
+          <li>Composition favors flat, mixable pieces — "favor composition over inheritance"</li>
+          <li>JS objects/functions make composition natural (mixins, HOFs, hooks)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧊</div>
+        <span class="card-title">Immutability</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Immutability means data, once created, is never changed — updates produce a new copy instead of mutating the original.</strong></p>
+        <pre><code>// mutating (avoid)
+const arr = [1, 2, 3];
+arr.push(4);
+
+// immutable update
+const arr2 = [...arr, 4];
+
+const user = { name: 'Ana' };
+const updated = { ...user, name: 'Beto' }; // new object
+
+Object.freeze(user); // shallow, throws in strict mode on mutation attempt</code></pre>
+        <ul>
+          <li>Prevents accidental shared-reference bugs, makes change detection cheap (reference equality)</li>
+          <li>Core to React/Redux state updates and time-travel debugging</li>
+          <li><code>Object.freeze</code> is shallow only; nested objects still mutable unless deep-frozen</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
   <!-- UI & APPS -->
@@ -1548,6 +1650,10 @@ const y = 2
     <button class="chip" onclick="chipSearch('tab-qa','test',this)">Testing</button>
     <button class="chip" onclick="chipSearch('tab-qa','security',this)">Security</button>
     <button class="chip" onclick="chipSearch('tab-qa','csp',this)">CSP</button>
+    <button class="chip" onclick="chipSearch('tab-qa','recursion',this)">Recursion</button>
+    <button class="chip" onclick="chipSearch('tab-qa','pure',this)">Pure function</button>
+    <button class="chip" onclick="chipSearch('tab-qa','composition',this)">Composition vs inheritance</button>
+    <button class="chip" onclick="chipSearch('tab-qa','immutab',this)">Immutability</button>
   </div>
   <div class="concept-banner" id="conceptQa" role="status"></div>
 
@@ -2213,6 +2319,74 @@ ctrl.abort(); // rejects with AbortError</code></pre>
       </div>
     </div>
 
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">32</span>
+        <span class="card-title">What is recursion? What's the risk?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>One-liner:</strong> recursion is a function that calls itself, breaking a problem into smaller sub-problems, until it hits a base case that stops it.</p>
+        <ul>
+          <li>Must always have a base case — missing/unreachable one → infinite recursion → stack overflow</li>
+          <li>Good fit for trees/graphs/nested structures; each call adds a stack frame</li>
+          <li>JS engines don't guarantee tail-call optimization, so very deep recursion is riskier than an equivalent loop</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">33</span>
+        <span class="card-title">What makes a function "pure"?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>One-liner:</strong> a pure function always returns the same output for the same input, and causes no side effects.</p>
+        <ul>
+          <li>No mutating its arguments or outer-scope state, no I/O, no randomness/current-time reads</li>
+          <li>Trivially testable and safely memoizable/parallelizable — output depends only on input</li>
+          <li>Impure example: a function that logs, mutates a passed object, or reads a global</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">34</span>
+        <span class="card-title">Composition vs inheritance — when to pick which?</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>One-liner:</strong> inheritance extends a parent type ("is-a"); composition builds behavior by combining independent pieces ("has-a").</p>
+        <ul>
+          <li>Deep inheritance chains get rigid and fragile as hierarchies grow (fragile base class problem)</li>
+          <li>Composition keeps pieces flat and mixable — the common JS/React advice is "favor composition over inheritance"</li>
+          <li>Use inheritance for a genuine strict is-a relationship with shared, stable behavior; reach for composition otherwise</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="patterns">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">35</span>
+        <span class="card-title">What is immutability and why does it matter?</span>
+        <span class="tag tag-patterns">Patterns</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>One-liner:</strong> immutability means data, once created, is never changed — updates produce a new copy instead of mutating the original.</p>
+        <ul>
+          <li>Avoids accidental shared-reference bugs when the same object is passed around</li>
+          <li>Makes change detection cheap via reference equality — core to React/Redux re-render logic and undo/time-travel</li>
+          <li><code>Object.freeze()</code> is shallow only — nested objects stay mutable unless deep-frozen</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
   <!-- TOOLING, TESTING & SECURITY Q&A -->
@@ -2790,7 +2964,11 @@ const deep2 = JSON.parse(JSON.stringify(original)); // ✅ simple
     'typescript':   { title: 'TypeScript', def: 'A typed superset of JavaScript that adds static types checked at compile time, then erased to plain JS. It catches type errors early and improves tooling and refactoring.' },
     'test':         { title: 'Testing', def: 'Verifying behaviour automatically: unit tests for isolated logic, integration tests for collaborating parts, and e2e for user flows. Good tests are fast, deterministic, and behaviour-focused.' },
     'security':     { title: 'Security', def: 'Defending against web threats like XSS, CSRF, and injection. Core habits: escape/encode output, validate input, use HttpOnly/SameSite cookies, and apply a Content Security Policy.' },
-    'csp':          { title: 'Content Security Policy (CSP)', def: 'An HTTP response header that whitelists which sources of scripts, styles, and other resources the browser may load — a strong defence-in-depth measure against XSS.' }
+    'csp':          { title: 'Content Security Policy (CSP)', def: 'An HTTP response header that whitelists which sources of scripts, styles, and other resources the browser may load — a strong defence-in-depth measure against XSS.' },
+    'recursion':    { title: 'Recursion', def: 'A function that calls itself, breaking a problem into smaller sub-problems, until it hits a base case that stops it. Needs a base case or it recurses forever — stack overflow.' },
+    'pure':         { title: 'Pure functions', def: 'A pure function always returns the same output for the same input, and causes no side effects — no mutation, no I/O, no reading outside state. Easier to test, memoize, and reason about.' },
+    'composition':  { title: 'Composition vs inheritance', def: 'Inheritance builds new types as an "is-a" extension of a parent class; composition builds behavior by combining small, independent pieces — "has-a". JS favors composition — flatter, more mixable.' },
+    'immutab':      { title: 'Immutability', def: 'Data, once created, is never changed — updates produce a new copy instead of mutating the original. Prevents shared-reference bugs and makes change detection cheap (reference equality).' }
   };
 
   function showConcept(panelId, term) {

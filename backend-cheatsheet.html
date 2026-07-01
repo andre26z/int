@@ -169,6 +169,7 @@
   .tag-arch        { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
   .tag-security    { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
   .tag-ops         { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-db          { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
 
   .chevron {
     font-size: 0.75rem;
@@ -300,6 +301,7 @@
 
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-databases" onclick="switchTab('databases')">Databases</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
 </nav>
 
@@ -917,6 +919,164 @@ req.on('close', () => clearInterval(interval));</code></pre>
 </main>
 </div><!-- /tab-cheatsheet -->
 
+<div id="tab-databases" class="tab-panel" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAllDatabases">Collapse all</button>
+  </div>
+  <main class="page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Database types</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:var(--accent-teal-bg)">🗂️</div>
+        <span class="card-title">Relational (SQL)</span>
+        <span class="tag tag-db">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Data in fixed-schema tables, rows related via foreign keys. Query with SQL. Enforces structure and relationships at write time.</p>
+        <ul>
+          <li><strong>Examples:</strong> PostgreSQL, MySQL/MariaDB, SQLite, SQL Server, Oracle</li>
+          <li><strong>Pros:</strong> ACID transactions, strong consistency, joins for relational data, mature tooling, schema catches bad data early</li>
+          <li><strong>Cons:</strong> schema changes need migrations, vertical scaling is the default (horizontal is hard), rigid shape doesn't fit unstructured data well</li>
+          <li><strong>Use when:</strong> data is relational, correctness/consistency matters (money, inventory, bookings), you need complex queries/joins/transactions</li>
+          <li><strong>Avoid when:</strong> schema changes constantly, data is huge unstructured blobs, you need massive horizontal write scale over consistency</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:var(--accent-teal-bg)">🧬</div>
+        <span class="card-title">Non-relational (NoSQL)</span>
+        <span class="tag tag-db">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Umbrella term for stores that drop the fixed-table model — document, key-value, wide-column, graph. Schema-flexible, built for horizontal scale.</p>
+        <ul>
+          <li><strong>Pros:</strong> flexible/evolving schema, horizontal scaling built in, fits unstructured or nested data, high write throughput</li>
+          <li><strong>Cons:</strong> weaker consistency guarantees by default (often eventual), joins are expensive or absent, less mature query tooling, easy to model data badly without schema discipline</li>
+          <li><strong>Use when:</strong> schema evolves fast, need horizontal scale, data is naturally document/key-value/graph shaped</li>
+          <li><strong>Avoid when:</strong> you need strong multi-row transactions, data is highly relational with many joins</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>NoSQL categories</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:var(--accent-teal-bg)">📄</div>
+        <span class="card-title">Document stores</span>
+        <span class="tag tag-db">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Store JSON/BSON-like documents, nested fields, per-document shape.</p>
+        <ul>
+          <li><strong>Examples:</strong> MongoDB, Couchbase, Firestore</li>
+          <li><strong>Pros:</strong> flexible nested schema, natural fit for JSON APIs, easy horizontal sharding</li>
+          <li><strong>Cons:</strong> multi-document transactions costlier, data duplication across documents, joins simulated via app code or $lookup</li>
+          <li><strong>Use when:</strong> content varies per record (CMS, catalogs, user profiles), rapid iteration on shape</li>
+          <li><strong>Avoid when:</strong> heavy relational integrity/joins needed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:var(--accent-teal-bg)">🔑</div>
+        <span class="card-title">Key-value stores</span>
+        <span class="tag tag-db">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Simplest model — key maps to opaque value/blob. Optimized for lookup speed.</p>
+        <ul>
+          <li><strong>Examples:</strong> Redis, DynamoDB, Memcached, etcd</li>
+          <li><strong>Pros:</strong> extremely fast reads/writes, simple mental model, great for caching/sessions/queues</li>
+          <li><strong>Cons:</strong> no querying by value content (usually), no relationships, limited to key-based access patterns</li>
+          <li><strong>Use when:</strong> caching, session storage, rate limiting, leaderboards, simple lookups by ID</li>
+          <li><strong>Avoid when:</strong> you need to query/filter by non-key fields or need relationships</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:var(--accent-teal-bg)">📊</div>
+        <span class="card-title">Wide-column stores</span>
+        <span class="tag tag-db">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Rows can have different columns; data organized by column families, optimized for huge write volume across clusters.</p>
+        <ul>
+          <li><strong>Examples:</strong> Cassandra, HBase, ScyllaDB, Bigtable</li>
+          <li><strong>Pros:</strong> massive horizontal write scale, tunable consistency, handles time-series/log-scale data well</li>
+          <li><strong>Cons:</strong> query patterns must be modeled upfront (design around queries, not entities), no joins, ops complexity</li>
+          <li><strong>Use when:</strong> huge write throughput, time-series/IoT/event data, multi-datacenter replication needed</li>
+          <li><strong>Avoid when:</strong> query patterns are ad-hoc/unknown, small dataset — overkill</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:var(--accent-teal-bg)">🕸️</div>
+        <span class="card-title">Graph databases</span>
+        <span class="tag tag-db">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Nodes + edges as first-class citizens; optimized for traversing relationships.</p>
+        <ul>
+          <li><strong>Examples:</strong> Neo4j, Amazon Neptune, ArangoDB</li>
+          <li><strong>Pros:</strong> fast multi-hop relationship traversal, natural fit for networks/recommendations/fraud detection</li>
+          <li><strong>Cons:</strong> niche — smaller ecosystem, not ideal for simple tabular data, harder to scale horizontally than KV/document</li>
+          <li><strong>Use when:</strong> data is relationship-heavy (social graphs, recommendation engines, fraud/network analysis)</li>
+          <li><strong>Avoid when:</strong> relationships are shallow/simple — plain SQL joins are enough</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Choosing</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:var(--accent-teal-bg)">⚖️</div>
+        <span class="card-title">SQL vs NoSQL — decision checklist</span>
+        <span class="tag tag-db">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Need multi-row ACID transactions? → SQL</li>
+          <li>Schema stable and relational? → SQL</li>
+          <li>Need to scale writes horizontally across many nodes? → NoSQL</li>
+          <li>Data shape varies per record / evolves fast? → Document store</li>
+          <li>Just need fast key lookups / cache? → Key-value</li>
+          <li>Relationships are the query itself (who's connected to whom)? → Graph</li>
+          <li>Default: start with Postgres unless you have a specific reason not to — it now covers JSONB, full-text search, and decent horizontal read scaling</li>
+          <li>Polyglot persistence is normal: e.g. Postgres for core data + Redis for cache + Elasticsearch for search</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </main>
+</div><!-- /tab-databases -->
+
 <div id="tab-qa" class="tab-panel" role="tabpanel">
   <div class="qa-page-filters">
     <button class="btn" id="toggleAllQa">Expand all</button>
@@ -1427,6 +1587,7 @@ req.on('close', () => clearInterval(interval));</code></pre>
     });
   }
   bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllDatabases', 'tab-databases');
   bindToggleAll('toggleAllQa', 'tab-qa');
 
   function toggle(header) {
