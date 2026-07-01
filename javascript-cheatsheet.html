@@ -2944,7 +2944,7 @@ const deep2 = JSON.parse(JSON.stringify(original)); // ✅ simple
 
   // term passed by each quick chip -> { title, def } shown at top of column
   const CONCEPT_DEFS = {
-    'closure':      { title: 'Closures', def: 'A function that carries a backpack 🎒 of the variables from where it was created. Even after the outer function is gone, the inner function still has access to those variables. Basis for private state, factories, debounce, and memoization.' },
+    'closure':      { title: 'Closures', def: 'Closure is a function having access to the parent scope even after the parent function is closed.' },
     'this':         { title: 'this', def: '<code>this</code> is the call-site context, not where a function is defined. It depends on how the function is called: method call, plain call, <code>call</code>/<code>apply</code>/<code>bind</code>, <code>new</code>, or the enclosing scope for arrow functions.' },
     'prototype':    { title: 'Prototypes', def: 'Every object links to a prototype object; property lookups walk this prototype chain until found or it hits <code>null</code>. It is how JS does inheritance and how <code>class</code> methods are shared.' },
     'event loop':   { title: 'Event loop', def: 'The mechanism that lets single-threaded JS stay non-blocking. It runs the call stack to empty, then drains the microtask queue, then takes one macrotask (timer, I/O), and repeats.' },

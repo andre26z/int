@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Three.js & WebGL Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fef3e2;
+    --accent-amber-text: #7a4b00;
+    --accent-green-bg: #e6f5e3;
+    --accent-green-text: #1f5c1a;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core     { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-buffers  { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-shaders  { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-textures { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-state    { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-perf     { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+  .tag-scene    { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-materials{ background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-lights   { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+  .tag-animation{ background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-loaders  { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-controls { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-postfx   { background: var(--accent-green-bg);  color: var(--accent-green-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #2e2e2c;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #f0f0ee;
+  }
+
+  .card-body pre {
+    margin-top: 0.75rem;
+    background: #1e1e1c;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: #f0f0ee;
+  }
+
+  .card-body pre code { background: none; padding: 0; color: inherit; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .search-input { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 1200px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #3d2700;
+      --accent-amber-text: #e8b86d;
+      --accent-green-bg: #12321a;
+      --accent-green-text: #7fce7a;
+    }
+    .card-body pre { background: #111110; }
+    .card-body code { background: #2a2a28; }
+    .pill { background: #252523; }
+    .chip { background: #2a2a28; color: #f0f0ee; border-color: #3a3a38; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Three.js & WebGL cheatsheet</h1>
+    <p>Raw WebGL pipeline, shaders and buffers, plus Three.js scene graph, materials, lights, and loaders</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-webgl" onclick="switchTab('webgl')">WebGL</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-threejs" onclick="switchTab('threejs')">Three.js</button>
+</nav>
+
+<!-- ===== WEBGL TAB ===== -->
+<div id="tab-webgl" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAllWebgl">Collapse all</button>
+    <button class="btn active" onclick="filterAll('webgl')">All</button>
+    <button class="btn" onclick="filterBy('webgl','core')">Core</button>
+    <button class="btn" onclick="filterBy('webgl','buffers')">Buffers</button>
+    <button class="btn" onclick="filterBy('webgl','shaders')">Shaders</button>
+    <button class="btn" onclick="filterBy('webgl','textures')">Textures</button>
+    <button class="btn" onclick="filterBy('webgl','state')">State</button>
+    <button class="btn" onclick="filterBy('webgl','perf')">Perf</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchwebgl" placeholder="🔍 Search — context, buffers, shaders, uniforms, textures…" oninput="csSearch('webgl', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('webgl','shader',this)">Shader</button>
+    <button class="chip" onclick="csChip('webgl','VAO',this)">VAO</button>
+    <button class="chip" onclick="csChip('webgl','uniform',this)">Uniforms</button>
+    <button class="chip" onclick="csChip('webgl','texture',this)">Textures</button>
+    <button class="chip" onclick="csChip('webgl','framebuffer',this)">Framebuffers</button>
+    <button class="chip" onclick="csChip('webgl','instanced',this)">Instancing</button>
+  </div>
+  <p class="no-results" id="noResultswebgl" style="display:none">No matches — try another keyword.</p>
+<main class="page">
+
+  <!-- CORE -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core pipeline</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🖼️</div>
+        <span class="card-title">Getting a context</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const canvas = document.querySelector('canvas');
+const gl = canvas.getContext('webgl2'); // or 'webgl'
+if (!gl) throw new Error('WebGL2 not supported');
+
+gl.viewport(0, 0, canvas.width, canvas.height);
+gl.clearColor(0, 0, 0, 1);
+gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);</code></pre>
+        <ul>
+          <li>Context is lost on GPU reset / tab backgrounding — listen for <code>webglcontextlost</code></li>
+          <li><code>webgl2</code> adds VAOs, transform feedback, 3D textures, MRT natively</li>
+          <li>Canvas resolution ≠ CSS size — set <code>canvas.width/height</code> to devicePixelRatio-scaled values</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧩</div>
+        <span class="card-title">Rendering pipeline</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Vertex data → <strong>vertex shader</strong> (per vertex) → primitive assembly → rasterization</li>
+          <li>Rasterized fragments → <strong>fragment shader</strong> (per pixel) → per-sample ops (depth/stencil/blend) → framebuffer</li>
+          <li>Vertex shader outputs <code>gl_Position</code> (clip space); fragment shader outputs <code>gl_FragColor</code> / <code>out vec4</code> in GLSL ES 3.0</li>
+          <li>Everything is stateful — bound buffer/program/texture persists until rebound</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📐</div>
+        <span class="card-title">Coordinate spaces</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Object space</strong> → <strong>world space</strong> (model matrix) → <strong>view space</strong> (view matrix) → <strong>clip space</strong> (projection matrix)</li>
+          <li>Clip space → NDC (divide by <code>w</code>) → viewport transform to screen pixels</li>
+          <li>NDC range: x/y/z ∈ [-1, 1]; WebGL near plane z = -1, far = 1 (unlike D3D's 0..1)</li>
+          <li>MVP = <code>projection * view * model</code>, applied right-to-left to a vertex</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BUFFERS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Buffers & attributes</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="buffers">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📦</div>
+        <span class="card-title">Vertex buffers (VBO)</span>
+        <span class="tag tag-buffers">Buffers</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const positions = new Float32Array([
+  -1, -1, 0,   1, -1, 0,   0, 1, 0,
+]);
+
+const vbo = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+
+const posLoc = gl.getAttribLocation(program, 'aPosition');
+gl.enableVertexAttribArray(posLoc);
+gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);</code></pre>
+        <ul>
+          <li><code>gl.STATIC_DRAW</code> — set once, drawn many times; <code>DYNAMIC_DRAW</code> — updated often; <code>STREAM_DRAW</code> — set once, used a few times</li>
+          <li><code>vertexAttribPointer(loc, size, type, normalize, stride, offset)</code> — describes how to read the bound buffer</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="buffers">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗂️</div>
+        <span class="card-title">Index buffers & VAOs</span>
+        <span class="tag tag-buffers">Buffers</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Index buffer — reuse shared vertices
+const indices = new Uint16Array([0, 1, 2]);
+const ibo = gl.createBuffer();
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+
+// VAO (WebGL2) — snapshot of attribute + binding state
+const vao = gl.createVertexArray();
+gl.bindVertexArray(vao);
+// ... set up attribute pointers + bind IBO here ...
+gl.bindVertexArray(null);
+
+// Draw
+gl.bindVertexArray(vao);
+gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);</code></pre>
+        <ul>
+          <li>VAO bundles attribute bindings so you avoid re-issuing pointer setup every draw call</li>
+          <li><code>drawArrays</code> for unindexed geometry, <code>drawElements</code> for indexed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="buffers">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🔁</div>
+        <span class="card-title">Instanced rendering</span>
+        <span class="tag tag-buffers">Buffers</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>gl.vertexAttribDivisor(instanceMatrixLoc, 1); // advance per instance, not per vertex
+gl.drawElementsInstanced(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0, instanceCount);</code></pre>
+        <ul>
+          <li>One draw call for thousands of copies — pass per-instance data (position/color) via a separate buffer</li>
+          <li><code>vertexAttribDivisor(loc, 1)</code> — attribute advances once per instance instead of once per vertex</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SHADERS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Shaders & GLSL</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="shaders">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🎨</div>
+        <span class="card-title">Compiling a program</span>
+        <span class="tag tag-shaders">Shaders</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>function compile(gl, type, src) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, src);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(shader));
+  }
+  return shader;
+}
+
+const program = gl.createProgram();
+gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vertSrc));
+gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragSrc));
+gl.linkProgram(program);
+if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+  throw new Error(gl.getProgramInfoLog(program));
+}
+gl.useProgram(program);</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="shaders">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📝</div>
+        <span class="card-title">GLSL ES essentials</span>
+        <span class="tag tag-shaders">Shaders</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>#version 300 es
+precision highp float;
+
+in vec3 aPosition;      // vertex shader input, per-vertex
+uniform mat4 uModelViewProjection; // constant across draw call
+out vec3 vNormal;       // interpolated → fragment shader
+
+void main() {
+  gl_Position = uModelViewProjection * vec4(aPosition, 1.0);
+}
+
+// --- fragment shader ---
+in vec3 vNormal;
+out vec4 fragColor;
+void main() {
+  fragColor = vec4(normalize(vNormal) * 0.5 + 0.5, 1.0);
+}</code></pre>
+        <ul>
+          <li><strong>attribute/in</strong> — per-vertex data; <strong>uniform</strong> — same for entire draw call; <strong>varying/out-in</strong> — interpolated across the triangle</li>
+          <li>WebGL1 GLSL ES 1.0 uses <code>attribute</code>/<code>varying</code>/<code>gl_FragColor</code>; WebGL2 GLSL ES 3.0 uses <code>in</code>/<code>out</code></li>
+          <li>Always set <code>precision</code> in fragment shaders — undefined otherwise</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="shaders">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🎚️</div>
+        <span class="card-title">Uniforms & attributes locations</span>
+        <span class="tag tag-shaders">Shaders</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const uMVP = gl.getUniformLocation(program, 'uModelViewProjection');
+gl.uniformMatrix4fv(uMVP, false, mvpMatrix); // column-major Float32Array
+gl.uniform3f(gl.getUniformLocation(program, 'uColor'), 1, 0, 0);
+gl.uniform1i(gl.getUniformLocation(program, 'uSampler'), 0); // texture unit index
+
+const aPos = gl.getAttribLocation(program, 'aPosition');</code></pre>
+        <ul>
+          <li>Locations are cheap to query once at setup, reused every frame — avoid re-querying per draw</li>
+          <li>Uniform Buffer Objects (UBOs, WebGL2) share large uniform blocks across programs efficiently</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TEXTURES -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Textures & framebuffers</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="textures">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🖼️</div>
+        <span class="card-title">Creating a texture</span>
+        <span class="tag tag-textures">Textures</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const tex = gl.createTexture();
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.generateMipmap(gl.TEXTURE_2D);</code></pre>
+        <ul>
+          <li>Non-power-of-2 textures can't mipmap or repeat-wrap in WebGL1 — WebGL2 lifts this restriction</li>
+          <li><code>activeTexture(TEXTURE0 + n)</code> selects the unit; bind + sample from that unit in the shader via matching <code>uniform1i</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="textures">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🖥️</div>
+        <span class="card-title">Framebuffers (render-to-texture)</span>
+        <span class="tag tag-textures">Textures</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const fbo = gl.createFramebuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+
+const depthBuffer = gl.createRenderbuffer();
+gl.bindRenderbuffer(gl.RENDERBUFFER, depthBuffer);
+gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthBuffer);
+
+if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('FBO incomplete');
+gl.bindFramebuffer(gl.FRAMEBUFFER, null); // back to default (screen)</code></pre>
+        <ul>
+          <li>Core building block for post-processing, shadow maps, reflections, render passes</li>
+          <li>WebGL2 supports Multiple Render Targets (MRT) via <code>drawBuffers</code> for G-buffers</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STATE -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>State & draw calls</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⚙️</div>
+        <span class="card-title">Depth, blend & culling state</span>
+        <span class="tag tag-state">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>gl.enable(gl.DEPTH_TEST);
+gl.depthFunc(gl.LEQUAL);
+
+gl.enable(gl.CULL_FACE);
+gl.cullFace(gl.BACK);
+gl.frontFace(gl.CCW); // default winding for front faces
+
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); // standard alpha blend</code></pre>
+        <ul>
+          <li>WebGL is a giant state machine — every <code>enable</code>/bind persists until changed; easy source of bugs across draw calls</li>
+          <li>Transparent objects: disable depth write (<code>gl.depthMask(false)</code>), sort back-to-front, draw after opaque pass</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="state">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔺</div>
+        <span class="card-title">Draw call variants</span>
+        <span class="tag tag-state">State</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>drawArrays(mode, first, count)</code> — no index buffer</li>
+          <li><code>drawElements(mode, count, type, offset)</code> — indexed geometry</li>
+          <li><code>drawArraysInstanced</code> / <code>drawElementsInstanced</code> — repeat with per-instance data</li>
+          <li>Modes: <code>TRIANGLES</code>, <code>TRIANGLE_STRIP</code>, <code>LINES</code>, <code>POINTS</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PERF -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Performance</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="perf">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">⚡</div>
+        <span class="card-title">Reducing draw calls & state changes</span>
+        <span class="tag tag-perf">Perf</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Batch geometry sharing a material into one buffer/draw call instead of many small ones</li>
+          <li>Sort draw calls by shader program, then texture, to minimize state switches (they're the real cost, not triangle count)</li>
+          <li>Use instancing for repeated meshes (particles, grass, crowds) rather than one draw call each</li>
+          <li>Avoid reading GPU state back to CPU (<code>gl.readPixels</code>, <code>getError</code> in hot loops) — forces a pipeline stall</li>
+          <li>Reuse buffers with <code>bufferSubData</code> instead of recreating them every frame</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
+<!-- ===== THREE.JS TAB ===== -->
+<div id="tab-threejs" class="tab-panel" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAllThreejs">Collapse all</button>
+    <button class="btn active" onclick="filterAll('threejs')">All</button>
+    <button class="btn" onclick="filterBy('threejs','scene')">Scene</button>
+    <button class="btn" onclick="filterBy('threejs','materials')">Materials</button>
+    <button class="btn" onclick="filterBy('threejs','lights')">Lights</button>
+    <button class="btn" onclick="filterBy('threejs','animation')">Animation</button>
+    <button class="btn" onclick="filterBy('threejs','loaders')">Loaders</button>
+    <button class="btn" onclick="filterBy('threejs','controls')">Controls</button>
+    <button class="btn" onclick="filterBy('threejs','postfx')">Post-FX</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchthreejs" placeholder="🔍 Search — scene, camera, geometry, materials, lights, loaders…" oninput="csSearch('threejs', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('threejs','camera',this)">Camera</button>
+    <button class="chip" onclick="csChip('threejs','geometry',this)">Geometry</button>
+    <button class="chip" onclick="csChip('threejs','material',this)">Materials</button>
+    <button class="chip" onclick="csChip('threejs','light',this)">Lights</button>
+    <button class="chip" onclick="csChip('threejs','raycast',this)">Raycasting</button>
+    <button class="chip" onclick="csChip('threejs','GLTF',this)">GLTF</button>
+  </div>
+  <p class="no-results" id="noResultsthreejs" style="display:none">No matches — try another keyword.</p>
+<main class="page">
+
+  <!-- SCENE -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Scene, camera, renderer</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="scene">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌐</div>
+        <span class="card-title">Core setup</span>
+        <span class="tag tag-scene">Scene</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  75, window.innerWidth / window.innerHeight, 0.1, 1000
+);
+camera.position.z = 5;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+
+function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+animate();</code></pre>
+        <ul>
+          <li><code>Scene</code> is a graph root — everything added via <code>scene.add()</code> renders</li>
+          <li><code>renderer.setAnimationLoop(cb)</code> preferred over manual RAF — required for WebXR</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="scene">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📷</div>
+        <span class="card-title">Cameras</span>
+        <span class="tag tag-scene">Scene</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>// Perspective — realistic, converging lines
+new THREE.PerspectiveCamera(fov, aspect, near, far);
+
+// Orthographic — no perspective distortion, good for 2D/CAD/isometric
+new THREE.OrthographicCamera(left, right, top, bottom, near, far);
+
+// Resize handling
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix(); // required after changing aspect/fov
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});</code></pre>
+        <ul>
+          <li>Always call <code>updateProjectionMatrix()</code> after mutating fov/aspect/near/far</li>
+          <li>Keep near/far range as tight as possible — wide ranges cause z-fighting from depth-buffer precision loss</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="scene">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔷</div>
+        <span class="card-title">Geometry & meshes</span>
+        <span class="tag tag-scene">Scene</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshStandardMaterial({ color: 0x3388ff });
+const mesh = new THREE.Mesh(geometry, material);
+scene.add(mesh);
+
+// Custom geometry from raw buffers
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(positionsFloat32Array, 3));
+geo.setIndex(new THREE.BufferAttribute(indicesUint16Array, 1));
+geo.computeVertexNormals();</code></pre>
+        <ul>
+          <li>Built-ins: <code>BoxGeometry</code>, <code>SphereGeometry</code>, <code>PlaneGeometry</code>, <code>TorusGeometry</code>, <code>ExtrudeGeometry</code></li>
+          <li><code>BufferGeometry</code> is the only geometry type since r125 — direct typed-array attributes, maps 1:1 to WebGL VBOs</li>
+          <li>Reuse geometries/materials across meshes — cheap to instantiate many <code>Mesh</code> objects pointing at shared resources</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="scene">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌲</div>
+        <span class="card-title">Scene graph & transforms</span>
+        <span class="tag tag-scene">Scene</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const group = new THREE.Group();
+group.add(mesh1, mesh2);
+scene.add(group);
+group.rotation.y = Math.PI / 4; // children inherit parent transform
+
+mesh.position.set(1, 0, 0);
+mesh.rotation.set(0, Math.PI / 2, 0); // Euler, radians
+mesh.scale.set(2, 2, 2);
+mesh.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);</code></pre>
+        <ul>
+          <li>Every <code>Object3D</code> (Mesh, Group, Camera, Light) has position/rotation/scale and a local matrix</li>
+          <li>Prefer quaternions over Euler angles for interpolation — avoids gimbal lock</li>
+          <li><code>object.traverse(cb)</code> — walk entire subtree; <code>object.getWorldPosition(target)</code> for world-space coords</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MATERIALS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Materials & textures</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="materials">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🎭</div>
+        <span class="card-title">Standard materials</span>
+        <span class="tag tag-materials">Materials</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>MeshBasicMaterial</code> — unlit, flat color/texture, cheapest</li>
+          <li><code>MeshStandardMaterial</code> — PBR (metalness/roughness workflow), reacts to lights</li>
+          <li><code>MeshPhysicalMaterial</code> — extends Standard: clearcoat, transmission, sheen, iridescence</li>
+          <li><code>MeshPhongMaterial</code> — cheaper specular highlight model, non-PBR, legacy but fast</li>
+          <li><code>MeshNormalMaterial</code> — debug: visualizes surface normals as RGB</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="materials">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🖌️</div>
+        <span class="card-title">Textures & maps</span>
+        <span class="tag tag-materials">Materials</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const loader = new THREE.TextureLoader();
+const colorMap = loader.load('albedo.jpg');
+colorMap.colorSpace = THREE.SRGBColorSpace; // color textures need this
+
+const material = new THREE.MeshStandardMaterial({
+  map: colorMap,
+  normalMap: loader.load('normal.jpg'),
+  roughnessMap: loader.load('roughness.jpg'),
+  metalnessMap: loader.load('metalness.jpg'),
+  aoMap: loader.load('ao.jpg'),
+  envMap: envCubeTexture,
+});</code></pre>
+        <ul>
+          <li>Data textures (normal/roughness/metalness) stay in linear space — only color/albedo/emissive need <code>SRGBColorSpace</code></li>
+          <li><code>aoMap</code> requires a second UV set (<code>uv2</code>) on the geometry</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="materials">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">✨</div>
+        <span class="card-title">Custom shader material</span>
+        <span class="tag tag-materials">Materials</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const material = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uColor: { value: new THREE.Color(0x3388ff) },
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    void main() {
+      gl_FragColor = vec4(uColor * (0.5 + 0.5 * sin(uTime + vUv.x * 10.0)), 1.0);
+    }`,
+});
+
+// per-frame: material.uniforms.uTime.value = clock.getElapsedTime();</code></pre>
+        <ul>
+          <li>Three auto-injects <code>position</code>, <code>normal</code>, <code>uv</code>, <code>modelViewMatrix</code>, <code>projectionMatrix</code> — no manual attribute wiring</li>
+          <li><code>onBeforeCompile</code> lets you patch built-in materials (Standard/Physical) instead of writing one from scratch</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LIGHTS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Lights & shadows</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="lights">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">💡</div>
+        <span class="card-title">Light types</span>
+        <span class="tag tag-lights">Lights</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>scene.add(new THREE.AmbientLight(0xffffff, 0.3));       // flat, no direction, no shadows
+scene.add(new THREE.DirectionalLight(0xffffff, 1));      // sun-like, parallel rays
+scene.add(new THREE.PointLight(0xffffff, 1, 100));        // omnidirectional, falls off with distance
+scene.add(new THREE.SpotLight(0xffffff, 1, 100, Math.PI/6)); // cone
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1)); // sky/ground gradient</code></pre>
+        <ul>
+          <li>Only <code>MeshStandardMaterial</code>/<code>MeshPhysicalMaterial</code>/<code>MeshPhongMaterial</code>/<code>MeshLambertMaterial</code> react to lights — <code>MeshBasicMaterial</code> ignores them entirely</li>
+          <li>Prefer <code>HemisphereLight</code> + one <code>DirectionalLight</code> over many point lights for cheap, natural-looking outdoor scenes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="lights">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🌑</div>
+        <span class="card-title">Shadow maps</span>
+        <span class="tag tag-lights">Lights</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.castShadow = true;
+light.shadow.mapSize.set(2048, 2048);
+light.shadow.camera.near = 0.5;
+light.shadow.camera.far = 50;
+
+mesh.castShadow = true;
+floor.receiveShadow = true;</code></pre>
+        <ul>
+          <li>Only <code>DirectionalLight</code>, <code>PointLight</code>, <code>SpotLight</code> cast shadows — not <code>AmbientLight</code>/<code>HemisphereLight</code></li>
+          <li>Tighten the shadow camera's frustum to the scene bounds — too wide wastes shadow-map resolution and causes blocky edges</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ANIMATION -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Animation</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="animation">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🏃</div>
+        <span class="card-title">Render loop & clock</span>
+        <span class="tag tag-animation">Animation</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const clock = new THREE.Clock();
+
+function animate() {
+  const delta = clock.getDelta();       // seconds since last frame
+  const elapsed = clock.getElapsedTime();
+
+  mesh.rotation.y += delta * 1.0;        // frame-rate independent
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(animate);</code></pre>
+        <ul>
+          <li>Always drive motion by <code>delta</code>, never by a fixed increment per frame — decouples animation speed from framerate</li>
+          <li><code>setAnimationLoop</code> instead of raw <code>requestAnimationFrame</code> — Three manages pausing/XR sessions for you</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="animation">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🦴</div>
+        <span class="card-title">Skeletal & clip animation (AnimationMixer)</span>
+        <span class="tag tag-animation">Animation</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const mixer = new THREE.AnimationMixer(model);
+const clip = THREE.AnimationClip.findByName(gltf.animations, 'Run');
+const action = mixer.clipAction(clip);
+action.play();
+
+// per-frame
+mixer.update(delta);
+
+// crossfade to a new action
+otherAction.reset().fadeIn(0.3).play();
+action.fadeOut(0.3);</code></pre>
+        <ul>
+          <li>Animations from GLTF/FBX come as <code>AnimationClip[]</code>; the mixer drives them onto the model's bones/morph targets</li>
+          <li><code>action.setLoop(THREE.LoopOnce)</code> + <code>clampWhenFinished = true</code> for one-shot animations that hold their final pose</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOADERS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Loaders & assets</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="loaders">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📥</div>
+        <span class="card-title">GLTFLoader</span>
+        <span class="tag tag-loaders">Loaders</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+
+const draco = new DRACOLoader();
+draco.setDecoderPath('/draco/'); // decoder WASM assets
+
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+
+loader.load('model.glb', (gltf) => {
+  scene.add(gltf.scene);
+  const animations = gltf.animations; // AnimationClip[]
+}, (progress) => console.log(progress.loaded / progress.total),
+   (error) => console.error(error));</code></pre>
+        <ul>
+          <li>GLTF is the de-facto standard interchange format — supports PBR materials, skinning, morph targets, animations natively</li>
+          <li>DRACO compression shrinks geometry payload drastically — needs the decoder path set up alongside</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="loaders">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📊</div>
+        <span class="card-title">LoadingManager & progress</span>
+        <span class="tag tag-loaders">Loaders</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const manager = new THREE.LoadingManager();
+manager.onProgress = (url, loaded, total) => updateBar(loaded / total);
+manager.onLoad = () => hideLoadingScreen();
+
+const gltfLoader = new GLTFLoader(manager);
+const textureLoader = new THREE.TextureLoader(manager);</code></pre>
+        <ul>
+          <li>Share one <code>LoadingManager</code> across all loaders to track combined progress for a splash screen</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONTROLS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Controls & raycasting</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="controls">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🕹️</div>
+        <span class="card-title">OrbitControls</span>
+        <span class="tag tag-controls">Controls</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.minDistance = 2;
+controls.maxDistance = 20;
+
+function animate() {
+  controls.update(); // required every frame when damping is enabled
+  renderer.render(scene, camera);
+}</code></pre>
+        <ul>
+          <li>Other stock controls: <code>FirstPersonControls</code>, <code>PointerLockControls</code>, <code>TransformControls</code> (gizmo for moving objects), <code>DragControls</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="controls">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🎯</div>
+        <span class="card-title">Raycasting & picking</span>
+        <span class="tag tag-controls">Controls</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+window.addEventListener('click', (event) => {
+  pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(scene.children, true); // recursive
+
+  if (hits.length) {
+    const { object, point, distance, face } = hits[0];
+  }
+});</code></pre>
+        <ul>
+          <li><code>intersectObjects(list, true)</code> recurses into children/groups — needed for GLTF-imported hierarchies</li>
+          <li>Restrict the candidate list (don't raycast against the whole scene) for performance in dense scenes</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- POSTFX -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Post-processing & performance</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="postfx">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f5e3">🌈</div>
+        <span class="card-title">EffectComposer pipeline</span>
+        <span class="tag tag-postfx">Post-FX</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(resolution, strength, radius, threshold));
+
+function animate() {
+  composer.render(); // instead of renderer.render(scene, camera)
+}</code></pre>
+        <ul>
+          <li>Passes render full-screen quads with a shader in sequence — each pass reads the previous pass's output texture</li>
+          <li>Resize the composer alongside the renderer on window resize, or post-fx buffers stay stale-sized</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="postfx">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f5e3">🧹</div>
+        <span class="card-title">Disposal & memory management</span>
+        <span class="tag tag-postfx">Post-FX</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Three doesn't garbage-collect GPU resources automatically — call <code>geometry.dispose()</code>, <code>material.dispose()</code>, <code>texture.dispose()</code> when removing objects</li>
+          <li><code>renderer.info.memory</code> — inspect live geometry/texture counts to catch leaks</li>
+          <li>Removing a mesh with <code>scene.remove(mesh)</code> does NOT free its GPU buffers — dispose explicitly</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="postfx">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f5e3">⚡</div>
+        <span class="card-title">Performance tips</span>
+        <span class="tag tag-postfx">Post-FX</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Merge static geometry with <code>BufferGeometryUtils.mergeGeometries</code>, or use <code>InstancedMesh</code> for repeated objects</li>
+          <li>Cap <code>renderer.setPixelRatio</code> at 2 — higher devicePixelRatio values quietly quadruple fragment shader cost</li>
+          <li>Use <code>renderer.info.render</code> (calls, triangles) and browser GPU profilers to find the actual bottleneck before optimizing blind</li>
+          <li>Frustum culling is automatic per-object; large single meshes don't benefit — split very large meshes so off-screen parts can be culled</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
+<script>
+// Toggle single card
+function toggle(header) {
+  const card = header.closest('.card');
+  const isOpen = card.classList.toggle('open');
+  header.setAttribute('aria-expanded', isOpen);
+}
+
+// Section collapse
+function toggleSection(btn) {
+  const grid = btn.nextElementSibling;
+  const expanded = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', String(!expanded));
+  grid.classList.toggle('collapsed', expanded);
+}
+
+// Tab switching
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick').includes(`'${name}'`));
+    b.setAttribute('aria-selected', b.classList.contains('active'));
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === `tab-${name}`);
+  });
+}
+
+// Collapse all toggle (per tab)
+function wireToggleAll(tabId, btnId) {
+  const btn = document.getElementById(btnId);
+  let allOpen = true;
+  btn.addEventListener('click', () => {
+    allOpen = !allOpen;
+    document.querySelectorAll(`#${tabId} .card`).forEach(c => {
+      c.classList.toggle('open', allOpen);
+      const h = c.querySelector('.card-header');
+      if (h) h.setAttribute('aria-expanded', allOpen);
+    });
+    document.querySelectorAll(`#${tabId} .section-label`).forEach(l => {
+      l.setAttribute('aria-expanded', allOpen);
+      l.nextElementSibling?.classList.toggle('collapsed', !allOpen);
+    });
+    btn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+  });
+}
+wireToggleAll('tab-webgl', 'toggleAllWebgl');
+wireToggleAll('tab-threejs', 'toggleAllThreejs');
+
+// Filter
+function filterAll(tab) {
+  document.querySelectorAll(`#tab-${tab} .card`).forEach(c => c.style.display = '');
+  document.querySelectorAll(`#tab-${tab} .filters .btn`).forEach(b => b.classList.remove('active'));
+  document.querySelector(`#tab-${tab} .filters .btn:nth-child(2)`).classList.add('active');
+  document.getElementById(`noResults${tab}`).style.display = 'none';
+}
+
+function filterBy(tab, tag) {
+  document.querySelectorAll(`#tab-${tab} .card`).forEach(c => {
+    c.style.display = c.dataset.tag === tag ? '' : 'none';
+  });
+  document.querySelectorAll(`#tab-${tab} .filters .btn`).forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Search
+function csSearch(tab, val) {
+  const q = val.toLowerCase();
+  let any = false;
+  document.querySelectorAll(`#tab-${tab} .card`).forEach(c => {
+    const match = c.textContent.toLowerCase().includes(q);
+    c.style.display = match ? '' : 'none';
+    if (match) any = true;
+  });
+  document.getElementById(`noResults${tab}`).style.display = any || !q ? 'none' : '';
+  document.querySelectorAll(`#tab-${tab} .filters .btn`).forEach(b => b.classList.remove('active'));
+  document.querySelector(`#tab-${tab} .filters .btn:nth-child(2)`).classList.add('active');
+  document.querySelectorAll(`#tab-${tab} .chip`).forEach(ch => ch.classList.remove('active'));
+}
+
+// Chips
+function csChip(tab, keyword, el) {
+  document.getElementById(`search${tab}`).value = keyword;
+  document.querySelectorAll(`#tab-${tab} .chip`).forEach(ch => ch.classList.remove('active'));
+  el.classList.add('active');
+  csSearch(tab, keyword);
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement.classList.contains('card-header')) {
+    toggle(document.activeElement);
+  }
+});
+</script>
+</body>
+</html>
