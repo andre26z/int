@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AWS Interview Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fdf3e0;
+    --accent-amber-text: #7a5b06;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; border-radius: var(--radius); }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title { font-size: 0.85rem; font-weight: 500; flex: 1; line-height: 1.35; color: var(--text); }
+
+  .tag { font-size: 0.68rem; font-weight: 500; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; white-space: nowrap; }
+
+  .tag-core        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-compute     { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-storage     { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-network     { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-database    { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-serverless  { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+  .tag-security    { background: #fde8e8; color: #9c1c1c; }
+  .tag-devops      { background: #e8f0fd; color: #1c3f9c; }
+  .tag-messaging   { background: #edfdf3; color: #0d6b3a; }
+
+  .chevron { font-size: 0.75rem; color: var(--text-faint); transition: transform 0.2s; flex-shrink: 0; }
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+  .card-body { display: none; padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
+  .card.open .card-body { display: block; }
+  .card-body p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; margin-top: 0.75rem; }
+  .card-body ul { margin-top: 0.75rem; padding-left: 1rem; display: flex; flex-direction: column; gap: 5px; }
+  .card-body li { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; }
+  .card-body strong { font-weight: 600; color: var(--text); }
+  .card-body code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; background: #1e1e1c; padding: 1px 5px; border-radius: 4px; color: #e8e8e6; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .pill { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #3a2c05;
+      --accent-amber-text: #eac96b;
+    }
+    .card-body code { background: #111110; }
+    .card-body pre { background: #111110; }
+    .pill { background: #252523; }
+    .tip-row.info { background: #042c53; color: #85b7eb; border-color: #0c447c; }
+    .tip-row.warn { background: #3a2c05; color: #eac96b; border-color: #7a5b06; }
+    .tip-row.good { background: #04342c; color: #5dcaa5; border-color: #085041; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-body pre { margin-top: 0.75rem; background: #1e1e1c; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: #e8e8e6; }
+  .card-body pre code { background: none; padding: 0; }
+
+  /* search + chips */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .qa-page .search-wrap, .qa-search-wrap { max-width: 900px; margin: 0 auto 0.75rem; }
+  .search-input, .qa-search-input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible, .qa-search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder, .qa-search-input::placeholder { color: var(--text-faint); }
+  .chips, .qa-chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qa-page .chips, .qa-chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); background: #4a4a48; color: #f0f0ee; }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results, .qa-no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+
+  /* Real example / architecture tab */
+  .arch-page { max-width: 1000px; margin: 0 auto; }
+  .arch-intro { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 2rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; }
+  .stat-num { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+  .stat-label { font-size: 0.72rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .layer-stack { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1.5rem; }
+  .layer { padding: 0.7rem 1.2rem; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .layer:last-child { border-bottom: none; }
+  .layer-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+  .layer-name { font-size: 0.82rem; font-weight: 600; color: var(--text); min-width: 180px; flex-shrink: 0; }
+  .layer-desc { font-size: 0.79rem; color: var(--text-muted); line-height: 1.55; flex: 1; min-width: 200px; }
+  .layer-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .layer-tool { font-size: 0.67rem; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); white-space: nowrap; }
+  .arch-section-title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); margin: 2rem 0 0.75rem; }
+  .arch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .arch-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .arch-card-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
+  .arch-card p { font-size: 0.81rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 0.5rem; }
+  .arch-card ul { padding-left: 1rem; display: flex; flex-direction: column; gap: 4px; }
+  .arch-card li { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+  .arch-card strong { font-weight: 600; color: var(--text); }
+  .arch-card code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; background: #1e1e1c; padding: 1px 5px; border-radius: 4px; color: #e8e8e6; }
+  .arch-card pre { margin-top: 0.6rem; background: #1e1e1c; border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; overflow-x: auto; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; line-height: 1.55; color: #e8e8e6; }
+  .arch-card pre code { background: none; padding: 0; }
+  .tip-row { display: flex; gap: 8px; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.75rem; }
+  .tip-row.info  { background: var(--accent-blue-bg); color: var(--accent-blue-text); border: 1px solid #aac9ed; }
+  .tip-row.warn  { background: var(--accent-amber-bg); color: var(--accent-amber-text); border: 1px solid #e8c87a; }
+  .tip-row.good  { background: var(--accent-teal-bg); color: var(--accent-teal-text); border: 1px solid #a0d9c8; }
+  .tip-row strong { font-weight: 600; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>AWS interview cheatsheet</h1>
+    <p>Core services, architecture principles, and a real-world scaling example</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-example" onclick="switchTab('example')">Real Example</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-bedrock" onclick="switchTab('bedrock')">Bedrock &amp; AI Agents</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Core / IAM</button>
+    <button class="btn" onclick="filterBy('compute')">Compute</button>
+    <button class="btn" onclick="filterBy('storage')">Storage</button>
+    <button class="btn" onclick="filterBy('network')">Networking</button>
+    <button class="btn" onclick="filterBy('database')">Databases</button>
+    <button class="btn" onclick="filterBy('serverless')">Serverless</button>
+    <button class="btn" onclick="filterBy('messaging')">Messaging</button>
+    <button class="btn" onclick="filterBy('security')">Security</button>
+    <button class="btn" onclick="filterBy('devops')">DevOps / IaC</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search — EC2, S3, Lambda, VPC, RDS, IAM, autoscaling…" oninput="csSearch(this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('ec2',this)">EC2</button>
+    <button class="chip" onclick="csChip('lambda',this)">Lambda</button>
+    <button class="chip" onclick="csChip('s3',this)">S3</button>
+    <button class="chip" onclick="csChip('vpc',this)">VPC</button>
+    <button class="chip" onclick="csChip('rds',this)">RDS</button>
+    <button class="chip" onclick="csChip('dynamodb',this)">DynamoDB</button>
+    <button class="chip" onclick="csChip('iam',this)">IAM</button>
+    <button class="chip" onclick="csChip('auto scal',this)">Autoscaling</button>
+    <button class="chip" onclick="csChip('load balanc',this)">Load balancer</button>
+    <button class="chip" onclick="csChip('cloudfront',this)">CloudFront</button>
+    <button class="chip" onclick="csChip('sqs',this)">SQS</button>
+    <button class="chip" onclick="csChip('sns',this)">SNS</button>
+    <button class="chip" onclick="csChip('ecs\|fargate',this)">ECS/Fargate</button>
+    <button class="chip" onclick="csChip('eks',this)">EKS</button>
+    <button class="chip" onclick="csChip('cloudformation\|terraform\|cdk',this)">IaC</button>
+    <button class="chip" onclick="csChip('cloudwatch',this)">CloudWatch</button>
+    <button class="chip" onclick="csChip('api gateway',this)">API Gateway</button>
+    <button class="chip" onclick="csChip('route 53',this)">Route 53</button>
+    <button class="chip" onclick="csChip('elasticache\|redis',this)">ElastiCache</button>
+    <button class="chip" onclick="csChip('kms\|encrypt',this)">Encryption/KMS</button>
+  </div>
+  <p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
+
+<main class="page">
+
+  <!-- CORE / IAM -->
+  <button class="section-label" data-section="core" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core concepts &amp; IAM</button>
+  <div class="grid" data-section="core">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌍</div>
+        <span class="card-title">Regions, AZs &amp; edge locations</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Region:</strong> geographic area (e.g. <code>us-east-1</code>) — isolated, pick close to users / for compliance</li>
+          <li><strong>Availability Zone (AZ):</strong> isolated datacenter(s) within a region — deploy across 2-3 AZs for HA</li>
+          <li><strong>Edge location:</strong> CloudFront/Route 53 PoPs — far more locations than regions, cache content near users</li>
+          <li>Multi-AZ = high availability within a region; multi-region = disaster recovery + global latency</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔐</div>
+        <span class="card-title">IAM — users, roles &amp; policies</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>User:</strong> long-lived credentials for a person/service — avoid for workloads</li>
+          <li><strong>Role:</strong> temporary credentials assumed by services/users — preferred over static keys (EC2 instance role, Lambda execution role)</li>
+          <li><strong>Policy:</strong> JSON document granting/denying actions on resources — attach to users, groups, or roles</li>
+          <li><strong>Principle of least privilege:</strong> grant only what's needed; use managed policies as a start, scope down with custom ones</li>
+          <li>Never hardcode access keys in code — use roles, or Secrets Manager / SSM Parameter Store</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🏢</div>
+        <span class="card-title">Organizations &amp; well-architected framework</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>AWS Organizations:</strong> manage multiple accounts centrally — SCPs (service control policies) restrict what accounts can do</li>
+          <li><strong>Multi-account strategy:</strong> separate prod/staging/dev accounts — blast radius isolation, clear billing</li>
+          <li><strong>Well-Architected pillars:</strong> operational excellence, security, reliability, performance efficiency, cost optimization, sustainability</li>
+          <li>Tagging strategy (env, team, cost-center) is essential for billing and automation at scale</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">💰</div>
+        <span class="card-title">Pricing models &amp; cost control</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>On-demand:</strong> pay per use, no commitment — dev/unpredictable workloads</li>
+          <li><strong>Reserved / Savings Plans:</strong> 1-3yr commitment, up to ~72% discount — steady-state workloads</li>
+          <li><strong>Spot:</strong> spare capacity, up to 90% off, can be reclaimed — batch jobs, fault-tolerant workers</li>
+          <li>Cost tools: Cost Explorer, Budgets, Trusted Advisor, Compute Optimizer for rightsizing</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COMPUTE -->
+  <button class="section-label" data-section="compute" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Compute</button>
+  <div class="grid" data-section="compute">
+
+    <div class="card open" data-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🖥️</div>
+        <span class="card-title">EC2 — virtual machines</span>
+        <span class="tag tag-compute">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Resizable virtual servers — choose instance family per workload: <code>t</code> burstable, <code>m</code> general, <code>c</code> compute-optimized, <code>r</code> memory-optimized, <code>g/p</code> GPU</li>
+          <li><strong>AMI:</strong> Amazon Machine Image — snapshot to launch identical instances</li>
+          <li><strong>Instance store</strong> = ephemeral local disk; <strong>EBS</strong> = persistent network-attached volume</li>
+          <li><strong>Placement groups:</strong> cluster (low latency), spread (isolate failures), partition (big distributed systems)</li>
+          <li>Bootstrap with <strong>user data</strong> scripts on first boot</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📈</div>
+        <span class="card-title">Auto Scaling Groups &amp; Load Balancers</span>
+        <span class="tag tag-compute">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>ASG:</strong> maintains desired instance count, scales on CPU/requests/custom CloudWatch metrics, replaces unhealthy instances automatically</li>
+          <li><strong>ALB (Application LB):</strong> Layer 7, path/host-based routing, WebSockets — for HTTP/HTTPS microservices</li>
+          <li><strong>NLB (Network LB):</strong> Layer 4, ultra-low latency, static IP, millions of req/s — for TCP/UDP, gaming, extreme throughput</li>
+          <li><strong>Target groups:</strong> health checks decide who receives traffic; deregistration delay for graceful drain</li>
+          <li>Scale on a queue length or request-count-per-target for smoother scaling than CPU alone</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🐳</div>
+        <span class="card-title">ECS, Fargate &amp; EKS</span>
+        <span class="tag tag-compute">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>ECS:</strong> AWS-native container orchestrator — task definitions, services, simpler than Kubernetes</li>
+          <li><strong>Fargate:</strong> serverless compute for containers — no EC2 to manage, pay per task vCPU/memory</li>
+          <li><strong>EKS:</strong> managed Kubernetes — for teams already on k8s or needing its ecosystem/portability</li>
+          <li>Default for new containerized apps: <strong>ECS on Fargate</strong> — least ops overhead</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧮</div>
+        <span class="card-title">Choosing a compute option</span>
+        <span class="tag tag-compute">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Lambda:</strong> short, event-driven, spiky traffic, near-zero idle cost</li>
+          <li><strong>Fargate/ECS:</strong> long-running services, predictable load, need containers without cluster ops</li>
+          <li><strong>EKS:</strong> multi-cloud/portability requirement, existing k8s tooling and expertise</li>
+          <li><strong>EC2:</strong> full OS control, licensing constraints, specialized hardware (GPU, high-memory)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STORAGE -->
+  <button class="section-label" data-section="storage" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Storage</button>
+  <div class="grid" data-section="storage">
+
+    <div class="card open" data-tag="storage">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🪣</div>
+        <span class="card-title">S3 — object storage</span>
+        <span class="tag tag-storage">Storage</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Durable (11 nines) object store, virtually unlimited — buckets are globally unique names, objects addressed by key</li>
+          <li><strong>Storage classes:</strong> Standard, Intelligent-Tiering, Standard-IA, Glacier (archival, retrieval minutes-hours)</li>
+          <li><strong>Lifecycle rules:</strong> auto-transition/expire objects by age to cut cost</li>
+          <li>Static website hosting, data lake backing store, backups, CloudFront origin</li>
+          <li>Versioning + MFA delete protects against accidental overwrite/delete</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="storage">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">💾</div>
+        <span class="card-title">EBS, EFS &amp; instance store</span>
+        <span class="tag tag-storage">Storage</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>EBS:</strong> block storage, attached to one instance at a time, tied to an AZ — gp3 (general), io2 (high IOPS DB)</li>
+          <li><strong>EFS:</strong> managed NFS, shared across many instances/AZs concurrently — shared config, CMS uploads</li>
+          <li><strong>Instance store:</strong> physically attached, fastest, ephemeral — lost on stop/terminate</li>
+          <li>Snapshot EBS to S3 for backup/cross-region DR</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="storage">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🌐</div>
+        <span class="card-title">CloudFront — CDN</span>
+        <span class="tag tag-storage">Storage</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Global CDN — caches content at edge locations near users, cuts latency and origin load</li>
+          <li>Origins: S3, ALB, EC2, or any HTTP endpoint — supports origin failover for resilience</li>
+          <li>Signed URLs/cookies for private content; WAF attaches directly for edge-level protection</li>
+          <li>Cache invalidation has a cost — prefer versioned asset keys (hashed filenames) over invalidation</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NETWORKING -->
+  <button class="section-label" data-section="network" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Networking</button>
+  <div class="grid" data-section="network">
+
+    <div class="card open" data-tag="network">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🕸️</div>
+        <span class="card-title">VPC — virtual private cloud</span>
+        <span class="tag tag-network">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Isolated virtual network with its own CIDR block — subnets, route tables, gateways live inside it</li>
+          <li><strong>Public subnet:</strong> route to Internet Gateway — for ALBs, bastion hosts</li>
+          <li><strong>Private subnet:</strong> no direct internet route — app servers, databases; outbound via NAT Gateway</li>
+          <li><strong>NAT Gateway:</strong> lets private subnet resources reach internet (updates, APIs) without being reachable from it</li>
+          <li>Span subnets across multiple AZs for HA</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="network">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🛡️</div>
+        <span class="card-title">Security groups vs NACLs</span>
+        <span class="tag tag-network">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Security group:</strong> stateful, instance/ENI-level firewall — allow rules only, return traffic auto-permitted</li>
+          <li><strong>NACL:</strong> stateless, subnet-level — allow AND deny rules, evaluated in order, must open both directions</li>
+          <li>Default: use security groups for app-level control, NACLs for coarse subnet-wide blocking (e.g. block an IP range)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="network">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🌐</div>
+        <span class="card-title">Route 53 — DNS</span>
+        <span class="tag tag-network">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Managed DNS + domain registration — routing policies: simple, weighted, latency-based, geolocation, failover</li>
+          <li><strong>Health checks:</strong> automatic failover to backup endpoint if primary is unhealthy</li>
+          <li><strong>Alias records:</strong> point apex domain to AWS resources (ALB, CloudFront, S3) for free, unlike CNAME</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="network">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔗</div>
+        <span class="card-title">VPC Peering, Transit Gateway &amp; PrivateLink</span>
+        <span class="tag tag-network">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Peering:</strong> 1:1 private connection between VPCs — no transitive routing, doesn't scale past a handful</li>
+          <li><strong>Transit Gateway:</strong> hub-and-spoke for many VPCs/on-prem — central routing, scales to hundreds of connections</li>
+          <li><strong>PrivateLink:</strong> expose/consume a service privately without traversing the public internet — used for SaaS integrations</li>
+          <li><strong>VPN / Direct Connect:</strong> hybrid connectivity to on-prem datacenters</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DATABASES -->
+  <button class="section-label" data-section="database" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Databases</button>
+  <div class="grid" data-section="database">
+
+    <div class="card open" data-tag="database">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🗄️</div>
+        <span class="card-title">RDS — managed relational DB</span>
+        <span class="tag tag-database">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Managed Postgres/MySQL/MariaDB/SQL Server/Oracle — automated backups, patching, failover</li>
+          <li><strong>Multi-AZ:</strong> synchronous standby in another AZ — automatic failover, HA not read scaling</li>
+          <li><strong>Read replicas:</strong> async copies for read scaling — can promote to standalone in a DR scenario</li>
+          <li><strong>Aurora:</strong> AWS's cloud-native engine, MySQL/Postgres compatible — faster, auto-scaling storage, up to 15 read replicas</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="database">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⚡</div>
+        <span class="card-title">DynamoDB — managed NoSQL</span>
+        <span class="tag tag-database">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Serverless key-value/document store — single-digit ms latency at any scale, fully managed</li>
+          <li><strong>Partition key</strong> (+ optional sort key) determines distribution — design access patterns first, schema second</li>
+          <li><strong>On-demand vs provisioned capacity:</strong> on-demand for spiky/unknown traffic, provisioned (+ auto scaling) for steady predictable load</li>
+          <li><strong>DAX:</strong> in-memory cache in front of DynamoDB for microsecond reads</li>
+          <li><strong>Streams:</strong> change data capture — trigger Lambda on inserts/updates/deletes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="database">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧠</div>
+        <span class="card-title">ElastiCache — Redis / Memcached</span>
+        <span class="tag tag-database">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Managed in-memory cache — cache-aside pattern in front of RDS/DynamoDB cuts DB load and latency</li>
+          <li><strong>Redis:</strong> persistence, pub/sub, sorted sets, replication — sessions, leaderboards, rate limiting</li>
+          <li><strong>Memcached:</strong> simpler, multi-threaded, pure cache — no persistence/replication</li>
+          <li>Watch cache stampede on expiry — jitter TTLs or use locks/early refresh</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="database">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧭</div>
+        <span class="card-title">Choosing a database</span>
+        <span class="tag tag-database">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RDS/Aurora:</strong> relational integrity, transactions, complex joins — orders, payments, accounts</li>
+          <li><strong>DynamoDB:</strong> massive scale, predictable access patterns, single-digit ms — sessions, event logs, catalogs</li>
+          <li><strong>ElastiCache:</strong> never source of truth — always a cache/derived layer</li>
+          <li><strong>Aurora Global Database:</strong> multi-region reads with &lt;1s replication lag — global read-heavy apps</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SERVERLESS -->
+  <button class="section-label" data-section="serverless" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Serverless</button>
+  <div class="grid" data-section="serverless">
+
+    <div class="card open" data-tag="serverless">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf3e0">λ</div>
+        <span class="card-title">Lambda</span>
+        <span class="tag tag-serverless">Serverless</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Run code without provisioning servers — pay per invocation + duration, scales to zero and to thousands concurrently</li>
+          <li><strong>Cold start:</strong> first invocation after idle pays init latency — mitigate with provisioned concurrency, smaller packages, keep runtimes warm</li>
+          <li><strong>Triggers:</strong> API Gateway, S3 events, DynamoDB Streams, SQS, EventBridge, schedules (cron)</li>
+          <li>Max 15 min execution — not for long-running jobs; max 10GB memory, CPU scales with memory</li>
+          <li>Layers share dependencies across functions; keep functions small and single-purpose</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="serverless">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf3e0">🚪</div>
+        <span class="card-title">API Gateway</span>
+        <span class="tag tag-serverless">Serverless</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Managed API front door — REST/HTTP/WebSocket APIs, backed by Lambda, HTTP endpoints, or AWS services directly</li>
+          <li><strong>HTTP API</strong> (newer, cheaper, faster) vs <strong>REST API</strong> (more features: request validation, usage plans, private VPC link)</li>
+          <li>Built-in: throttling, API keys, usage plans, request/response transformation, auth (Cognito/Lambda authorizer)</li>
+          <li>Pairs with Lambda for a fully serverless API — no servers to patch or scale</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="serverless">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf3e0">🪄</div>
+        <span class="card-title">Step Functions &amp; EventBridge</span>
+        <span class="tag tag-serverless">Serverless</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Step Functions:</strong> visual state-machine orchestration of Lambdas/services — retries, parallel branches, error handling built in</li>
+          <li><strong>EventBridge:</strong> serverless event bus — route events by pattern between AWS services, SaaS, and your own apps; decouples producers from consumers</li>
+          <li>Use Step Functions for multi-step workflows (order processing, ML pipelines); EventBridge for pub/sub-style fan-out</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MESSAGING -->
+  <button class="section-label" data-section="messaging" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Messaging &amp; decoupling</button>
+  <div class="grid" data-section="messaging">
+
+    <div class="card open" data-tag="messaging">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#edfdf3">📬</div>
+        <span class="card-title">SQS — queues</span>
+        <span class="tag tag-messaging">Messaging</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Managed message queue — decouples producers from consumers, absorbs traffic spikes, at-least-once delivery</li>
+          <li><strong>Standard queue:</strong> unlimited throughput, best-effort ordering, possible duplicates</li>
+          <li><strong>FIFO queue:</strong> strict order, exactly-once processing, capped throughput</li>
+          <li><strong>DLQ (dead-letter queue):</strong> captures messages that fail repeatedly — inspect without blocking the main queue</li>
+          <li>Visibility timeout must exceed consumer processing time or you get duplicate processing</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="messaging">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#edfdf3">📢</div>
+        <span class="card-title">SNS — pub/sub</span>
+        <span class="tag tag-messaging">Messaging</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Managed pub/sub — one message fans out to many subscribers (SQS, Lambda, HTTP, email, SMS)</li>
+          <li><strong>Fan-out pattern:</strong> SNS topic → multiple SQS queues, each consumer processes independently</li>
+          <li>Filter policies let subscribers receive only relevant message subsets</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="messaging">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#edfdf3">🌊</div>
+        <span class="card-title">Kinesis — streaming data</span>
+        <span class="tag tag-messaging">Messaging</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Real-time data streaming at scale — ordered within a shard, multiple consumers can read independently (unlike SQS)</li>
+          <li>Use cases: clickstream analytics, log aggregation, real-time metrics/dashboards, IoT telemetry</li>
+          <li><strong>Kinesis vs SQS:</strong> Kinesis = replayable stream, many consumers, ordered per shard; SQS = queue, message deleted once consumed</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SECURITY -->
+  <button class="section-label" data-section="security" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Security</button>
+  <div class="grid" data-section="security">
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">🔑</div>
+        <span class="card-title">KMS &amp; encryption</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>KMS:</strong> managed encryption keys — envelope encryption, integrates with S3, EBS, RDS, Lambda env vars</li>
+          <li><strong>Encryption at rest:</strong> enable by default on all storage (S3 SSE, EBS, RDS)</li>
+          <li><strong>Encryption in transit:</strong> TLS everywhere — ALB listeners, RDS connections, internal service calls</li>
+          <li><strong>Secrets Manager vs SSM Parameter Store:</strong> Secrets Manager auto-rotates + costs more; Parameter Store free tier, simpler config values</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">🧱</div>
+        <span class="card-title">WAF &amp; Shield</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>WAF:</strong> Layer 7 firewall on CloudFront/ALB/API Gateway — block SQLi, XSS, rate-limit abusive IPs, managed rule groups</li>
+          <li><strong>Shield Standard:</strong> free, automatic DDoS protection for all customers</li>
+          <li><strong>Shield Advanced:</strong> paid, larger-scale DDoS mitigation, cost protection, 24/7 DRT support</li>
+          <li>Combine with CloudFront to absorb volumetric attacks at the edge, away from origin</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">👤</div>
+        <span class="card-title">Cognito — auth</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>User Pools:</strong> managed user directory — sign-up/sign-in, MFA, social/SAML federation, JWTs</li>
+          <li><strong>Identity Pools:</strong> exchange a token for temporary AWS credentials — direct client access to S3/DynamoDB with scoped IAM roles</li>
+          <li>Integrates as a Lambda/API Gateway authorizer to protect APIs without custom auth code</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">🕵️</div>
+        <span class="card-title">GuardDuty, Config &amp; CloudTrail</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CloudTrail:</strong> logs every API call across the account — audit trail, who did what when</li>
+          <li><strong>GuardDuty:</strong> ML-based threat detection — flags compromised credentials, crypto-mining, unusual API calls</li>
+          <li><strong>Config:</strong> tracks resource configuration changes and compliance against rules over time</li>
+          <li>All three should be on by default in production accounts — near-zero cost relative to breach risk</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DEVOPS -->
+  <button class="section-label" data-section="devops" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>DevOps, IaC &amp; monitoring</button>
+  <div class="grid" data-section="devops">
+
+    <div class="card open" data-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fd">📐</div>
+        <span class="card-title">Infrastructure as Code — CloudFormation, CDK, Terraform</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CloudFormation:</strong> AWS-native, declarative YAML/JSON templates, drives most managed deploy tools</li>
+          <li><strong>CDK:</strong> write infra in TypeScript/Python/etc, compiles to CloudFormation — real code (loops, functions, types)</li>
+          <li><strong>Terraform:</strong> multi-cloud, HCL, huge community modules — the common choice for mixed-cloud shops</li>
+          <li>Golden rule: no manual console changes in production — everything through IaC + version control</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fd">🔄</div>
+        <span class="card-title">CI/CD — CodePipeline, CodeBuild, GitHub Actions</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CodePipeline:</strong> orchestrates stages (source → build → test → deploy); <strong>CodeBuild:</strong> managed build runner; <strong>CodeDeploy:</strong> handles the deploy strategy</li>
+          <li>Many teams use <strong>GitHub Actions/GitLab CI</strong> to build + push images, then trigger AWS deploy (ECS service update, CDK deploy)</li>
+          <li><strong>Blue/green:</strong> new version stood up alongside old, traffic cut over, instant rollback</li>
+          <li><strong>Canary:</strong> shift a small % of traffic first, watch metrics, ramp up gradually</li>
+          <li><strong>Rolling deploy:</strong> replace instances/tasks gradually — default for ECS/ASG</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fd">📊</div>
+        <span class="card-title">CloudWatch — logs, metrics, alarms</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Metrics:</strong> CPU, memory (custom), request count, latency — drives ASG scaling policies and alarms</li>
+          <li><strong>Logs:</strong> centralized log groups from Lambda/ECS/EC2 — Logs Insights for querying at scale</li>
+          <li><strong>Alarms:</strong> trigger SNS notifications or Auto Scaling actions on threshold breach</li>
+          <li><strong>Dashboards:</strong> single-pane-of-glass view across services; <strong>X-Ray</strong> adds distributed tracing on top</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fd">🏗️</div>
+        <span class="card-title">High availability &amp; disaster recovery</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RTO</strong> (recovery time objective) and <strong>RPO</strong> (recovery point objective) define how fast/how much data loss is acceptable</li>
+          <li><strong>Backup &amp; restore:</strong> cheapest, slowest RTO — periodic snapshots to S3/Glacier</li>
+          <li><strong>Pilot light:</strong> minimal always-on core infra, scale up on failover</li>
+          <li><strong>Warm standby:</strong> scaled-down full replica running, promote on failover</li>
+          <li><strong>Multi-site active-active:</strong> fastest RTO, most expensive — traffic served from multiple regions simultaneously</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Expand all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('core')">Core / IAM</button>
+    <button class="btn" onclick="qaFilter('compute')">Compute</button>
+    <button class="btn" onclick="qaFilter('storage')">Storage &amp; network</button>
+    <button class="btn" onclick="qaFilter('database')">Databases</button>
+    <button class="btn" onclick="qaFilter('serverless')">Serverless</button>
+    <button class="btn" onclick="qaFilter('devops')">Scaling &amp; DevOps</button>
+  </div>
+  <div class="qa-search-wrap">
+    <input type="text" class="qa-search-input" id="qaSearch" placeholder="🔍 Search questions — autoscaling, VPC, IAM role, Lambda cold start…" oninput="qaSearchFn(this.value)">
+  </div>
+  <div class="qa-chips">
+    <span class="chips-label">Hot topics:</span>
+    <button class="chip" onclick="qaChip('ec2', 'ec2', this)">EC2</button>
+    <button class="chip" onclick="qaChip('lambda', 'lambda', this)">Lambda</button>
+    <button class="chip" onclick="qaChip('s3', 's3', this)">S3</button>
+    <button class="chip" onclick="qaChip('vpc', 'vpc', this)">VPC</button>
+    <button class="chip" onclick="qaChip('security group', 'sg', this)">Security groups</button>
+    <button class="chip" onclick="qaChip('iam', 'iam', this)">IAM</button>
+    <button class="chip" onclick="qaChip('rds', 'rds', this)">RDS</button>
+    <button class="chip" onclick="qaChip('dynamodb', 'dynamodb', this)">DynamoDB</button>
+    <button class="chip" onclick="qaChip('auto scal', 'asg', this)">Autoscaling</button>
+    <button class="chip" onclick="qaChip('load balanc', 'elb', this)">Load balancer</button>
+    <button class="chip" onclick="qaChip('cloudfront', 'cloudfront', this)">CloudFront</button>
+    <button class="chip" onclick="qaChip('sqs', 'sqs', this)">SQS</button>
+    <button class="chip" onclick="qaChip('sns', 'sns', this)">SNS</button>
+    <button class="chip" onclick="qaChip('cold start', 'coldstart', this)">Cold start</button>
+    <button class="chip" onclick="qaChip('multi-az\|multi az', 'multiaz', this)">Multi-AZ</button>
+    <button class="chip" onclick="qaChip('disaster recovery\|rto\|rpo', 'dr', this)">DR / RTO-RPO</button>
+    <button class="chip" onclick="qaChip('terraform\|cloudformation\|cdk', 'iac', this)">IaC</button>
+    <button class="chip" onclick="qaChip('blue.green\|canary', 'deploy', this)">Deploy strategy</button>
+    <button class="chip" onclick="qaChip('cost', 'cost', this)">Cost optimization</button>
+  </div>
+  <div class="qa-no-results" id="qaNoResults">No questions match. Try another keyword.</div>
+  <div class="qa-page">
+
+  <div class="qa-grid" id="qaIntroGrid" style="display:none">
+
+    <div class="card intro-card" data-intro="ec2" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is EC2?</span>
+        <span class="tag tag-compute">EC2</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>EC2 (Elastic Compute Cloud) rents resizable virtual machines by the second — pick an instance family/size, an AMI, launch in a subnet, pay for what's running.</p>
+        <ul><li>Full OS control — install anything, run any runtime, own the patching</li><li>Backing compute for ASGs, self-managed containers, or specialized workloads (GPU, high-memory)</li><li>Priced on-demand, reserved, or spot depending on how predictable/interruptible the workload is</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="lambda" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is Lambda?</span>
+        <span class="tag tag-serverless">Lambda</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Lambda runs your code in response to events — no server to provision, patch, or scale. AWS spins up an execution environment per request and tears it down (or reuses it) automatically.</p>
+        <ul><li>Pay per invocation + duration, scales from zero to thousands of concurrent executions</li><li>Triggered by API Gateway, S3, DynamoDB Streams, SQS, EventBridge, schedules</li><li>Max 15 min runtime — for short, event-driven work, not long jobs</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="s3" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is S3?</span>
+        <span class="tag tag-storage">S3</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>S3 (Simple Storage Service) is object storage — durable (11 nines), virtually unlimited, addressed by bucket + key rather than a filesystem path.</p>
+        <ul><li>Storage classes trade cost for retrieval speed: Standard, Intelligent-Tiering, Glacier</li><li>Used for static assets, backups, data lakes, CloudFront origins, upload targets</li><li>Lifecycle rules auto-transition/expire objects by age</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="vpc" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is a VPC?</span>
+        <span class="tag tag-network">VPC</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A VPC (Virtual Private Cloud) is an isolated virtual network you control — its own IP range, subnets, route tables, and gateways, inside which all your other resources live.</p>
+        <ul><li>Public subnets route to the internet via an Internet Gateway; private subnets don't</li><li>Private resources reach the internet outbound-only through a NAT Gateway</li><li>Spans multiple AZs — the foundation every other networking concept (SGs, NACLs, peering) builds on</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="sg" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What are Security Groups?</span>
+        <span class="tag tag-network">Security groups</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A security group is a stateful, instance/ENI-level virtual firewall — you define allow rules only; return traffic for an allowed request is automatically permitted.</p>
+        <ul><li>Attached to ENIs (EC2, RDS, Lambda-in-VPC, etc.) — scopes exactly who can talk to what</li><li>Contrast with NACLs, which are stateless and operate at the subnet level</li><li>Default posture: deny all inbound, open only what's needed, reference other SGs instead of hardcoding IPs where possible</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="iam" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is IAM?</span>
+        <span class="tag tag-core">IAM</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>IAM (Identity and Access Management) controls who/what can do what in an AWS account — users, roles, groups, and the JSON policies attached to them.</p>
+        <ul><li>Roles issue temporary credentials assumed by services (EC2, Lambda, ECS) — preferred over long-lived user access keys</li><li>Policies are evaluated by explicit deny &gt; explicit allow &gt; default deny</li><li>Everything else in AWS security (SGs, KMS, resource policies) sits on top of an IAM identity making the call</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="rds" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is RDS?</span>
+        <span class="tag tag-database">RDS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>RDS (Relational Database Service) is a managed relational database — Postgres, MySQL, MariaDB, SQL Server, Oracle, or Aurora — AWS handles patching, backups, and failover.</p>
+        <ul><li>Multi-AZ gives synchronous standby for HA; read replicas scale reads asynchronously</li><li>Aurora is AWS's own MySQL/Postgres-compatible engine — faster, auto-scaling storage</li><li>The default choice whenever you need real transactions and relational integrity</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="dynamodb" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is DynamoDB?</span>
+        <span class="tag tag-database">DynamoDB</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>DynamoDB is a fully managed, serverless NoSQL key-value/document database — single-digit millisecond latency at virtually any scale, no servers to size or patch.</p>
+        <ul><li>Partition key (+ optional sort key) determines how data spreads — design access patterns before schema</li><li>On-demand or provisioned capacity; DAX adds a microsecond in-memory cache layer</li><li>Streams give change-data-capture to trigger Lambda on writes</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="asg" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is Auto Scaling?</span>
+        <span class="tag tag-compute">Autoscaling</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>An Auto Scaling Group keeps a target number of instances/tasks running, adding or removing capacity based on real-time metrics, and replacing unhealthy instances automatically.</p>
+        <ul><li>Target tracking (keep a metric near a value), step scaling, and scheduled scaling are the three policy types</li><li>Scale on request-count-per-target or queue depth for a signal closer to actual saturation than raw CPU</li><li>Works with EC2 and ECS services alike</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="elb" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is a Load Balancer (ALB/NLB)?</span>
+        <span class="tag tag-compute">Load balancer</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A load balancer distributes incoming traffic across multiple healthy targets so no single instance/task gets overwhelmed and failures are routed around automatically.</p>
+        <ul><li><strong>ALB:</strong> Layer 7, HTTP/HTTPS, path/host-based routing — most web APIs</li><li><strong>NLB:</strong> Layer 4, extreme throughput, static IP, ultra-low latency — TCP/UDP-heavy workloads</li><li>Health checks against target groups decide who receives traffic</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="cloudfront" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is CloudFront?</span>
+        <span class="tag tag-storage">CloudFront</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>CloudFront is AWS's CDN — it caches content at edge locations close to users, cutting latency and reducing load on the origin (S3, ALB, or any HTTP endpoint).</p>
+        <ul><li>Origin failover, signed URLs for private content, WAF attaches directly for edge-level protection</li><li>Prefer versioned/hashed asset keys over manual cache invalidation</li><li>Also fronts APIs, not just static assets, when caching or edge security is useful</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="sqs" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is SQS?</span>
+        <span class="tag tag-messaging">SQS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>SQS (Simple Queue Service) is a managed message queue that decouples producers from consumers — a message is delivered to and processed by one consumer, then removed.</p>
+        <ul><li>Standard queues: unlimited throughput, best-effort order, possible duplicates. FIFO: strict order, exactly-once</li><li>Dead-letter queues catch messages that fail repeatedly, so they don't loop or block the main queue</li><li>Absorbs traffic spikes — the hot path publishes and moves on, a worker processes async</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="sns" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is SNS?</span>
+        <span class="tag tag-messaging">SNS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>SNS (Simple Notification Service) is managed pub/sub — one published message fans out to many subscribers at once (SQS queues, Lambda, HTTP, email, SMS).</p>
+        <ul><li>Common pattern: SNS topic → several SQS queues, each consumer processes independently</li><li>Filter policies let a subscriber receive only the message subset it cares about</li><li>Different from SQS: SNS pushes to many, SQS holds for one consumer to pull</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="coldstart" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is a Lambda cold start?</span>
+        <span class="tag tag-serverless">Cold start</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A cold start is the extra latency paid the first time a Lambda function runs after being idle — AWS has to initialize a fresh execution environment before your code runs.</p>
+        <ul><li>Provisioned concurrency keeps warm instances ready, eliminating cold starts for latency-sensitive paths</li><li>Smaller deployment packages and lighter runtime init (avoid heavy SDK setup at module load) also help</li><li>Only affects the first request per new environment — subsequent invocations reuse it (warm)</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="multiaz" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What does Multi-AZ mean?</span>
+        <span class="tag tag-database">Multi-AZ</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Multi-AZ means a resource (RDS, ECS tasks, ElastiCache) runs redundantly across two or more Availability Zones, so losing one datacenter doesn't take it down.</p>
+        <ul><li>For RDS specifically: a synchronous standby in a second AZ, automatic failover on primary failure</li><li>It's for high availability, not read scaling — that's what read replicas are for</li><li>Baseline expectation for any production-critical resource</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="dr" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What are RTO and RPO / disaster recovery strategies?</span>
+        <span class="tag tag-devops">DR / RTO-RPO</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>RTO (Recovery Time Objective) is how long recovery is allowed to take; RPO (Recovery Point Objective) is how much data loss, measured in time, is acceptable. They set the target a DR strategy has to hit.</p>
+        <ul><li>Backup &amp; restore: cheapest, slowest RTO — periodic snapshots</li><li>Pilot light / warm standby: partial infra always running, scale up on failover</li><li>Multi-site active-active: fastest RTO/RPO, most expensive — traffic served from multiple regions at once</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="iac" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What is Infrastructure as Code (CloudFormation / CDK / Terraform)?</span>
+        <span class="tag tag-devops">IaC</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>IaC means defining infrastructure in version-controlled files instead of clicking through the console — the same template can reproduce an environment exactly, every time.</p>
+        <ul><li><strong>CloudFormation:</strong> AWS-native declarative YAML/JSON. <strong>CDK:</strong> real code (TS/Python) that compiles to CloudFormation. <strong>Terraform:</strong> multi-cloud, HCL, huge module ecosystem</li><li>Enables reviewable changes (PR + plan/diff before apply) and fast disaster recovery (rebuild from code)</li><li>Golden rule: no manual production changes outside IaC</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="deploy" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">What are blue/green and canary deploys?</span>
+        <span class="tag tag-devops">Deploy strategy</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Both are strategies for rolling out a new version without downtime, trading off speed of rollback against blast radius of a bad release.</p>
+        <ul><li><strong>Blue/green:</strong> new version stood up fully alongside old, traffic cut over at once — instant rollback, needs double capacity briefly</li><li><strong>Canary:</strong> shift a small % of traffic first, watch metrics, ramp up gradually — safer for risky changes, slower to fully roll out</li><li>Both differ from a rolling deploy, which replaces instances/tasks incrementally with no extra capacity</li></ul>
+      </div>
+    </div>
+
+    <div class="card intro-card" data-intro="cost" style="display:none">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">★</span>
+        <span class="card-title">How does AWS cost optimization generally work?</span>
+        <span class="tag tag-core">Cost optimization</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Cost optimization on AWS is mostly matching pricing model to workload shape, and not paying for idle capacity.</p>
+        <ul><li>Reserved/Savings Plans for steady baseline load, Spot for fault-tolerant interruptible jobs, on-demand for the rest</li><li>Rightsizing (Compute Optimizer), S3 lifecycle rules, deleting unattached EBS volumes/old snapshots</li><li>Serverless (Lambda/Fargate) for spiky traffic avoids paying for idle EC2</li></ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core &amp; IAM</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">What's the difference between a Region and an Availability Zone?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Region: geographic area with multiple isolated datacenters</li>
+          <li>AZ: one or more discrete datacenters within a region, low-latency links between them</li>
+          <li>Deploy across ≥2 AZs for high availability inside a single region</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">Why prefer IAM roles over access keys for workloads?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Roles issue short-lived, auto-rotated temporary credentials — nothing to leak in source control</li>
+          <li>Attach a role to EC2/Lambda/ECS task, workload assumes it automatically</li>
+          <li>Static keys never expire by default — a classic breach vector if committed accidentally</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">What's the principle of least privilege and how do you apply it in IAM?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Grant only the exact actions/resources a role needs, nothing more</li>
+          <li>Start from AWS managed policies, then write scoped custom policies restricting resource ARNs and conditions</li>
+          <li>Use IAM Access Analyzer to find over-permissioned roles</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">On-demand vs Reserved vs Spot pricing — when do you use each?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>On-demand: unpredictable/dev workloads, no commitment</li>
+          <li>Reserved/Savings Plans: steady baseline load, known for 1-3 years, biggest discount</li>
+          <li>Spot: fault-tolerant, interruptible batch/worker jobs — up to 90% cheaper but can be reclaimed with 2-min warning</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Compute &amp; scaling</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">How does Auto Scaling decide when to add/remove instances?</span>
+        <span class="tag tag-compute">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Target tracking policy: keep a metric (CPU, request count per target) near a target value</li>
+          <li>Step scaling: different scale amounts per breach severity</li>
+          <li>Scheduled scaling: known traffic patterns (e.g. scale up before a marketing push)</li>
+          <li>Health checks replace unhealthy instances automatically regardless of load</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">ALB vs NLB — how do you choose?</span>
+        <span class="tag tag-compute">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>ALB: Layer 7, HTTP/HTTPS, path/host routing, WebSockets — most web apps</li>
+          <li>NLB: Layer 4, extreme throughput/low latency, static IP — gaming, IoT, TCP-heavy workloads</li>
+          <li>Both integrate with Auto Scaling Groups and target groups with health checks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">ECS vs EKS vs Lambda — how do you pick a compute model for a new service?</span>
+        <span class="tag tag-compute">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Lambda: short bursts, event-driven, spiky/near-zero idle traffic</li>
+          <li>ECS/Fargate: long-running services, predictable load, minimal ops — default choice for containers</li>
+          <li>EKS: need Kubernetes-specific tooling, multi-cloud portability, or existing k8s expertise</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="compute">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">What's a Lambda cold start and how do you reduce it?</span>
+        <span class="tag tag-serverless">Compute</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>First invocation after idle has to initialize the execution environment — extra latency</li>
+          <li>Mitigate: provisioned concurrency (keeps warm instances), smaller deployment packages, avoid heavy SDK init at module load, faster runtimes (Node/Python over JVM)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Storage &amp; networking</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="storage">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">Security group vs Network ACL — what's the difference?</span>
+        <span class="tag tag-network">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Security group: stateful, instance-level, allow-only — return traffic auto-permitted</li>
+          <li>NACL: stateless, subnet-level, allow + deny rules evaluated in numbered order — must configure both directions explicitly</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="storage">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">Why put app servers in a private subnet and how do they reach the internet?</span>
+        <span class="tag tag-network">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Private subnet has no direct route from the internet — reduces attack surface</li>
+          <li>Outbound-only internet access (updates, third-party APIs) via a NAT Gateway in a public subnet</li>
+          <li>Only the load balancer sits in the public subnet, forwarding to private targets</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="storage">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">How does CloudFront reduce load on the origin?</span>
+        <span class="tag tag-storage">Storage</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Caches responses at edge locations near users — repeat requests served without hitting origin</li>
+          <li>Origin failover, request collapsing, and WAF integration reduce origin exposure further</li>
+          <li>Prefer versioned/hashed asset URLs over manual cache invalidation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="storage">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">S3 storage classes — how do you pick one?</span>
+        <span class="tag tag-storage">Storage</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Standard: frequently accessed, low latency</li>
+          <li>Intelligent-Tiering: unknown/changing access patterns — auto-moves objects between tiers</li>
+          <li>Glacier / Deep Archive: rarely accessed, retrieval takes minutes to hours, cheapest storage cost</li>
+          <li>Lifecycle rules automate the transition as data ages</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Databases</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="database">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">RDS Multi-AZ vs read replicas — what problem does each solve?</span>
+        <span class="tag tag-database">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Multi-AZ: synchronous standby for high availability/automatic failover — not for scaling reads</li>
+          <li>Read replicas: asynchronous copies to offload read traffic — can lag behind primary, can be promoted for DR</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="database">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">When would you choose DynamoDB over RDS?</span>
+        <span class="tag tag-database">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Massive, unpredictable scale with predictable access patterns (key lookups, not ad-hoc joins)</li>
+          <li>Need single-digit millisecond latency at any throughput without manual sharding</li>
+          <li>Trade-off: no joins/complex transactions across items like a relational DB — design the table around access patterns upfront</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="database">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">How does a cache-aside pattern with ElastiCache work?</span>
+        <span class="tag tag-database">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>App checks cache first; on miss, reads DB, then writes result to cache with a TTL</li>
+          <li>Writes invalidate/update the cache entry to avoid staleness</li>
+          <li>Jitter TTLs to avoid a "cache stampede" when many keys expire simultaneously</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Serverless &amp; messaging</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="serverless">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">SQS vs SNS — what's the difference?</span>
+        <span class="tag tag-messaging">Messaging</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>SQS: queue — one message consumed and removed by one consumer (point-to-point)</li>
+          <li>SNS: pub/sub — one message fanned out to many subscribers simultaneously</li>
+          <li>Common pattern: SNS topic fans out to multiple SQS queues, each processed independently</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="serverless">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">What's a dead-letter queue and why does it matter?</span>
+        <span class="tag tag-messaging">Messaging</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Captures messages that fail processing after N retries, so they don't block or loop the main queue forever</li>
+          <li>Lets you inspect and replay poison messages without losing them</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="serverless">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">How would you design a fully serverless REST API on AWS?</span>
+        <span class="tag tag-serverless">Serverless</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>API Gateway (HTTP API) → Lambda per route/handler → DynamoDB or RDS Proxy for data</li>
+          <li>Cognito or a Lambda authorizer for auth; EventBridge/SQS for async side effects</li>
+          <li>Deploy with SAM/CDK/Terraform, CloudWatch for logs/alarms/tracing via X-Ray</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Scaling, security &amp; DevOps</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">What are RTO and RPO and how do they shape a DR strategy?</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>RTO: how long recovery is allowed to take. RPO: how much data loss is acceptable, measured in time</li>
+          <li>Cheap/slow: backup &amp; restore. Fast/expensive: multi-site active-active</li>
+          <li>Pilot light and warm standby sit in between — pick based on business tolerance and budget</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">Blue/green vs canary vs rolling deploys — trade-offs?</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Blue/green: instant cutover and rollback, needs double capacity briefly</li>
+          <li>Canary: gradual traffic shift with live metric validation, safest for risky changes, slower</li>
+          <li>Rolling: replace instances/tasks incrementally, no extra capacity needed, rollback is slower</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">Why use Infrastructure as Code instead of the console?</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Reviewable, versioned, repeatable — environments stay identical (dev/staging/prod parity)</li>
+          <li>Enables safe rollback (revert a commit, re-apply) and disaster recovery (rebuild an entire env from code)</li>
+          <li>Terraform for multi-cloud/HCL fans; CDK for teams that want real code; CloudFormation for pure AWS-native</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">How do you protect a public-facing API from a traffic spike or attack?</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>CloudFront + WAF at the edge absorb volumetric traffic and block malicious patterns before origin</li>
+          <li>API Gateway throttling/usage plans and ALB target group health checks protect backend capacity</li>
+          <li>Shield Standard is automatic; Shield Advanced for large-scale DDoS with cost protection</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="devops">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">How would you cut AWS costs on an over-provisioned account?</span>
+        <span class="tag tag-devops">DevOps</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Rightsize with Compute Optimizer, move steady workloads to Reserved/Savings Plans, batch/fault-tolerant jobs to Spot</li>
+          <li>S3 lifecycle rules to cheaper tiers, delete unattached EBS volumes/old snapshots</li>
+          <li>Serverless where traffic is spiky (pay-per-use beats idle EC2), tag resources for cost visibility</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- /.qa-page -->
+</div><!-- /tab-qa -->
+
+<div id="tab-example" class="tab-panel" role="tabpanel">
+<div class="arch-page">
+
+  <div class="arch-intro">
+    <strong>Cometa Gaming</strong> is a sports-betting platform serving <strong>~20,000 daily active users</strong>, with heavy traffic spikes during live matches (odds updates, live betting, cash-outs). The architecture below shows how a betting product at this scale is typically built on AWS to stay <strong>fast, available, auditable, and cheap to run day-to-day</strong> while absorbing 5-10x spikes during big events.
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">20K</div><div class="stat-label">Daily active users</div></div>
+    <div class="stat-card"><div class="stat-num">~230</div><div class="stat-label">Avg req/s (peak 5-10x)</div></div>
+    <div class="stat-card"><div class="stat-num">99.95%</div><div class="stat-label">Uptime target (money on the line)</div></div>
+    <div class="stat-card"><div class="stat-num">&lt;150ms</div><div class="stat-label">p95 odds/bet-slip latency</div></div>
+  </div>
+
+  <div class="arch-section-title">Request path — top to bottom</div>
+  <div class="layer-stack">
+    <div class="layer">
+      <div class="layer-icon">🌐</div>
+      <div class="layer-name">DNS + edge</div>
+      <div class="layer-desc">Route 53 latency-based routing to the nearest region; CloudFront serves the SPA/static assets and fronts the API with caching + WAF.</div>
+      <div class="layer-tools"><span class="layer-tool">Route 53</span><span class="layer-tool">CloudFront</span><span class="layer-tool">WAF</span><span class="layer-tool">Shield</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">🚪</div>
+      <div class="layer-name">API entry</div>
+      <div class="layer-desc">ALB terminates TLS and routes to backend services by path (<code>/odds</code>, <code>/bets</code>, <code>/wallet</code>, <code>/live</code>); API Gateway + WebSocket API pushes live odds to clients.</div>
+      <div class="layer-tools"><span class="layer-tool">ALB</span><span class="layer-tool">API Gateway WebSocket</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">🐳</div>
+      <div class="layer-name">Application layer</div>
+      <div class="layer-desc">Stateless services on ECS/Fargate, one service per domain (bet-slip, odds-feed, wallet, KYC), each with its own Auto Scaling target tracking on request count and CPU.</div>
+      <div class="layer-tools"><span class="layer-tool">ECS Fargate</span><span class="layer-tool">Target tracking scaling</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">⚡</div>
+      <div class="layer-name">Async / event-driven work</div>
+      <div class="layer-desc">Bet settlement, payout, notifications, and fraud checks are decoupled through queues so the hot path (placing a bet) never waits on slow downstream work.</div>
+      <div class="layer-tools"><span class="layer-tool">SQS</span><span class="layer-tool">SNS fan-out</span><span class="layer-tool">Lambda</span><span class="layer-tool">EventBridge</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">🧠</div>
+      <div class="layer-name">Cache</div>
+      <div class="layer-desc">Live odds, session state, and rate-limit counters sit in Redis — sub-millisecond reads, the bet-slip service never hits the DB for a live odds check.</div>
+      <div class="layer-tools"><span class="layer-tool">ElastiCache Redis</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">🗄️</div>
+      <div class="layer-name">Data layer</div>
+      <div class="layer-desc">Aurora PostgreSQL (Multi-AZ + read replicas) holds accounts, wallets, and bet history — needs real ACID transactions for money. DynamoDB holds high-volume event/audit logs and odds-history time series.</div>
+      <div class="layer-tools"><span class="layer-tool">Aurora PostgreSQL Multi-AZ</span><span class="layer-tool">DynamoDB</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">🪣</div>
+      <div class="layer-name">Storage</div>
+      <div class="layer-desc">S3 holds KYC documents (encrypted, access-logged), static assets, and nightly backups/exports for BI.</div>
+      <div class="layer-tools"><span class="layer-tool">S3</span><span class="layer-tool">KMS encryption</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">📈</div>
+      <div class="layer-name">Observability</div>
+      <div class="layer-desc">CloudWatch dashboards + alarms per service, X-Ray traces a bet request end-to-end, GuardDuty + CloudTrail cover security/compliance (gambling is a regulated industry).</div>
+      <div class="layer-tools"><span class="layer-tool">CloudWatch</span><span class="layer-tool">X-Ray</span><span class="layer-tool">GuardDuty</span><span class="layer-tool">CloudTrail</span></div>
+    </div>
+  </div>
+
+  <div class="arch-section-title">Why this shape — key decisions</div>
+  <div class="arch-cards">
+
+    <div class="arch-card">
+      <div class="arch-card-title">🎯 Why ECS/Fargate over EC2 or EKS</div>
+      <p>Cometa's team is small-to-mid sized. Fargate removes cluster/node management entirely, scales per-task, and each domain service (odds, bets, wallet, KYC) deploys independently.</p>
+      <ul>
+        <li>No EC2 patching, no capacity planning per node</li>
+        <li>Blast radius isolation — a wallet-service bug can't take down odds-feed</li>
+        <li>EKS would add ops overhead with no clear benefit at this scale</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">💰 Why Aurora for wallet/bets, DynamoDB for events</div>
+      <p>Money movement needs real transactions and constraints — a bet debit and wallet credit must be atomic. Event/audit data is append-only and massive in volume.</p>
+      <ul>
+        <li>Aurora: ACID transactions, foreign keys, row-level locking for concurrent bets on the same match</li>
+        <li>DynamoDB: odds-change history, click/event logs — cheap at huge write volume, no relational need</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">⚡ Why Redis in front of odds</div>
+      <p>During a live match, thousands of clients poll/subscribe to the same odds. Hitting Aurora per request would melt the DB connection pool instantly.</p>
+      <ul>
+        <li>Odds cached with a short TTL, updated by the odds-feed service on every provider tick</li>
+        <li>WebSocket API pushes changes to connected clients — avoids polling entirely for live bet-slip UI</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">📬 Why queue bet settlement instead of doing it inline</div>
+      <p>Placing a bet must respond in &lt;150ms. Settlement, payout calculation, and fraud scoring are slower and shouldn't block the user.</p>
+      <ul>
+        <li>Bet accepted → written to Aurora + event pushed to SQS → async workers settle/verify/notify</li>
+        <li>DLQ catches failed settlements for manual review — money bugs never silently disappear</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="arch-section-title">Scalability — handling a 20,000-user day with 10x match-day spikes</div>
+  <div class="tip-row good">
+    <span>📈</span>
+    <div><strong>Auto Scaling on real signals.</strong> Each ECS service scales on request-count-per-target and queue depth (for workers), not just CPU — closer to what actually saturates a betting API.</div>
+  </div>
+  <div class="tip-row good">
+    <span>🌍</span>
+    <div><strong>Multi-AZ everywhere.</strong> ECS tasks, Aurora, and Redis all span ≥2 AZs — losing one datacenter doesn't take betting offline mid-match.</div>
+  </div>
+  <div class="tip-row good">
+    <span>🚦</span>
+    <div><strong>Scheduled pre-scaling.</strong> For known high-traffic fixtures (derbies, finals), a scheduled scaling action raises the minimum ECS task count and Aurora reader count 30 min before kickoff — avoids scale-up lag exactly when load is spiking.</div>
+  </div>
+  <div class="tip-row info">
+    <span>🧠</span>
+    <div><strong>Read/write split.</strong> Odds and match data (read-heavy, high fan-out) go through Redis + read replicas; wallet/bet writes go straight to the Aurora writer — separates the two very different load profiles.</div>
+  </div>
+
+  <div class="arch-section-title">Auto deploy — CI/CD pipeline</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🔄 Pipeline shape</div>
+      <p>GitHub Actions builds and tests on every PR; merging to main triggers a deploy pipeline per service.</p>
+      <pre><code>on: push (main)
+1. Build + unit test
+2. Build Docker image, push to ECR
+3. terraform plan / cdk diff (infra changes reviewed)
+4. Deploy: ECS service update (new task def revision)
+5. CodeDeploy: shift traffic blue/green via ALB target groups
+6. CloudWatch alarms watch error rate + latency during shift
+7. Auto-rollback if alarms breach threshold</code></pre>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">🛡️ Why blue/green for wallet/bets, canary for odds-feed</div>
+      <ul>
+        <li><strong>Wallet/bets:</strong> blue/green — correctness-critical, need instant full rollback if a money bug slips through</li>
+        <li><strong>Odds-feed/UI:</strong> canary — lower risk, ramp 5% → 25% → 100% while watching latency/error dashboards</li>
+        <li>Infra changes (VPC, IAM, Aurora) go through Terraform plan + manual approval — never auto-applied blind</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="arch-section-title">Security &amp; compliance (betting is a regulated industry)</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🔐 Compliance-driven controls</div>
+      <ul>
+        <li>KYC documents in S3, encrypted with KMS, access logged via CloudTrail — required for gambling license audits</li>
+        <li>GuardDuty + Config flag anomalous access or drifted resource configuration</li>
+        <li>WAF rate-limits and blocks bot traffic trying to scrape odds or abuse promo logic</li>
+        <li>Cognito + MFA for admin/back-office access; end users authenticate via app-level JWT issued after KYC-gated signup</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">💸 Full services list</div>
+      <div class="pills">
+        <span class="pill">Route 53</span>
+        <span class="pill">CloudFront</span>
+        <span class="pill">WAF / Shield</span>
+        <span class="pill">ALB</span>
+        <span class="pill">API Gateway (WebSocket)</span>
+        <span class="pill">ECS Fargate</span>
+        <span class="pill">Aurora PostgreSQL</span>
+        <span class="pill">DynamoDB</span>
+        <span class="pill">ElastiCache Redis</span>
+        <span class="pill">SQS / SNS</span>
+        <span class="pill">EventBridge</span>
+        <span class="pill">Lambda</span>
+        <span class="pill">S3 + KMS</span>
+        <span class="pill">Cognito</span>
+        <span class="pill">CloudWatch + X-Ray</span>
+        <span class="pill">GuardDuty / CloudTrail / Config</span>
+        <span class="pill">ECR</span>
+        <span class="pill">Terraform / CDK</span>
+        <span class="pill">GitHub Actions + CodeDeploy</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="tip-row warn">
+    <span>⚠️</span>
+    <div><strong>What they'd avoid at this scale:</strong> EKS (unneeded ops overhead), a single monolithic RDS instance without replicas (single point of failure for a money-critical system), and doing settlement synchronously in the request path (kills p95 latency during spikes).</div>
+  </div>
+
+</div>
+</div><!-- /tab-example -->
+
+<div id="tab-bedrock" class="tab-panel" role="tabpanel">
+<div class="arch-page">
+
+  <div class="arch-intro">
+    <strong>Amazon Bedrock</strong> is AWS's managed service for foundation models (Claude, Llama, Titan, Mistral, and more) — no infra to run, call models via API, and build <strong>agents</strong> on top that can reason, call tools, and take multi-step actions instead of just returning text.
+  </div>
+
+  <div class="arch-section-title">What Bedrock is</div>
+  <div class="arch-cards">
+
+    <div class="arch-card">
+      <div class="arch-card-title">🧱 Core building blocks</div>
+      <ul>
+        <li><strong>Model access:</strong> pick from Claude (Anthropic), Llama (Meta), Titan (AWS), Mistral, Cohere — swap models without changing infra</li>
+        <li><strong>Knowledge Bases:</strong> managed RAG — point at S3 docs, Bedrock chunks/embeds/indexes them (via OpenSearch Serverless or similar vector store), auto-retrieves relevant context per query</li>
+        <li><strong>Agents:</strong> a model wrapped with tools, memory, and an orchestration loop — decides which action to take, calls it, observes the result, decides the next step</li>
+        <li><strong>Guardrails:</strong> content filters, PII redaction, denied topics — enforced before/after the model call, independent of prompt</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🤖 What "an AI agent" actually means here</div>
+      <p>Not a chatbot — a loop: <strong>user goal → model plans → calls a tool (Lambda/API/DB) → reads result → decides next step → repeats until done → responds.</strong></p>
+      <ul>
+        <li><strong>Action groups:</strong> you define tools as an OpenAPI schema; each action maps to a Lambda function Bedrock invokes</li>
+        <li><strong>Session memory:</strong> agent remembers context across turns of one conversation (and optionally across sessions)</li>
+        <li>The model itself never touches your systems directly — it always goes through your Lambda, so you control exactly what it's allowed to do</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="arch-section-title">Why build with an agent instead of a plain LLM call</div>
+  <div class="tip-row good">
+    <span>🔧</span>
+    <div><strong>Takes real actions, not just text.</strong> A plain LLM call answers a question. An agent can look up a user's bet history, check a wallet balance, open a support ticket, or trigger a payout review — all in one turn, chaining tools as needed.</div>
+  </div>
+  <div class="tip-row good">
+    <span>🧩</span>
+    <div><strong>Composable and swappable.</strong> Tools (Lambdas) are small and independently testable; swapping the underlying model doesn't touch your business logic.</div>
+  </div>
+  <div class="tip-row good">
+    <span>🔐</span>
+    <div><strong>Same security model as everything else on AWS.</strong> IAM roles scope exactly which Lambdas/data an agent can touch — no separate auth system, fits into an existing VPC/IAM setup.</div>
+  </div>
+  <div class="tip-row info">
+    <span>💸</span>
+    <div><strong>Pay per token, no idle cost.</strong> Same serverless economics as Lambda — no GPU cluster to keep warm, scales with actual usage.</div>
+  </div>
+
+  <div class="arch-section-title">How to build one — step by step</div>
+  <div class="layer-stack">
+    <div class="layer">
+      <div class="layer-icon">1️⃣</div>
+      <div class="layer-name">Pick a model</div>
+      <div class="layer-desc">Enable model access in Bedrock console (e.g. Claude Sonnet). No deployment — it's API-only, region-scoped.</div>
+      <div class="layer-tools"><span class="layer-tool">Bedrock model access</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">2️⃣</div>
+      <div class="layer-name">Define the agent</div>
+      <div class="layer-desc">Write an instruction prompt (its role + boundaries), pick the model, set session timeout and memory behavior.</div>
+      <div class="layer-tools"><span class="layer-tool">Bedrock Agents console / CDK</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">3️⃣</div>
+      <div class="layer-name">Define action groups (tools)</div>
+      <div class="layer-desc">OpenAPI schema describing each callable action (name, params, description) — the model reads these descriptions to decide when to call which tool.</div>
+      <div class="layer-tools"><span class="layer-tool">OpenAPI schema</span><span class="layer-tool">Lambda</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">4️⃣</div>
+      <div class="layer-name">Wire a knowledge base (optional)</div>
+      <div class="layer-desc">Upload docs (rules, FAQs, policy text) to S3, attach as a Knowledge Base — agent retrieves relevant chunks automatically before answering.</div>
+      <div class="layer-tools"><span class="layer-tool">S3</span><span class="layer-tool">Knowledge Bases</span><span class="layer-tool">OpenSearch Serverless</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">5️⃣</div>
+      <div class="layer-name">Add guardrails</div>
+      <div class="layer-desc">Block topics (e.g. gambling advice outside licensed scope), redact PII, cap response scope — applied automatically on every call.</div>
+      <div class="layer-tools"><span class="layer-tool">Bedrock Guardrails</span></div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">6️⃣</div>
+      <div class="layer-name">Invoke &amp; monitor</div>
+      <div class="layer-desc">Call via <code>InvokeAgent</code> API from your app/API Gateway; every step (tool call, reasoning trace) logs to CloudWatch for debugging and audit.</div>
+      <div class="layer-tools"><span class="layer-tool">API Gateway</span><span class="layer-tool">CloudWatch</span><span class="layer-tool">X-Ray</span></div>
+    </div>
+  </div>
+
+  <div class="arch-section-title">Quote: an agent for Cometa Gaming — "Bet Concierge"</div>
+  <div class="arch-cards">
+
+    <div class="arch-card">
+      <div class="arch-card-title">🎰 What it does</div>
+      <p>A support + insights agent embedded in the app, scoped to one user's own account (auth'd via existing Cognito session).</p>
+      <ul>
+        <li>"What's my current balance and pending bets?" → calls wallet-service Lambda</li>
+        <li>"Why was my withdrawal delayed?" → calls KYC-status + payout-service Lambdas, explains in plain language</li>
+        <li>"Give me odds on tonight's derby and my staking history for similar matches" → calls odds-feed + bet-history Lambdas, summarizes</li>
+        <li>"I think I have a problem — help me set a deposit limit" → calls responsible-gambling Lambda, applies limit, confirms — no human needed for routine self-exclusion requests</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🛠️ Action groups it would need</div>
+      <ul>
+        <li><code>getWalletBalance</code>, <code>getBetHistory</code>, <code>getOddsForMatch</code> — read-only, wired to existing services</li>
+        <li><code>getPayoutStatus</code>, <code>getKycStatus</code> — read-only, reduces support ticket volume</li>
+        <li><code>setDepositLimit</code>, <code>requestSelfExclusion</code> — write actions, tightly scoped, always logged to CloudTrail for compliance</li>
+        <li>Knowledge Base loaded with T&amp;Cs, responsible-gambling policy, FAQ — agent answers policy questions without a human</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">💵 Rough cost shape (20K DAU)</div>
+      <p>Priced per input/output token, not per seat — scales with actual conversations, not headcount.</p>
+      <ul>
+        <li>Assume ~10% of DAU touch the agent/day (~2,000 conversations), avg ~1,500 tokens in+out per conversation</li>
+        <li>At Claude Sonnet-class pricing this lands in the <strong>low hundreds of USD/month</strong> — far below a support team headcount</li>
+        <li>Lambda + Bedrock Agents runtime itself: pay-per-invoke, no idle cost, negligible next to model tokens</li>
+        <li>Biggest cost lever: keep the instruction prompt and knowledge base tight — shorter context per turn = lower token spend</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">✅ Why this over a scripted chatbot</div>
+      <ul>
+        <li>Scripted bots need a decision tree per intent — an agent handles novel phrasing and multi-step asks in one pass</li>
+        <li>Deflects tier-1 support tickets (balance, status, limits) — support team handles only real escalations</li>
+        <li>Same guardrails/action-group model scales to new tools later (e.g. a bet-recommendation action) without rearchitecting</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="arch-section-title">Pros of having an AI agent, generally</div>
+  <div class="tip-row good"><span>⏱️</span><div><strong>24/7 instant response</strong> — no queue time for routine questions, support team freed up for real issues.</div></div>
+  <div class="tip-row good"><span>🧵</span><div><strong>Handles multi-step, ambiguous requests</strong> — one message can trigger several backend lookups instead of forcing the user through separate flows.</div></div>
+  <div class="tip-row good"><span>📉</span><div><strong>Cuts support cost</strong> — deflects the high-volume, low-complexity ticket categories (balance, status, simple policy questions).</div></div>
+  <div class="tip-row good"><span>🧾</span><div><strong>Fully auditable</strong> — every tool call and reasoning trace logs to CloudWatch/CloudTrail, important for a regulated business like betting.</div></div>
+  <div class="tip-row warn"><span>⚠️</span><div><strong>Still needs boundaries.</strong> Money-moving actions (withdrawals, limit changes) should stay narrow, logged, and — for higher-risk actions — require a confirmation step or human review threshold.</div></div>
+
+  <div class="arch-section-title">Why AWS specifically for this</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🔗 Fits the existing stack</div>
+      <ul>
+        <li>Action-group tools are just Lambdas — reuses the same services already built for the app, no new backend</li>
+        <li>Same IAM roles, VPC, CloudWatch, CloudTrail as the rest of the platform — one security/compliance model, not two</li>
+        <li>Model choice isn't locked in — Bedrock exposes Claude and others behind the same API, swap without rewriting the agent</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">🏛️ Fits a regulated industry</div>
+      <ul>
+        <li>Guardrails enforce responsible-gambling policy at the platform level, not just prompt-level suggestion</li>
+        <li>Data never leaves AWS's boundary — same region/compliance posture as Aurora/S3 already holding regulated data</li>
+        <li>Full request/response + tool-call logging satisfies audit requirements a third-party chatbot SaaS wouldn't</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-bedrock -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    panel.querySelectorAll('.card').forEach(c => { c.style.display = c.getAttribute(attr) === tag ? '' : 'none'; });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+
+  // Cheatsheet search
+  function csSearch(q) {
+    const panel = document.getElementById('tab-cheatsheet');
+    const noRes = document.getElementById('noResultsCheatsheet');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    if (!q.trim()) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+      panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+      panel.querySelectorAll('.filters .btn').forEach((b,i) => b.classList.toggle('active', i===1));
+      noRes.style.display = 'none'; return;
+    }
+    const lq = q.toLowerCase();
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const m = c.textContent.toLowerCase().includes(lq);
+      c.style.display = m ? '' : 'none';
+      if (m) any = true;
+    });
+    panel.querySelectorAll('.grid').forEach(g => {
+      const v = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = v ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = v ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    noRes.style.display = any ? 'none' : 'block';
+  }
+
+  function csChip(kw, el) {
+    const active = el.classList.contains('active');
+    document.querySelectorAll('#tab-cheatsheet .chips .chip').forEach(c => c.classList.remove('active'));
+    const inp = document.getElementById('searchCheatsheet');
+    if (active) { if (inp) inp.value = ''; csSearch(''); }
+    else { el.classList.add('active'); if (inp) inp.value = kw; csSearch(kw); }
+  }
+
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  function qaSearchFn(term) {
+    const panel = document.getElementById('tab-qa');
+    const noResults = document.getElementById('qaNoResults');
+    const re = term.trim() ? new RegExp(term.trim(), 'i') : null;
+    let anyVisible = false;
+    panel.querySelectorAll('.qa-grid .card:not(.intro-card)').forEach(c => {
+      const text = c.textContent;
+      const show = !re || re.test(text);
+      c.style.display = show ? '' : 'none';
+      if (show) anyVisible = true;
+    });
+    // reset intro card / intro grid unless a chip re-shows them
+    document.getElementById('qaIntroGrid').style.display = 'none';
+    panel.querySelectorAll('.intro-card').forEach(c => c.style.display = 'none');
+    panel.querySelectorAll('.qa-grid').forEach(grid => {
+      if (grid.id === 'qaIntroGrid') return;
+      const vis = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = vis ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = vis ? '' : 'none';
+    });
+    noResults.style.display = anyVisible || !term.trim() ? 'none' : 'block';
+    if (term.trim()) panel.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    else panel.querySelector('.qa-page-filters .btn:nth-child(2)').classList.add('active');
+    panel.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  }
+
+  function qaChip(term, key, el) {
+    const input = document.getElementById('qaSearch');
+    const wasActive = el.classList.contains('active');
+    document.querySelectorAll('#tab-qa .chip').forEach(b => b.classList.remove('active'));
+    if (wasActive) { input.value = ''; qaSearchFn(''); }
+    else {
+      el.classList.add('active'); input.value = term; qaSearchFn(term);
+      el.classList.add('active'); // qaSearchFn clears chip active state, re-set it
+      const introGrid = document.getElementById('qaIntroGrid');
+      const introCard = introGrid.querySelector('[data-intro="' + key + '"]');
+      if (introCard) {
+        introGrid.style.display = '';
+        introCard.style.display = '';
+        introCard.classList.add('open');
+        introCard.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+      }
+    }
+  }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>

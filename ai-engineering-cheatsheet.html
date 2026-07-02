@@ -348,6 +348,7 @@
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-build" onclick="switchTab('build')">Build Guide</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-eval" onclick="switchTab('eval')">Model Eval</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-automation" onclick="switchTab('automation')">AI Automation</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-realexamples" onclick="switchTab('realexamples')">Real Examples</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -370,24 +371,25 @@
 </div>
 <div class="chips">
   <span class="chips-label">Quick:</span>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','rag',this)">RAG</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','chunk',this)">Chunking</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','rerank',this)">Reranking</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','embedding',this)">Embeddings</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','hnsw',this)">HNSW</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','quantiz',this)">Quantization</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','hallucinat',this)">Hallucination</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','agent',this)">Agents</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','react',this)">ReAct</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','tool call',this)">Tool calling</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','mcp',this)">MCP</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','prompt injection',this)">Prompt injection</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','eval',this)">Evaluation</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','latency',this)">Latency</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','fine-tun',this)">Fine-tuning</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','supervised',this)">Supervised ML</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','chain of thought',this)">Chain-of-thought</button>
-  <button class="chip" onclick="chipSearch('tab-cheatsheet','langchain',this)">LangChain</button>
+  <button class="chip" title="RAG = let the AI look things up first. Fetch relevant text from your docs, then answer using it — so it stops guessing." onclick="chipSearch('tab-cheatsheet','rag',this)">RAG</button>
+  <button class="chip" title="Chunking = cut big documents into small pieces so the AI can find and read just the relevant part." onclick="chipSearch('tab-cheatsheet','chunk',this)">Chunking</button>
+  <button class="chip" title="Reranking = after fetching many candidate chunks, sort them so the most relevant ones go to the model first." onclick="chipSearch('tab-cheatsheet','rerank',this)">Reranking</button>
+  <button class="chip" title="Embeddings = turn text into numbers (a vector) so similar meanings sit close together and can be searched." onclick="chipSearch('tab-cheatsheet','embedding',this)">Embeddings</button>
+  <button class="chip" title="HNSW = a graph index that finds the nearest vectors fast, without scanning every one." onclick="chipSearch('tab-cheatsheet','hnsw',this)">HNSW</button>
+  <button class="chip" title="Quantization = shrink numbers to fewer bits so the model/index is smaller and faster, trading a little accuracy." onclick="chipSearch('tab-cheatsheet','quantiz',this)">Quantization</button>
+  <button class="chip" title="Hallucination = when the AI states something false but confident. Ground it with retrieval to reduce it." onclick="chipSearch('tab-cheatsheet','hallucinat',this)">Hallucination</button>
+  <button class="chip" title="Agents = an AI that loops: think, use a tool, look at the result, repeat — until the goal is done." onclick="chipSearch('tab-cheatsheet','agent',this)">Agents</button>
+  <button class="chip" title="ReAct = the agent alternates Thought → Action (tool call) → Observation, reasoning out loud between steps." onclick="chipSearch('tab-cheatsheet','react',this)">ReAct</button>
+  <button class="chip" title="Tool calling = the model asks your code to run a function (search, calc, API) and uses the result." onclick="chipSearch('tab-cheatsheet','tool call',this)">Tool calling</button>
+  <button class="chip" title="MCP = a standard plug so any AI app can discover and use your tools/data, like USB for LLMs." onclick="chipSearch('tab-cheatsheet','mcp',this)">MCP</button>
+  <button class="chip" title="Prompt injection = hidden instructions in input text trick the AI into ignoring its real rules. A security risk." onclick="chipSearch('tab-cheatsheet','prompt injection',this)">Prompt injection</button>
+  <button class="chip" title="Evaluation = measuring if the AI's answers are actually good, with metrics + human/LLM judges." onclick="chipSearch('tab-cheatsheet','eval',this)">Evaluation</button>
+  <button class="chip" title="Latency = how long the user waits for an answer. Lower is better; streaming makes it feel faster." onclick="chipSearch('tab-cheatsheet','latency',this)">Latency</button>
+  <button class="chip" title="Fine-tuning = train an existing model a bit more on your own examples so it fits your task/style." onclick="chipSearch('tab-cheatsheet','fine-tun',this)">Fine-tuning</button>
+  <button class="chip" title="Supervised ML = teach a model from labeled examples (input → correct output) so it predicts unseen cases." onclick="chipSearch('tab-cheatsheet','supervised',this)">Supervised ML</button>
+  <button class="chip" title="Chain-of-thought = ask the model to reason step by step before answering, which improves hard problems." onclick="chipSearch('tab-cheatsheet','chain of thought',this)">Chain-of-thought</button>
+  <button class="chip" title="LangChain = a toolkit that wires LLM apps together — loaders, prompts, retrievers, chains — in a straight line A→B→C." onclick="chipSearch('tab-cheatsheet','langchain',this)">LangChain</button>
+  <button class="chip" title="LangGraph = build an AI as a flowchart with loops. Nodes are steps, edges decide what runs next, so the agent can branch, retry, and pause for a human. Think LangChain but cyclic, not just a straight line." onclick="chipSearch('tab-cheatsheet','langgraph',this)">LangGraph</button>
 </div>
 
 <main class="page">
@@ -1472,25 +1474,26 @@ chain.invoke("What does the doc say about X?")</code></pre>
   </div>
   <div class="chips">
     <span class="chips-label">Quick:</span>
-    <button class="chip" onclick="chipSearch('tab-qa','rag',this)">RAG</button>
-    <button class="chip" onclick="chipSearch('tab-qa','chunk',this)">Chunking</button>
-    <button class="chip" onclick="chipSearch('tab-qa','rerank',this)">Reranking</button>
-    <button class="chip" onclick="chipSearch('tab-qa','hnsw',this)">HNSW</button>
-    <button class="chip" onclick="chipSearch('tab-qa','quantiz',this)">Quantization</button>
-    <button class="chip" onclick="chipSearch('tab-qa','embedding',this)">Embeddings</button>
-    <button class="chip" onclick="chipSearch('tab-qa','agent',this)">Agents</button>
-    <button class="chip" onclick="chipSearch('tab-qa','mcp',this)">MCP</button>
-    <button class="chip" onclick="chipSearch('tab-qa','tool call',this)">Tool calling</button>
-    <button class="chip" onclick="chipSearch('tab-qa','hallucinat',this)">Hallucination</button>
-    <button class="chip" onclick="chipSearch('tab-qa','eval',this)">Evaluation</button>
-    <button class="chip" onclick="chipSearch('tab-qa','prompt injection',this)">Prompt injection</button>
-    <button class="chip" onclick="chipSearch('tab-qa','latency',this)">Latency</button>
-    <button class="chip" onclick="chipSearch('tab-qa','cost',this)">Cost</button>
-    <button class="chip" onclick="chipSearch('tab-qa','fine-tun',this)">Fine-tuning</button>
-    <button class="chip" onclick="chipSearch('tab-qa','model',this)">Model</button>
-    <button class="chip" onclick="chipSearch('tab-qa','supervised',this)">Supervised ML</button>
-    <button class="chip" onclick="chipSearch('tab-qa','chain of thought',this)">Chain-of-thought</button>
-    <button class="chip" onclick="chipSearch('tab-qa','langchain',this)">LangChain</button>
+    <button class="chip" title="RAG = let the AI look things up first. Fetch relevant text from your docs, then answer using it — so it stops guessing." onclick="chipSearch('tab-qa','rag',this)">RAG</button>
+    <button class="chip" title="Chunking = cut big documents into small pieces so the AI can find and read just the relevant part." onclick="chipSearch('tab-qa','chunk',this)">Chunking</button>
+    <button class="chip" title="Reranking = after fetching many candidate chunks, sort them so the most relevant ones go to the model first." onclick="chipSearch('tab-qa','rerank',this)">Reranking</button>
+    <button class="chip" title="HNSW = a graph index that finds the nearest vectors fast, without scanning every one." onclick="chipSearch('tab-qa','hnsw',this)">HNSW</button>
+    <button class="chip" title="Quantization = shrink numbers to fewer bits so the model/index is smaller and faster, trading a little accuracy." onclick="chipSearch('tab-qa','quantiz',this)">Quantization</button>
+    <button class="chip" title="Embeddings = turn text into numbers (a vector) so similar meanings sit close together and can be searched." onclick="chipSearch('tab-qa','embedding',this)">Embeddings</button>
+    <button class="chip" title="Agents = an AI that loops: think, use a tool, look at the result, repeat — until the goal is done." onclick="chipSearch('tab-qa','agent',this)">Agents</button>
+    <button class="chip" title="MCP = a standard plug so any AI app can discover and use your tools/data, like USB for LLMs." onclick="chipSearch('tab-qa','mcp',this)">MCP</button>
+    <button class="chip" title="Tool calling = the model asks your code to run a function (search, calc, API) and uses the result." onclick="chipSearch('tab-qa','tool call',this)">Tool calling</button>
+    <button class="chip" title="Hallucination = when the AI states something false but confident. Ground it with retrieval to reduce it." onclick="chipSearch('tab-qa','hallucinat',this)">Hallucination</button>
+    <button class="chip" title="Evaluation = measuring if the AI's answers are actually good, with metrics + human/LLM judges." onclick="chipSearch('tab-qa','eval',this)">Evaluation</button>
+    <button class="chip" title="Prompt injection = hidden instructions in input text trick the AI into ignoring its real rules. A security risk." onclick="chipSearch('tab-qa','prompt injection',this)">Prompt injection</button>
+    <button class="chip" title="Latency = how long the user waits for an answer. Lower is better; streaming makes it feel faster." onclick="chipSearch('tab-qa','latency',this)">Latency</button>
+    <button class="chip" title="Cost = what each call costs, driven by tokens in + out. Trim context and pick smaller models to lower it." onclick="chipSearch('tab-qa','cost',this)">Cost</button>
+    <button class="chip" title="Fine-tuning = train an existing model a bit more on your own examples so it fits your task/style." onclick="chipSearch('tab-qa','fine-tun',this)">Fine-tuning</button>
+    <button class="chip" title="Model = the trained AI you call (GPT, Claude…). Bigger = smarter but slower and pricier." onclick="chipSearch('tab-qa','model',this)">Model</button>
+    <button class="chip" title="Supervised ML = teach a model from labeled examples (input → correct output) so it predicts unseen cases." onclick="chipSearch('tab-qa','supervised',this)">Supervised ML</button>
+    <button class="chip" title="Chain-of-thought = ask the model to reason step by step before answering, which improves hard problems." onclick="chipSearch('tab-qa','chain of thought',this)">Chain-of-thought</button>
+    <button class="chip" title="LangChain = a toolkit that wires LLM apps together — loaders, prompts, retrievers, chains — in a straight line A→B→C." onclick="chipSearch('tab-qa','langchain',this)">LangChain</button>
+    <button class="chip" title="LangGraph = build an AI as a flowchart with loops. Nodes are steps, edges decide what runs next, so the agent can branch, retry, and pause for a human. Think LangChain but cyclic, not just a straight line." onclick="chipSearch('tab-qa','langgraph',this)">LangGraph</button>
   </div>
 
   <!-- LLM Q&A -->
@@ -3326,6 +3329,318 @@ app.post('/ai-agent', async (req, res) => {
 
 </div><!-- /build-page -->
 </div><!-- /tab-automation -->
+
+<!-- ============ REAL EXAMPLES TAB ============ -->
+<div id="tab-realexamples" class="tab-panel" role="tabpanel">
+<div class="build-page">
+  <div class="build-intro">
+    <strong>Real Examples</strong> — two automations I shipped, end to end. Each shows the architecture (cards + arrows), the exact scripts that run at every node, and <em>why</em> it's built that way.
+  </div>
+
+  <!-- ========= EXAMPLE 1: PRODUCT-TEST PLATFORM ========= -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Product-test platform → AI insights → auto PDF</div>
+        <div class="step-subtitle">Test creation → data collection → AI analysis → PDF report</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>A brand manager builds a test in a wizard (pick objective, scrape live product variants from Amazon/Walmart, add competitors, set demographics + survey). Real human testers are recruited on <strong>Prolific</strong>. When enough finish, the backend aggregates survey scores and sends them to <strong>GPT</strong> (managed via <strong>Adaline</strong>), which writes the insights. The report renders as PDF/Excel <strong>in the browser</strong> — no server rendering.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Flow</div>
+        <div class="arch-row">
+          <div class="arch-box purple"><span class="box-icon">🧪</span><span class="box-label">Test creation</span><span class="box-sub">wizard + live scrape</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box teal"><span class="box-icon">👥</span><span class="box-label">Data collection</span><span class="box-sub">Prolific testers</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box coral"><span class="box-icon">🤖</span><span class="box-label">AI analysis</span><span class="box-sub">GPT via Adaline</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">📄</span><span class="box-label">PDF report</span><span class="box-sub">client-side render</span></div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>Frontend:</strong> React + TypeScript (Vite, Tailwind). Pixel-faithful Amazon / Walmart / TikTok Shop skins for preview. Session replay via <strong>OpenReplay</strong>.</li>
+        <li><strong>Backend:</strong> NestJS (Node + TS). Creates the Prolific study, pulls submissions, scores purchase drivers (appearance, confidence, convenience, brand, value), fires them to the LLM.</li>
+        <li><strong>Data + auth:</strong> Supabase (Postgres + JWT auth). Live test status pushed via <strong>NestJS WebSocket Gateway</strong>. Payments/credits via <strong>Stripe</strong>.</li>
+        <li><strong>Report:</strong> <code>@react-pdf/renderer</code> + <code>xlsx</code> pull stored insights from Supabase → cover, driver charts, competitive table, variant breakdowns, comments. One-click PDF or Excel.</li>
+      </ul>
+
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Why client-side PDF:</strong> insights already live in Supabase, so the browser fetches + renders on demand. No render server to host, scale, or pay for.</div></div>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- ========= EXAMPLE 2: COMETA GAMING (n8n) ========= -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Cometa gaming — real-time betting insights (n8n + WebSocket)</div>
+        <div class="step-subtitle">Live winning teams + value odds, streamed with no refresh</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>An <strong>n8n</strong> workflow polls live soccer data on a schedule, keeps only matches where a team is currently winning, asks an LLM whether the current odds are still worth a bet <em>at that moment</em>, and pushes the insight to the frontend over a <strong>WebSocket</strong> — live, no page refresh.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">n8n workflow — high level</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">⏱️</span><span class="box-label">Trigger</span><span class="box-sub">n8n schedule</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">⚽</span><span class="box-label">Live data</span><span class="box-sub">scores + odds API</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box coral"><span class="box-icon">🧠</span><span class="box-label">AI insight</span><span class="box-sub">winning + value odds</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box purple"><span class="box-icon">🔌</span><span class="box-label">WebSocket push</span><span class="box-sub">live to frontend</span></div>
+        </div>
+      </div>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Node by node — what runs, and the script</p>
+
+      <!-- NODE 1: SCHEDULE -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box amber"><span class="box-icon">⏱️</span><span class="box-label">1 · Schedule Trigger</span><span class="box-sub">every 30s</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">Fires the workflow on an interval. No code — just the node's <strong>Interval</strong> setting.</p>
+      <pre>Node: Schedule Trigger
+  Trigger Interval: Seconds
+  Seconds Between Triggers: 30</pre>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 2: HTTP GET -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box blue"><span class="box-icon">⚽</span><span class="box-label">2 · HTTP Request</span><span class="box-sub">GET live matches</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">Pulls current fixtures + live odds from <strong>API-Football</strong> (api-sports.io) — real provider, free tier works for this. Two calls: live fixtures, then odds for those fixture IDs.</p>
+      <pre>Node: HTTP Request — "Get Live Fixtures"
+  Method: GET
+  URL: https://v3.football.api-sports.io/fixtures
+  Query: live=all
+  Header: x-apisports-key: {{ $env.API_FOOTBALL_KEY }}
+  Response: JSON → response[] (fixture, teams, goals, events)
+
+Node: HTTP Request — "Get Live Odds"   (runs per fixture, batched)
+  Method: GET
+  URL: https://v3.football.api-sports.io/odds/live
+  Query: fixture={{ $json.fixture.id }}
+  Header: x-apisports-key: {{ $env.API_FOOTBALL_KEY }}
+  Response: JSON → bookmakers[].bets[] (Match Winner market, home/draw/away prices)</pre>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 2b: PLAYER / FORM STATS -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box blue"><span class="box-icon">📊</span><span class="box-label">2b · HTTP Request</span><span class="box-sub">last-5 form + top scorer</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">Before scoring a match, pull each team's last 5 results and their top scorer's recent output — gives the LLM real form data instead of just the live scoreline.</p>
+      <pre>Node: HTTP Request — "Team Form (last 5)"
+  Method: GET
+  URL: https://v3.football.api-sports.io/fixtures
+  Query: team={{ $json.teams.home.id }}&amp;last=5
+  Header: x-apisports-key: {{ $env.API_FOOTBALL_KEY }}
+  Response: JSON → response[5] past fixtures (goals for/against each)
+
+Node: HTTP Request — "Top Scorer Form"
+  Method: GET
+  URL: https://v3.football.api-sports.io/players
+  Query: team={{ $json.teams.home.id }}&amp;season={{ $json.league.season }}
+  Header: x-apisports-key: {{ $env.API_FOOTBALL_KEY }}
+  Response: JSON → players[].statistics[].goals.total  (sort desc, take top 1)</pre>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 3: CODE / FILTER -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box teal"><span class="box-icon">🧮</span><span class="box-label">3 · Code node</span><span class="box-sub">filter + odds math</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">Keep only matches where a team leads, merge in form/player data, and do the <strong>odds math</strong>: strip the bookmaker's margin (overround) to get a fair probability, then compare it to your own model's probability from recent form to find the edge.</p>
+      <pre>// n8n Code node (Run Once for All Items) — JavaScript
+const out = [];
+for (const item of $input.all()) {
+  const m = item.json;
+  const { home: h, away: a } = m.goals;
+  if (h === a) continue;                          // skip draws
+
+  const leader   = h > a ? m.teams.home.name : m.teams.away.name;
+  const lead     = Math.abs(h - a);
+
+  // --- raw decimal odds from the Match Winner market ---
+  const priceHome = m.odds.home;                  // e.g. 1.85
+  const priceDraw = m.odds.draw;                  // e.g. 3.40
+  const priceAway = m.odds.away;                  // e.g. 4.20
+  const price     = h > a ? priceHome : priceAway;
+
+  // --- 1. implied probability per outcome (1 / decimal odds) ---
+  const impHome = 1 / priceHome;
+  const impDraw = 1 / priceDraw;
+  const impAway = 1 / priceAway;
+
+  // --- 2. overround = bookmaker's margin (sums > 100% = their edge) ---
+  const overround = impHome + impDraw + impAway;   // e.g. 1.07 = 7% margin
+
+  // --- 3. remove the margin → "fair" (no-vig) probability per outcome ---
+  const fairHome = impHome / overround;
+  const fairDraw = impDraw / overround;
+  const fairAway = impAway / overround;
+  const fairLeaderProb = h > a ? fairHome : fairAway;
+
+  // --- 4. form-based model probability (simple, transparent) ---
+  // last-5 goals scored/conceded → attack & defense rating vs league avg (1.4 gpg)
+  const LEAGUE_AVG_GOALS = 1.4;
+  const gf5 = m.form.home.goalsForLast5 / 5;       // avg goals scored last 5
+  const ga5 = m.form.home.goalsAgainstLast5 / 5;   // avg goals conceded last 5
+  const attackRating  = gf5 / LEAGUE_AVG_GOALS;     // >1 = scoring above average
+  const defenseRating = ga5 / LEAGUE_AVG_GOALS;     // >1 = leaking above average
+  const topScorerGoals5 = m.form.home.topScorerGoalsLast5; // e.g. 4 in 5 games
+
+  // crude model prob: blend attack rating + current-lead state + top scorer heat
+  const modelProb = Math.min(0.95,
+    0.45                                            // base for "currently leading"
+    + 0.15 * (attackRating - 1)                     // reward hot attack
+    - 0.10 * (defenseRating - 1)                     // penalize leaky defense
+    + 0.03 * topScorerGoals5                         // top scorer in form
+  );
+
+  // --- 5. edge = model's probability minus the bookmaker's fair probability ---
+  // positive edge = you think it's MORE likely than the market's no-vig price → value
+  const edge = modelProb - fairLeaderProb;
+
+  // --- 6. expected value of a 1-unit bet at the live price ---
+  // EV = (P_win × (price - 1)) - (P_lose × 1)
+  const ev = (modelProb * (price - 1)) - ((1 - modelProb) * 1);
+
+  out.push({ json: {
+    match_id: m.fixture.id,
+    fixture: `${m.teams.home.name} vs ${m.teams.away.name}`,
+    score: `${h}-${a}`,
+    leader,
+    lead,
+    live_odds: price,
+    implied_prob: +(impHome * 100).toFixed(1)+'/'+(impDraw*100).toFixed(1)+'/'+(impAway*100).toFixed(1),
+    overround_pct: +((overround - 1) * 100).toFixed(1),
+    fair_prob_pct: +(fairLeaderProb * 100).toFixed(1),
+    model_prob_pct: +(modelProb * 100).toFixed(1),
+    edge_pct: +(edge * 100).toFixed(1),
+    ev_per_unit: +ev.toFixed(3),
+    minute: m.fixture.status.elapsed,
+  }});
+}
+return out;</pre>
+
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>The odds math, in words:</strong>
+        <br>1) <strong>Implied prob</strong> = 1 / decimal odds — what the bookmaker's price says the chance is.
+        <br>2) <strong>Overround</strong> = sum of all three implied probs. Always &gt; 100% — that gap is the bookmaker's margin (juice/vig).
+        <br>3) <strong>Fair (no-vig) prob</strong> = implied / overround — normalizes back to a true 100%, so you're comparing apples to apples.
+        <br>4) <strong>Model prob</strong> = your own estimate from real signals (last-5 form, goals for/against, top scorer output).
+        <br>5) <strong>Edge</strong> = model prob − fair prob. Positive = you think the market is underpricing that outcome.
+        <br>6) <strong>EV</strong> = (P_win × profit_if_win) − (P_lose × stake). Only push picks where EV &gt; 0 — that's the actual "worth a bet" test, not just "team is winning."</div></div>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 4: AI -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box coral"><span class="box-icon">🧠</span><span class="box-label">4 · AI / LLM node</span><span class="box-sub">is it worth a bet?</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">One LLM call per surviving match. The Code node already did the math (fair prob, model prob, edge, EV) — the LLM's job is to sanity-check that math against context the numbers can't see (red card, injury, garbage-time), not to recompute it.</p>
+      <pre>Node: OpenAI / Message a Model
+  Model: gpt-4o-mini
+  Response Format: JSON
+
+System:
+  You are a live soccer betting analyst. You are given a quantitative edge
+  already computed from odds + form data. Confirm or veto it using match
+  context the numbers can't see (red cards, injuries, garbage time, weather).
+  Only say "value" if EV is positive AND nothing in the context invalidates it.
+  Return ONLY JSON:
+  { "verdict": "value" | "skip", "confidence": 0-100, "insight": "one sentence" }
+
+User (n8n expression):
+  Match: {{ $json.fixture }}   Minute: {{ $json.minute }}   Score: {{ $json.score }}
+  Leader: {{ $json.leader }} (by {{ $json.lead }})
+  Live odds on leader: {{ $json.live_odds }}
+  Bookmaker implied (H/D/A): {{ $json.implied_prob }}%   Overround: {{ $json.overround_pct }}%
+  Fair (no-vig) prob on leader: {{ $json.fair_prob_pct }}%
+  Model prob (form + top scorer): {{ $json.model_prob_pct }}%
+  Edge: {{ $json.edge_pct }}%   EV per unit staked: {{ $json.ev_per_unit }}</pre>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 5: HTTP POST -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box purple"><span class="box-icon">🔌</span><span class="box-label">5 · HTTP Request</span><span class="box-sub">POST to WS server</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">Only push "value" picks. The WebSocket server broadcasts them to every open client.</p>
+      <pre>Node: IF  →  {{ $json.verdict === "value" }}   (true branch only)
+
+Node: HTTP Request
+  Method: POST
+  URL: https://ws.cometa.app/broadcast
+  Header: X-Signature: {{ $env.WS_PUSH_SECRET }}
+  Body (JSON):
+  {
+    "type": "value_bet",
+    "fixture": "{{ $('Code').item.json.fixture }}",
+    "odds":    {{ $('Code').item.json.live_odds }},
+    "edge_pct": {{ $('Code').item.json.edge_pct }},
+    "ev_per_unit": {{ $('Code').item.json.ev_per_unit }},
+    "confidence": {{ $json.confidence }},
+    "insight": "{{ $json.insight }}"
+  }</pre>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">The WebSocket server (receives the POST, broadcasts)</p>
+      <pre>// Node.js — ws + express
+import { WebSocketServer } from 'ws';
+import express from 'express';
+
+const app = express();
+app.use(express.json());
+const wss = new WebSocketServer({ port: 8080 });
+
+app.post('/broadcast', (req, res) => {
+  if (req.get('X-Signature') !== process.env.WS_PUSH_SECRET)
+    return res.sendStatus(401);                 // reject spoofed pushes
+
+  const payload = JSON.stringify(req.body);
+  for (const client of wss.clients)
+    if (client.readyState === 1) client.send(payload); // 1 = OPEN
+  res.sendStatus(200);
+});
+
+app.listen(3001);</pre>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">The frontend (renders picks live)</p>
+      <pre>// React
+const ws = new WebSocket('wss://ws.cometa.app');
+ws.onmessage = (e) => {
+  const pick = JSON.parse(e.data);            // { fixture, odds, confidence, insight }
+  setPicks((prev) => [pick, ...prev].slice(0, 20)); // newest first
+};</pre>
+
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Why n8n + WebSocket:</strong> n8n handles the poll → filter → AI loop visually with zero backend boilerplate; the WebSocket makes it feel live. The Schedule interval is your throttle — a faster tick = more LLM cost, so rate-limit deliberately.</div></div>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>Odds move fast. Pin the fixture + minute in the payload so a late-arriving push can be shown as stale, and sign the <code>/broadcast</code> endpoint so nobody can inject fake picks.</div></div>
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-realexamples -->
 
 <script>
   function switchTab(id) {
