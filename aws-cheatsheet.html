@@ -1965,6 +1965,57 @@
 
   </div>
 
+  <div class="arch-section-title">Real example: Cometa Gaming — "Daily Reconciliation Agent" (fraud detection)</div>
+  <div class="arch-cards">
+
+    <div class="arch-card">
+      <div class="arch-card-title">🎯 The trigger</div>
+      <ul>
+        <li><strong>Scheduled, not user-initiated</strong> — EventBridge cron fires once a day (off-peak), invokes the agent for a full sweep, no human or user action starts it</li>
+        <li>Per account, agent pulls: total bets placed, total wins, total losses, wallet balance, deposit history, withdrawal history — all via existing read-only Lambdas</li>
+        <li>Agent's job: check if the numbers <strong>reconcile</strong> — balance + withdrawals should roughly equal deposits + wins − losses − bets, within expected variance. When they don't, that mismatch is the fraud signal (bonus abuse, chargeback fraud, collusion, account takeover, money laundering through the wallet)</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🧠 Model + why</div>
+      <ul>
+        <li><strong>Claude Sonnet</strong> (via Bedrock) — this task is reasoning over structured numbers and writing a clear human-readable summary, not raw math. Sonnet is the cost/quality sweet spot for a daily batch job over thousands of accounts; no need for the largest model since the arithmetic itself can be pre-computed by a Lambda before the model ever sees it</li>
+        <li>Agent isn't doing the math itself — a <code>computeReconciliation</code> Lambda does the actual arithmetic (deterministic, auditable), the model's job is to interpret the output, spot the pattern, decide severity, and write the alert narrative</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🛠️ Action groups it needs</div>
+      <ul>
+        <li><code>listAccountsForSweep</code> — batches accounts for the daily run (paginated, so one invocation doesn't choke on the full user base)</li>
+        <li><code>getBetLedger</code>, <code>getWalletHistory</code>, <code>getKycStatus</code> — read-only pulls per account</li>
+        <li><code>computeReconciliation</code> — Lambda does the actual math (expected balance vs actual, variance %), returns a structured result, not prose</li>
+        <li><code>createFraudAlert</code> — the only write action: when variance exceeds threshold, creates a backoffice card with the full case</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🚨 What the alert card contains</div>
+      <p>One card per flagged account, pushed straight into the backoffice queue for a human fraud analyst to review — the agent flags and summarizes, a human still makes the final call.</p>
+      <ul>
+        <li>User identity + KYC status (name, ID, account age, verification level)</li>
+        <li>Bet history for the period (stakes, markets, timestamps) and win/loss totals</li>
+        <li>Wallet activity: deposits, withdrawals, current balance</li>
+        <li>The specific mismatch: expected balance vs actual, variance amount and %</li>
+        <li>Plain-language summary written by the model — e.g. "Account shows $4,200 in withdrawals against $1,100 in net losses and no matching deposits; pattern consistent with bonus abuse or shared-account cashout"</li>
+        <li>Suggested severity/priority so analysts triage the queue instead of reading every case cold</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="arch-section-title">Why an agent (not a plain SQL job) for this</div>
+  <div class="tip-row good"><span>🧮</span><div><strong>Math stays deterministic.</strong> A Lambda computes the reconciliation numbers — the model never does arithmetic, it only reasons over the already-computed result, so there's no risk of the LLM "hallucinating" a number.</div></div>
+  <div class="tip-row good"><span>✍️</span><div><strong>The value-add is the summary.</strong> A SQL job can output "variance = 340%"; the agent turns that into a case an analyst can read in 10 seconds instead of pulling four tables manually.</div></div>
+  <div class="tip-row good"><span>📈</span><div><strong>Scales to thousands of accounts/day</strong> — same pay-per-token, pay-per-invoke economics as the rest of Bedrock, no dedicated fraud-ops server running 24/7.</div></div>
+  <div class="tip-row warn"><span>⚠️</span><div><strong>Never auto-freezes an account.</strong> The agent's only write is <code>createFraudAlert</code> — no action that touches money or account status directly; a human analyst decides next steps. Keeps the agent's blast radius to "flag," not "enforce."</div></div>
+
   <div class="arch-section-title">Pros of having an AI agent, generally</div>
   <div class="tip-row good"><span>⏱️</span><div><strong>24/7 instant response</strong> — no queue time for routine questions, support team freed up for real issues.</div></div>
   <div class="tip-row good"><span>🧵</span><div><strong>Handles multi-step, ambiguous requests</strong> — one message can trigger several backend lookups instead of forcing the user through separate flows.</div></div>
