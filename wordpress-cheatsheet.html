@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WordPress Interview Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+
+  .section-label:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+
+  .grid.collapsed { display: none; }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-core        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-performance  { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-hosting      { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-development  { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-security     { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #2e2e2c;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #f0f0ee;
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+    }
+    .card-body code { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* qa tab (reuses migration-style layout) */
+  .mig-page { max-width: 1000px; margin: 0 auto; }
+  .mig-intro { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .mig-intro strong { color: var(--text); }
+  .mig-section-title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); margin: 2rem 0 0.75rem; }
+  .mig-section-title:first-of-type { margin-top: 0; }
+  .mig-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .mig-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .mig-card-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
+  .mig-card ul { padding-left: 1rem; display: flex; flex-direction: column; gap: 4px; }
+  .mig-card li { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+  .mig-card strong { font-weight: 600; color: var(--text); }
+  .mig-card code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  .mig-card pre { margin-top: 0.6rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; overflow-x: auto; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.76rem; line-height: 1.55; color: var(--text); }
+  .mig-card pre code { background: none; padding: 0; }
+  .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 10px; }
+  .qa-q { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 6px; display: flex; gap: 8px; }
+  .qa-q .qmark { color: var(--text-faint); flex-shrink: 0; }
+  .qa-a { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; padding-left: 1.4rem; }
+  .qa-a strong { color: var(--text); font-weight: 600; }
+  .qa-a code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.77rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  .tip-row { display: flex; gap: 8px; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.75rem; }
+  .tip-row.warn  { background: var(--accent-coral-bg); color: var(--accent-coral-text); border: 1px solid #e8b8aa; }
+  .tip-row.good  { background: var(--accent-teal-bg); color: var(--accent-teal-text); border: 1px solid #a0d9c8; }
+  .tip-row.info  { background: var(--accent-blue-bg); color: var(--accent-blue-text); border: 1px solid #aac9ed; }
+  .tip-row strong { font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    .mig-card code, .mig-card pre, .qa-a code { background: #2a2a28; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>WordPress interview cheatsheet</h1>
+    <p>Core, theming & development, plugins, performance, and security</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet', this)">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa', this)">Interview Q&amp;A</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters" style="max-width:1200px;margin:0 auto 1.5rem;display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('core')">Core</button>
+    <button class="btn" onclick="filterBy('development')">Theming/Dev</button>
+    <button class="btn" onclick="filterBy('hosting')">Plugins/Hosting</button>
+    <button class="btn" onclick="filterBy('performance')">Performance</button>
+    <button class="btn" onclick="filterBy('security')">Security</button>
+  </div>
+<main class="page">
+
+  <button class="section-label" data-section="core" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core & architecture</button>
+  <div class="grid" data-section="core">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧩</div>
+        <span class="card-title">What is WordPress</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Open-source CMS written in <strong>PHP</strong>, backed by <strong>MySQL/MariaDB</strong> — powers ~43% of the web</li>
+          <li>Core + themes (presentation) + plugins (functionality) — separation lets non-devs manage content while devs extend behavior</li>
+          <li>Ships with an admin dashboard (<code>wp-admin</code>), a templating system, and a plugin/hook API for extensibility without touching core</li>
+          <li>Two flavors: <strong>WordPress.org</strong> (self-hosted, full control) vs <strong>WordPress.com</strong> (managed SaaS, limited)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🗂️</div>
+        <span class="card-title">File & folder structure</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>wp-admin/</code> — dashboard UI, never edit</li>
+          <li><code>wp-includes/</code> — core PHP libraries/classes, never edit</li>
+          <li><code>wp-content/</code> — the only folder you touch: <code>themes/</code>, <code>plugins/</code>, <code>uploads/</code></li>
+          <li><code>wp-config.php</code> — DB credentials, secret keys, debug flags, table prefix</li>
+          <li><code>.htaccess</code> (Apache) — rewrite rules for pretty permalinks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔁</div>
+        <span class="card-title">The Loop & template hierarchy</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>The Loop:</strong> <code>while (have_posts()) { the_post(); ... }</code> — iterates matched posts, outputs each via template tags</li>
+          <li><strong>Template hierarchy:</strong> WP picks a template file by specificity — <code>single-post.php</code> → <code>single.php</code> → <code>index.php</code> (fallback), same pattern for pages/archives/categories</li>
+          <li><code>WP_Query</code> — custom queries beyond the default (e.g. related posts, custom filters)</li>
+          <li><code>get_header()</code>/<code>get_footer()</code>/<code>get_sidebar()</code> — reusable template parts</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🏷️</div>
+        <span class="card-title">Custom post types & taxonomies</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Post types:</strong> posts and pages are built-in CPTs; register your own (<code>register_post_type</code>) for products, events, portfolio items</li>
+          <li><strong>Taxonomies:</strong> categories/tags are built-in; register custom ones (<code>register_taxonomy</code>) to classify CPTs (e.g. "genre" for a "book" CPT)</li>
+          <li>Custom fields via <code>post_meta</code> or ACF for structured data on a post</li>
+          <li>Rewrite rules must be flushed (<code>flush_rewrite_rules</code>) after registering new types so permalinks work</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🪝</div>
+        <span class="card-title">Hooks: actions vs filters</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Actions:</strong> run code at a point in execution, no return value — <code>add_action('init', 'my_func')</code>, <code>do_action('init')</code></li>
+          <li><strong>Filters:</strong> modify and return a value passing through — <code>add_filter('the_content', 'my_func')</code> receives content, must return it</li>
+          <li>This is <em>the</em> extensibility mechanism — plugins/themes hook into core without editing core files</li>
+          <li>Common hooks: <code>init</code>, <code>wp_enqueue_scripts</code>, <code>the_content</code>, <code>save_post</code>, <code>pre_get_posts</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="development" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Theming & development</button>
+  <div class="grid" data-section="development">
+
+    <div class="card open" data-tag="development">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🎨</div>
+        <span class="card-title">Theme anatomy</span>
+        <span class="tag tag-development">Development</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>style.css</code> header comment declares theme metadata (name, version) — required even if styles live elsewhere</li>
+          <li><code>functions.php</code> — theme's bootstrap file: register menus/sidebars/support features, enqueue assets, define hooks</li>
+          <li>Template files (<code>single.php</code>, <code>page.php</code>, <code>archive.php</code>) render content per the template hierarchy</li>
+          <li>Assets loaded via <code>wp_enqueue_script</code>/<code>wp_enqueue_style</code> — never hardcode <code>&lt;script&gt;</code> tags (breaks dependency management/versioning)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="development">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧬</div>
+        <span class="card-title">Child themes</span>
+        <span class="tag tag-development">Development</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Inherits a parent theme's functionality/styles, overrides only what's needed — parent updates don't wipe your customizations</li>
+          <li><code>style.css</code> declares <code>Template: parent-theme-folder</code>; enqueue parent style then child style</li>
+          <li>Any file placed in the child theme with the same name overrides the parent's version (template hierarchy applies)</li>
+          <li>Best practice for customizing any third-party/marketplace theme — never edit the parent directly</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="development">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧱</div>
+        <span class="card-title">Gutenberg / block editor</span>
+        <span class="tag tag-development">Development</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>React-based editor since WP 5.0 — content stored as blocks (HTML comments with JSON attrs) inside <code>post_content</code></li>
+          <li>Custom blocks: <code>block.json</code> metadata + <code>edit</code>/<code>save</code> React components, built with <code>@wordpress/scripts</code></li>
+          <li><strong>Full Site Editing (FSE):</strong> block themes define templates/parts as HTML block markup instead of PHP — <code>theme.json</code> controls global styles/settings</li>
+          <li>ACF still dominant for structured custom fields, though native block bindings API is closing the gap</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="development">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔌</div>
+        <span class="card-title">REST API & headless WordPress</span>
+        <span class="tag tag-development">Development</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Built-in REST API exposes posts/pages/media/users at <code>/wp-json/wp/v2/...</code> — JSON in, JSON out</li>
+          <li><strong>Headless WP:</strong> use WP purely as a content backend, render frontend in Next.js/Gatsby/React consuming the REST or WPGraphQL API</li>
+          <li>Trade-off: lose native theming/plugin UI conveniences (many plugins assume PHP rendering); gain modern frontend stack, better performance control, decoupled deploys</li>
+          <li>Custom endpoints via <code>register_rest_route</code> for app-specific needs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="development">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📋</div>
+        <span class="card-title">Custom fields (ACF & meta)</span>
+        <span class="tag tag-development">Development</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Advanced Custom Fields (ACF):</strong> plugin for adding structured field groups (text, image, repeater, relationship) to posts/pages/CPTs via UI</li>
+          <li>Under the hood stores data in <code>wp_postmeta</code> as key/value pairs against a post ID</li>
+          <li>Native alternative: <code>register_post_meta</code> + custom meta boxes, more code but no plugin dependency</li>
+          <li>ACF Pro adds Flexible Content/Options Pages — common for page-builder-style layouts</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="hosting" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Plugins, ecosystem & hosting</button>
+  <div class="grid" data-section="hosting">
+
+    <div class="card open" data-tag="hosting">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧰</div>
+        <span class="card-title">Plugin development basics</span>
+        <span class="tag tag-hosting">Plugins</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>A plugin is one PHP file (or folder) with a header comment; activation hooks into WP without touching core/theme files</li>
+          <li>Use <code>register_activation_hook</code>/<code>register_deactivation_hook</code> for setup/teardown (create tables, flush rules)</li>
+          <li>Namespace functions/classes or prefix everything (<code>myplugin_</code>) — global function/variable collisions are the #1 plugin conflict source</li>
+          <li>Nonces (<code>wp_nonce_field</code>/<code>check_admin_referer</code>) on any form/action that changes state — CSRF protection</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="hosting">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🛒</div>
+        <span class="card-title">Key plugins to know</span>
+        <span class="tag tag-hosting">Plugins</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>WooCommerce:</strong> e-commerce — turns WP into a full store (products, cart, checkout, orders)</li>
+          <li><strong>Yoast/Rank Math:</strong> SEO — meta tags, sitemaps, readability, schema</li>
+          <li><strong>ACF:</strong> custom fields (see above)</li>
+          <li><strong>Caching:</strong> WP Rocket, W3 Total Cache, WP Super Cache</li>
+          <li><strong>Security:</strong> Wordfence, Sucuri</li>
+          <li><strong>Page builders:</strong> Elementor, Divi — visual editing, heavier markup/JS cost</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="hosting">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🏢</div>
+        <span class="card-title">Multisite</span>
+        <span class="tag tag-hosting">Plugins</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>One WP install runs a <strong>network</strong> of multiple sites sharing core/plugin files, separate content/DB tables per site (prefixed <code>wp_2_</code>, etc.)</li>
+          <li>Good for: agencies managing many similar client sites, university department sites, franchise networks</li>
+          <li>Not multi-tenant SaaS — all sites share the same plugin/theme codebase and PHP version; a bad plugin update affects everyone</li>
+          <li>Enabled via <code>WP_ALLOW_MULTISITE</code> in <code>wp-config.php</code>, then network setup in admin</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="hosting">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">⌨️</div>
+        <span class="card-title">WP-CLI</span>
+        <span class="tag tag-hosting">Plugins</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Command-line interface for WordPress — manage installs, plugins, users, DB without the admin UI</li>
+          <li>Essential for CI/CD, scripted deploys, bulk operations (search-replace on migration, cache flush)</li>
+        </ul>
+        <pre><code>wp plugin install woocommerce --activate
+wp search-replace 'old.com' 'new.com'
+wp cache flush
+wp core update</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="performance" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Performance & caching</button>
+  <div class="grid" data-section="performance">
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⚡</div>
+        <span class="card-title">Caching layers</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Page cache:</strong> serves prebuilt HTML, skips PHP/DB entirely for anonymous visitors — biggest single win (WP Rocket, W3TC, host-level like Varnish)</li>
+          <li><strong>Object cache:</strong> caches expensive DB query results in memory (Redis/Memcached) — critical at scale, avoids re-querying on every request</li>
+          <li><strong>Opcode cache</strong> (OPcache): caches compiled PHP bytecode, skips re-parsing PHP files per request</li>
+          <li><strong>Transients API:</strong> WP's built-in temporary cached data store with expiration, backed by options table or object cache if available</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🗄️</div>
+        <span class="card-title">Database performance</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>EAV-style <code>postmeta</code>/<code>options</code> tables get slow at scale — meta queries with multiple <code>meta_key</code> joins are expensive</li>
+          <li>Add indexes for custom query patterns; avoid <code>meta_query</code> when a dedicated column/taxonomy would do</li>
+          <li><code>autoload</code> options loaded on every page load — bloated autoloaded options (common plugin bug) slow every request</li>
+          <li>Use <code>WP_Query</code> with specific fields (<code>fields => 'ids'</code>) instead of fetching full post objects when you only need IDs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="performance">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🌍</div>
+        <span class="card-title">CDN & asset optimization</span>
+        <span class="tag tag-performance">Performance</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>CDN (Cloudflare, BunnyCDN) fronts static assets and, with page cache, can even cache full HTML at the edge</li>
+          <li>Image optimization: WebP/AVIF conversion, lazy loading (native <code>loading="lazy"</code> since WP 5.5), responsive <code>srcset</code> (WP generates multiple sizes automatically)</li>
+          <li>Minify/combine CSS/JS carefully — too many plugins doing this can conflict; measure before/after</li>
+          <li>Disable unused features: emoji script, embeds, XML-RPC if not needed — each is extra requests/weight</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="hosting">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🖥️</div>
+        <span class="card-title">Hosting considerations</span>
+        <span class="tag tag-hosting">Hosting</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Managed WP hosting</strong> (WP Engine, Kinsta, Pressable): server-level caching, auto-updates, staging environments, built-in CDN — costs more, less ops burden</li>
+          <li>Shared hosting: cheapest, but noisy-neighbor performance issues and weaker security isolation</li>
+          <li>PHP version matters a lot for performance — PHP 8.x is significantly faster than 7.x; keep it current</li>
+          <li>Staging environment is non-negotiable for testing plugin/theme updates before production</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="security" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Security</button>
+  <div class="grid" data-section="security">
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⚠️</div>
+        <span class="card-title">Common vulnerabilities</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Outdated plugins/themes:</strong> #1 attack vector by far — most WP breaches come from a known CVE in an unpatched plugin</li>
+          <li><strong>Brute force login:</strong> <code>/wp-login.php</code> is a constant bot target — rate limit, 2FA, rename/hide login URL</li>
+          <li><strong>XML-RPC abuse:</strong> <code>xmlrpc.php</code> used for amplified brute force/DDoS — disable if not needed (Jetpack/mobile app requires it)</li>
+          <li><strong>SQLi/XSS in poorly-coded plugins:</strong> unescaped output, unsanitized input — same OWASP issues as any PHP app</li>
+          <li><strong>Weak file permissions:</strong> writable <code>wp-config.php</code> or upload dirs executing PHP</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🛡️</div>
+        <span class="card-title">Hardening checklist</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Keep core, themes, plugins updated — auto-updates for minor/security releases</li>
+          <li>Unique table prefix (not default <code>wp_</code>), strong DB credentials, unique auth keys/salts in <code>wp-config.php</code></li>
+          <li>Enforce strong passwords + 2FA for all admin users; remove unused accounts</li>
+          <li>Disable file editing in dashboard: <code>define('DISALLOW_FILE_EDIT', true);</code></li>
+          <li>Limit login attempts, use a WAF (Wordfence, Sucuri, or Cloudflare)</li>
+          <li>Regular offsite backups (files + DB), tested restores — the actual safety net when hardening fails</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="security">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔐</div>
+        <span class="card-title">Secure plugin/theme coding</span>
+        <span class="tag tag-security">Security</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Sanitize input (<code>sanitize_text_field</code>), escape output (<code>esc_html</code>, <code>esc_attr</code>, <code>esc_url</code>) — every time, no exceptions</li>
+          <li>Use <code>$wpdb->prepare()</code> for any custom SQL — never concatenate user input into queries</li>
+          <li>Nonces on every state-changing form/AJAX action; verify capability (<code>current_user_can</code>) before privileged actions</li>
+          <li>Never trust <code>$_GET</code>/<code>$_POST</code> directly in output or queries</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-cheatsheet -->
+
+
+<!-- ===== INTERVIEW Q&A TAB ===== -->
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+<div class="mig-page">
+
+  <div class="mig-intro">
+    <strong>Interview Q&amp;A</strong> — common WordPress interview questions with concise, senior-level answers. Good for a quick refresh before a call.
+  </div>
+
+  <div class="mig-section-title">Conceptual</div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> What's the difference between <code>wp_head()</code> and <code>wp_footer()</code>?</div>
+    <div class="qa-a"><strong>A.</strong> Both are hooks themes must call in their templates. <code>wp_head()</code> fires inside <code>&lt;head&gt;</code> — plugins/themes hook meta tags, styles, tracking scripts there. <code>wp_footer()</code> fires before <code>&lt;/body&gt;</code> — used for scripts that should load late (deferred JS, chat widgets). Missing either breaks plugins that depend on them.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> Actions vs filters — give a concrete example of each.</div>
+    <div class="qa-a"><strong>A.</strong> Action: <code>add_action('wp_enqueue_scripts', 'load_my_css')</code> — runs code, no return needed. Filter: <code>add_filter('the_title', 'add_emoji_to_title')</code> — receives the title string, must return a (possibly modified) string. Rule of thumb: if you need to change a value that flows through, it's a filter; if you just need to "do something" at a point in time, it's an action.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> How does the template hierarchy decide which file to load?</div>
+    <div class="qa-a"><strong>A.</strong> WP checks increasingly generic filenames for the current query context and uses the first match. For a single post with slug "hello": <code>single-post-hello.php</code> → <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>. Same cascading logic applies to pages, archives, categories, taxonomies, and search.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> When would you go headless instead of a traditional theme?</div>
+    <div class="qa-a"><strong>A.</strong> When the frontend needs a modern JS framework, tighter performance control, or a non-web client (mobile app) consuming the same content. Trade-off: you lose plugin ecosystem conveniences that assume server-rendered PHP (many page builders, some SEO plugin features), and you take on the frontend build/deploy yourself. Good fit for content-heavy marketing sites needing top-tier Core Web Vitals; overkill for a simple brochure site.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> How do you handle a site with too many active plugins causing slowdowns?</div>
+    <div class="qa-a"><strong>A.</strong> Profile first (Query Monitor plugin shows per-plugin DB query time and hook load). Look for: duplicate functionality (two SEO plugins), plugins that don't need to run on every page (restrict via conditional loading), bloated autoloaded options. Consolidate or replace heavy plugins with lighter custom code where the use case is narrow. Never guess — measure, then cut.</div>
+  </div>
+
+  <div class="mig-section-title">Practical / scenario</div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> A client wants a custom post type for "Case Studies" with a category-like taxonomy for "Industry". How do you set it up?</div>
+    <div class="qa-a"><strong>A.</strong> <code>register_post_type('case_study', [...])</code> with <code>public</code>, <code>show_in_rest</code> (for block editor/API), and rewrite slug. Then <code>register_taxonomy('industry', 'case_study', [...])</code> as hierarchical (category-like). Flush rewrite rules once (visit Permalinks settings or call <code>flush_rewrite_rules()</code> on activation) so the new slugs resolve. Add both to a small custom plugin, not the theme — content structure shouldn't disappear if the theme changes.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> Site is getting brute-forced on wp-login.php — what do you do?</div>
+    <div class="qa-a"><strong>A.</strong> Immediate: rate-limit or block at the edge (Cloudflare WAF rule, fail2ban) rather than relying purely on a plugin. Add 2FA for all accounts. Consider limiting login attempts (Wordfence or similar). Longer term: disable XML-RPC if unused (a common amplification vector for the same attack), and audit user accounts for weak/shared passwords.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> How would you migrate a WordPress site to a new domain without breaking things?</div>
+    <div class="qa-a"><strong>A.</strong> WP stores absolute URLs in <code>post_content</code>/options, so a plain DB copy leaves broken links. Use <code>wp search-replace 'old.com' 'new.com'</code> (WP-CLI, serialization-safe) rather than raw SQL find/replace which corrupts serialized PHP arrays. Update <code>wp-config.php</code> DB credentials, re-point DNS, set up 301 redirects from old URLs, and resubmit the sitemap to Search Console.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qmark">Q.</span> How do you keep custom code safe across WordPress core/theme updates?</div>
+    <div class="qa-a"><strong>A.</strong> Never edit core or a parent theme directly — updates overwrite those files. Use a child theme for template/style overrides, and a small site-specific plugin ("must-use" or regular) for functional hooks that aren't tied to presentation. This way <code>wp core update</code> and theme updates can't silently delete custom work.</div>
+  </div>
+
+  <div class="mig-section-title">Framing a system-design answer</div>
+  <div class="tip-row info">
+    <span>💡</span>
+    <span><strong>Senior signal:</strong> for "design a WordPress site handling high traffic," walk through: page cache + CDN in front, object cache (Redis) for DB-heavy plugins, PHP-FPM tuned with OPcache, managed/scalable hosting, and a staging pipeline for safe plugin updates — then note where you'd go headless if the frontend needs more than WP templating can give.</span>
+  </div>
+
+</div>
+</div><!-- /tab-qa -->
+
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+  }
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  const toggleAllBtn = document.getElementById('toggleAll');
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', function () {
+      const panel = document.getElementById('tab-cheatsheet');
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) {
+          c.classList.remove('open');
+          c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
+        } else {
+          c.classList.add('open');
+          c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+        }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+
+  function filterAll() {
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+    setActive(event.target);
+  }
+
+  function filterBy(tag) {
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.dataset.tag === tag ? '' : 'none';
+    });
+    panel.querySelectorAll('.grid').forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) {
+        label.style.display = visible ? '' : 'none';
+      }
+    });
+    setActive(event.target);
+  }
+
+  function setActive(btn) {
+    document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle(header);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

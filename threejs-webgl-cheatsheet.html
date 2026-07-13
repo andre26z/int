@@ -303,6 +303,7 @@
     .chip { background: #2a2a28; color: #f0f0ee; border-color: #3a3a38; }
   }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 </head>
 <body>
 
@@ -316,6 +317,7 @@
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-webgl" onclick="switchTab('webgl')">WebGL</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-threejs" onclick="switchTab('threejs')">Three.js</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-streaming" onclick="switchTab('streaming')">Video Streaming</button>
 </nav>
 
 <!-- ===== WEBGL TAB ===== -->
@@ -1230,6 +1232,455 @@ function animate() {
 </main>
 </div>
 
+<!-- ===== VIDEO STREAMING TAB ===== -->
+<div id="tab-streaming" class="tab-panel" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAllStreaming">Collapse all</button>
+    <button class="btn active" onclick="filterAll('streaming')">All</button>
+    <button class="btn" onclick="filterBy('streaming','arch')">Architecture</button>
+    <button class="btn" onclick="filterBy('streaming','ingest')">Ingest</button>
+    <button class="btn" onclick="filterBy('streaming','backend')">Backend</button>
+    <button class="btn" onclick="filterBy('streaming','frontend')">Frontend</button>
+    <button class="btn" onclick="filterBy('streaming','scaling')">Scaling</button>
+    <button class="btn" onclick="filterBy('streaming','realworld')">Real-world</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchstreaming" placeholder="🔍 Search — HLS, RTMP, WebRTC, CDN, low-latency…" oninput="csSearch('streaming', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('streaming','RTMP',this)">RTMP</button>
+    <button class="chip" onclick="csChip('streaming','HLS',this)">HLS</button>
+    <button class="chip" onclick="csChip('streaming','WebRTC',this)">WebRTC</button>
+    <button class="chip" onclick="csChip('streaming','transcod',this)">Transcoding</button>
+    <button class="chip" onclick="csChip('streaming','hls.js',this)">hls.js</button>
+    <button class="chip" onclick="csChip('streaming','CDN',this)">CDN</button>
+  </div>
+  <p class="no-results" id="noResultsstreaming" style="display:none">No matches — try another keyword.</p>
+<main class="page">
+
+  <!-- STEP-BY-STEP OVERVIEW -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Step-by-step, explained for a manager</button>
+  <div class="cards-grid">
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🎬</div>
+        <span class="card-title">The big picture in one sentence</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A camera in the studio films a live dealer/table. That footage has to travel to thousands of players' phones and laptops in under a few seconds, at a quality that adjusts itself to each person's internet connection, without ever going down — because if the video freezes, real money bets are on the line. The system below is what makes that happen, broken into six plain-English steps.</p>
+        <p style="margin-top:10px"><strong>Flow:</strong> Camera → Encoder → Ingest Server → Transcoder → CDN → Viewer's Player, with a separate WebSocket channel running the actual game rules in parallel.</p>
+        <div class="mermaid">
+flowchart LR
+    A["🎥 Camera<br/>Studio table/dealer"] --> B["🗜️ Encoder<br/>Compresses video<br/>(RTMP/SRT)"]
+    B --> C["📡 Ingest Server<br/>Receives + authenticates<br/>the stream"]
+    C --> D["🔄 Transcoder<br/>Creates multiple quality<br/>levels, packages as HLS"]
+    D --> E["🌍 CDN<br/>Caches &amp; delivers<br/>close to each viewer"]
+    E --> F["▶️ Player<br/>hls.js in browser,<br/>auto quality-switch"]
+
+    G["🎮 Game Server<br/>Bets, results, RNG"] -.->|"WebSocket<br/>(instant, authoritative)"| F
+
+    style A fill:#eeedfe,stroke:#7b68ee
+    style B fill:#eeedfe,stroke:#7b68ee
+    style C fill:#eeedfe,stroke:#7b68ee
+    style D fill:#eeedfe,stroke:#7b68ee
+    style E fill:#eeedfe,stroke:#7b68ee
+    style F fill:#e6f1fb,stroke:#3b82c4
+    style G fill:#fbeaf0,stroke:#d1477a
+        </div>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">1️⃣</div>
+        <span class="card-title">Step 1 — Capture the picture</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>What happens:</strong> a physical camera pointed at the table/dealer sends its raw video signal into a "capture card" plugged into the studio PC.</li>
+          <li><strong>Why it matters:</strong> this is just getting the picture off the camera and into a computer — nothing smart happens yet, it's the plumbing step.</li>
+          <li><strong>Redundancy:</strong> for a 24/7 casino floor, we run backup cameras/encoders so one piece of hardware failing doesn't take a table offline.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">2️⃣</div>
+        <span class="card-title">Step 2 — Compress & send it out (Encoding)</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>What "encoding" means:</strong> raw camera footage is huge — far too big to send over the internet as-is. An encoder compresses it into a much smaller file, the same way a photo gets compressed into a JPEG.</li>
+          <li><strong>The tool:</strong> a dedicated encoder box (or software like <strong>OBS</strong>) does this compression in real time as the camera films.</li>
+          <li><strong>How it leaves the building:</strong> the compressed video is pushed out using a protocol called <strong>RTMP</strong> — think of it as the "delivery truck" that carries the compressed video from the studio to our servers. If the studio's internet is unreliable, we use <strong>SRT</strong> instead, which is the same idea but with a built-in system for recovering lost data.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">3️⃣</div>
+        <span class="card-title">Step 3 — Receive it (Ingest server)</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>What it is:</strong> the "front door" server that receives the RTMP feed from every studio/table. It checks a secret key to confirm the stream is genuinely from our studio, not an imposter.</li>
+          <li><strong>Why we need it separate:</strong> it's the single point where every camera feed lands before anything else happens to it — makes security and monitoring simpler.</li>
+          <li><strong>Compliance hook:</strong> this is also where we can stamp a timestamp/watermark onto the video for gaming regulators who require an audit trail.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">4️⃣</div>
+        <span class="card-title">Step 4 — Make it fit every device (Transcoding)</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>The problem:</strong> one viewer is on fast office wifi, another is on a train with patchy 4G. Sending everyone the exact same single video file means either the office viewer gets a blurry stream, or the train viewer's video keeps freezing.</li>
+          <li><strong>The solution — transcoding:</strong> a server-side tool (<strong>FFmpeg</strong>, or AWS's managed <strong>MediaConvert</strong>) takes the one incoming video and automatically creates several copies at different quality levels — e.g. crisp 1080p, a medium 720p, and a lower 480p — all at once.</li>
+          <li><strong>Adaptive playback (ABR):</strong> each viewer's player silently picks whichever quality level matches their current connection speed, and switches on the fly if their connection changes — this is why the video rarely just "freezes," it quietly drops quality instead.</li>
+          <li><strong>Packaging (HLS):</strong> the video is also chopped into small few-second chunks and listed in a playlist file. This chunking format is called <strong>HLS</strong> — it's the industry-standard "packaging" that makes adaptive quality-switching possible.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">5️⃣</div>
+        <span class="card-title">Step 5 — Deliver it worldwide (CDN)</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>The problem:</strong> if every viewer downloaded video straight from our one server, that server (and our data-center's internet pipe) would collapse under thousands of simultaneous viewers.</li>
+          <li><strong>The solution — a CDN:</strong> a Content Delivery Network is a global network of servers (we use <strong>CloudFront</strong>) that keeps copies of the video chunks cached close to each viewer — someone in Tokyo pulls video from a nearby Tokyo server, not from wherever our studio physically is.</li>
+          <li><strong>Bonus:</strong> the CDN is also where we enforce who's allowed to watch — signed, time-limited links so only entitled, geo-permitted viewers can access a licensed gaming feed.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">6️⃣</div>
+        <span class="card-title">Step 6 — Play it & keep the game in sync</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>The player:</strong> a small piece of software running in the browser (<strong>hls.js</strong>) reads the playlist from Step 4, downloads chunks from the CDN, and feeds them to the on-screen video player — constantly re-checking connection speed to pick the right quality.</li>
+          <li><strong>The critical design decision:</strong> the video itself is <em>only a picture</em> — it is never used to decide who won a bet. A completely separate, instant connection called a <strong>WebSocket</strong> carries the actual game events (bet opened, bet closed, result) directly from the game server to every player's screen.</li>
+          <li><strong>Why split them:</strong> video always arrives a few seconds "behind" live because of all the steps above. If we used the video itself to trigger game outcomes, that delay could be exploited or could look unfair. Keeping game logic on its own fast, authoritative channel — and treating video purely as a visual — is what makes the whole system fair and auditable.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚖️</div>
+        <span class="card-title">One trade-off worth knowing: speed vs scale</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>HLS</strong> (what we use for the main video, described above) is a few seconds delayed but is cheap and easy to scale to huge audiences, because a CDN can cache and reuse the same video chunks for everyone.</li>
+          <li><strong>WebRTC</strong> is a different technology that gets video down to almost zero delay, but each viewer needs their own dedicated connection — far more expensive to run at scale. We reserve it for the rare cases where instant interaction genuinely matters (e.g. a live game-show moment where a host reacts to a player in real time).</li>
+          <li><strong>The bottom line:</strong> for a normal live table/game feed watched by a large audience, a few seconds of delay is an acceptable trade for reliability and cost — so HLS is the default, and WebRTC is the exception.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Overall architecture (technical detail)</button>
+  <div class="cards-grid">
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🗺️</div>
+        <span class="card-title">The pipeline, end to end</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>On Cometa Gaming's live studios, video moved through five stages. Same shape works for any live-streamed game/casino product:</p>
+        <ul>
+          <li><strong>Capture</strong> — camera/table feed (SDI or NDI) into a capture card on the studio PC/encoder box</li>
+          <li><strong>Encode + ingest</strong> — hardware/software encoder pushes <strong>RTMP</strong> (or SRT for unreliable links) to an ingest server</li>
+          <li><strong>Transcode/package</strong> — ingest server transcodes to multiple bitrates and packages as <strong>HLS</strong> (or LL-HLS/DASH) segments</li>
+          <li><strong>Distribute</strong> — segments pushed to origin storage, fronted by a <strong>CDN</strong> for edge delivery to viewers worldwide</li>
+          <li><strong>Play</strong> — frontend player (hls.js / native HLS / WebRTC client) pulls stream, syncs with game-state overlay rendered via WebSocket events</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="arch">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚖️</div>
+        <span class="card-title">Protocol choice — latency vs reach</span>
+        <span class="tag tag-core">Architecture</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>HLS/DASH</strong> — 6-15s latency (LL-HLS gets to ~2-5s). Cheap to scale via CDN, works everywhere, best for large audiences watching a live table/game feed</li>
+          <li><strong>WebRTC</strong> — sub-second latency, but expensive to scale (needs SFU infra, per-viewer connections). Used only where dealer/player interaction timing matters (e.g. live game-show button presses, agent-assisted tables)</li>
+          <li>Cometa Gaming approach: <strong>LL-HLS for the video feed</strong> (viewers don't need <1s), <strong>WebSocket for game state</strong> (bets, results, RNG outcomes) delivered separately and synced client-side — decouples "what you see" from "what's authoritative"</li>
+          <li>Never trust video frame timing for game logic — always drive outcomes from the WebSocket/game-state channel, video is presentation only</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- INGEST -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Capture & ingest</button>
+  <div class="cards-grid">
+
+    <div class="card open" data-tag="ingest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🎥</div>
+        <span class="card-title">Studio encoder</span>
+        <span class="tag tag-buffers">Ingest</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Hardware encoders (AJA, Blackmagic, or dedicated appliances) or software (<strong>OBS</strong>, FFmpeg with NVENC) turn camera/table SDI feed into H.264/H.265</li>
+          <li>Encode at studio: 1080p60 primary, encoder pushes single high-bitrate RTMP/SRT stream — downscaling to multiple renditions happens server-side, not at the camera</li>
+          <li><strong>SRT</strong> over RTMP when the studio's uplink is unreliable — has built-in packet-loss recovery and encryption, RTMP does not</li>
+          <li>Redundant encoders/uplinks for 24/7 live casino floors — single point of failure on the studio side takes the whole table offline</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ingest">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📡</div>
+        <span class="card-title">Ingest server</span>
+        <span class="tag tag-buffers">Ingest</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Nginx-RTMP module</strong> or <strong>SRS (Simple Realtime Server)</strong> to accept the incoming RTMP/SRT push and authenticate the stream key</li>
+          <li>On AWS: <strong>MediaLive</strong> as managed ingest+transcode, or self-hosted nginx-rtmp/SRS on EC2 for more control and lower cost at scale</li>
+          <li>Auth stream keys per studio/table so a leaked key can't hijack the channel — rotate keys, log ingest IPs</li>
+          <li>Ingest server is where you'd hook frame-level watermarking/timestamp burn-in for compliance/audit trails (gaming regulators often require this)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BACKEND -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Backend — transcode, package, distribute</button>
+  <div class="cards-grid">
+
+    <div class="card open" data-tag="backend">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔄</div>
+        <span class="card-title">Transcoding to multiple renditions</span>
+        <span class="tag tag-shaders">Backend</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>FFmpeg</strong> (self-hosted) or <strong>AWS MediaLive/MediaConvert</strong> (managed) transcode the single studio feed into an ABR ladder — e.g. 1080p/720p/480p/360p, each with matched audio</li>
+          <li>ABR (adaptive bitrate) lets the player switch renditions on the fly as viewer bandwidth changes — no buffering wall on mobile</li>
+          <li>Keyframe interval matched to segment duration (e.g. 2s GOP for 2s HLS segments) — mismatched GOPs break clean segment boundaries</li>
+          <li>Package output as <strong>HLS</strong> (.m3u8 + .ts/.fmp4 segments) via <strong>MediaPackage</strong> or FFmpeg's HLS muxer; DASH alongside if supporting smart TVs/some Android players</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="backend">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🌍</div>
+        <span class="card-title">Origin & CDN distribution</span>
+        <span class="tag tag-shaders">Backend</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Segments land in an origin store (<strong>S3</strong>) fronted by <strong>CloudFront</strong> (or Cloudflare/Akamai/Fastly) — CDN caches segments at edge, viewers never hit origin directly at scale</li>
+          <li>Short TTL on the manifest (.m3u8, ~1-2s) so players pick up new segments fast; long TTL on immutable .ts/.fmp4 segment files</li>
+          <li>Signed URLs / tokenized manifests to gate access — critical for licensed gaming content where geo-restriction and entitlement checks are regulatory requirements</li>
+          <li>Multi-CDN failover for tier-1 live tables — CDN outage during a live casino session is a real-money incident, not just a bad UX</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="backend">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🎮</div>
+        <span class="card-title">Syncing game state with video</span>
+        <span class="tag tag-shaders">Backend</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Game engine (bet windows, RNG/dealer results) runs independently, broadcasting state over <strong>WebSocket</strong> to every connected client — this is the source of truth, not the video</li>
+          <li>Server timestamps each game event; frontend reconciles against the video's own latency (measured via HLS program-date-time tags) to know roughly how far "behind live" the viewer is</li>
+          <li>UI overlays (bet timer, results) driven by the WebSocket channel and rendered in DOM/canvas on top of the &lt;video&gt; element — never derived from decoding video frames</li>
+          <li>For regulated markets, log server-side event timestamps + video segment IDs together for audit replay ("what did the player see when they placed this bet")</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FRONTEND -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Frontend playback</button>
+  <div class="cards-grid">
+
+    <div class="card open" data-tag="frontend">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">▶️</div>
+        <span class="card-title">Player: hls.js on a &lt;video&gt; element</span>
+        <span class="tag tag-textures">Frontend</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Safari plays HLS natively; everywhere else needs a JS player attaching to Media Source Extensions:</p>
+        <pre><code>import Hls from 'hls.js';
+
+const video = document.getElementById('stream');
+const src = 'https://cdn.example.com/table1/master.m3u8';
+
+if (Hls.isSupported()) {
+  const hls = new Hls({ lowLatencyMode: true, backBufferLength: 30 });
+  hls.loadSource(src);
+  hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+} else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+  video.src = src; // native Safari/iOS HLS
+  video.addEventListener('loadedmetadata', () => video.play());
+}</code></pre>
+        <p>For sub-second use cases (live game-show interaction), swap in a WebRTC client (e.g. against an SFU like mediasoup/Janus) instead of hls.js.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="frontend">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📶</div>
+        <span class="card-title">Handling rebuffer, latency drift, reconnect</span>
+        <span class="tag tag-textures">Frontend</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Listen to <code>Hls.Events.ERROR</code> — network errors call <code>hls.startLoad()</code> to retry, media errors call <code>hls.recoverMediaError()</code>, fatal errors tear down and re-attach</li>
+          <li>If the viewer drifts too far behind live (buffer grows), seek forward to <code>video.duration - liveSyncDuration</code> to snap back near real-time — important when a bet window is closing</li>
+          <li>Show a "reconnecting" overlay driven by <code>Hls.Events.BUFFER_STALLED</code> rather than letting the video element silently freeze — players need to know the feed dropped, not the game</li>
+          <li>Disable/grey out bet actions in the UI while the stream is stalled or catastrophically behind live, even though the WebSocket game state kept running</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="frontend">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🖼️</div>
+        <span class="card-title">Overlay UI on top of video</span>
+        <span class="tag tag-textures">Frontend</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Absolutely-positioned DOM/canvas layer over the <code>&lt;video&gt;</code> for bet timers, card/result reveals, chat — driven entirely by WebSocket events, independent of video decode</li>
+          <li>Keep overlay animation timing on its own clock (server-synced via periodic ping/pong), not tied to <code>video.currentTime</code> — video latency varies per viewer, game state must not</li>
+          <li>Responsive layout: video keeps aspect ratio (object-fit: contain in a fixed-ratio container), overlay scales with container size via relative units, not pixels tied to source resolution</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCALING -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Scaling & reliability</button>
+  <div class="cards-grid">
+
+    <div class="card open" data-tag="scaling">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📈</div>
+        <span class="card-title">Scaling to thousands of concurrent viewers</span>
+        <span class="tag tag-state">Scaling</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>HLS scales trivially — CDN edge serves cached segments, origin load stays flat regardless of viewer count. This is why HLS beats WebRTC for large live audiences</li>
+          <li>WebSocket game-state fanout is the actual bottleneck at scale — use a pub/sub layer (Redis pub/sub, or a managed service) so game servers publish once and edge WS gateways fan out to viewers</li>
+          <li>Autoscale transcode workers per active table/studio, not per viewer — transcode cost is proportional to source streams, not audience size</li>
+          <li>Load-test with synthetic HLS clients hitting the CDN, not just the origin — origin rarely breaks first, CDN cache-miss storms do</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="scaling">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🛡️</div>
+        <span class="card-title">Failover & monitoring</span>
+        <span class="tag tag-state">Scaling</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Health-check ingest per studio (RTMP connection alive, bitrate within expected range) — alert on drop within seconds, not minutes, for live-money tables</li>
+          <li>Standby encoder + auto-failover ingest endpoint per studio so a dropped RTMP connection reconnects to a hot spare without visible downtime</li>
+          <li>Synthetic playback monitoring — bots that pull the actual HLS manifest from multiple regions and alert if segments stop advancing or 4xx/5xx spike</li>
+          <li>Track real client-side metrics (rebuffer ratio, startup time, error rate) via a lightweight beacon from the player — CDN/origin metrics alone miss player-side failures</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- REAL-WORLD -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Real-world: Cometa Gaming setup</button>
+  <div class="cards-grid">
+
+    <div class="card open" data-tag="realworld">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🏢</div>
+        <span class="card-title">How it actually shipped</span>
+        <span class="tag tag-perf">Real-world</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Studio side: capture card + hardware encoder → RTMP to nginx-rtmp ingest cluster, one stream key per table</li>
+          <li>Transcode: FFmpeg workers (containerized, autoscaled) produced the ABR ladder and pushed HLS segments to S3</li>
+          <li>Delivery: CloudFront CDN in front of S3, short manifest TTL, tokenized playlist URLs tied to session/entitlement</li>
+          <li>Playback: React app, hls.js player component, WebSocket client for game state — overlay UI as a sibling layer synced to server clock, not video clock</li>
+          <li>Biggest lesson: treat video as a rendering concern only — every decision that mattered for fairness/compliance (bet cutoff, result reveal) had to be driven by the authoritative WebSocket/game-server timeline, never by anything derived from the video stream itself</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
 <script>
 // Toggle single card
 function toggle(header) {
@@ -1277,6 +1728,14 @@ function wireToggleAll(tabId, btnId) {
 }
 wireToggleAll('tab-webgl', 'toggleAllWebgl');
 wireToggleAll('tab-threejs', 'toggleAllThreejs');
+wireToggleAll('tab-streaming', 'toggleAllStreaming');
+
+// Mermaid diagram
+mermaid.initialize({
+  startOnLoad: true,
+  theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default',
+  securityLevel: 'loose'
+});
 
 // Filter
 function filterAll(tab) {

@@ -349,6 +349,8 @@
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-eval" onclick="switchTab('eval')">Model Eval</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-automation" onclick="switchTab('automation')">AI Automation</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-realexamples" onclick="switchTab('realexamples')">Real Examples</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-diffusion" onclick="switchTab('diffusion')">Diffusion Models</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-harness" onclick="switchTab('harness')">Harness Engineering</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -3641,6 +3643,345 @@ ws.onmessage = (e) => {
 
 </div><!-- /build-page -->
 </div><!-- /tab-realexamples -->
+
+<!-- ============ DIFFUSION MODELS TAB ============ -->
+<div id="tab-diffusion" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>Diffusion Models</strong> — generative models that create data (images, audio, video) by learning to reverse a noise process. Backbone of Stable Diffusion, Midjourney, DALL-E 3, Sora.
+  </div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">What is a diffusion model?</div>
+        <div class="step-subtitle">Learn to denoise, then generate by denoising from pure noise</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Training: take a real image, add random Gaussian noise in small steps until it's pure static (<strong>forward process</strong>). Train a neural net to predict and remove that noise, one step at a time (<strong>reverse process</strong>).</p>
+      <ul>
+        <li><strong>Forward process:</strong> fixed, no learning — just progressively corrupts data with noise over T steps</li>
+        <li><strong>Reverse process:</strong> a neural net (usually a U-Net or Transformer) learns to predict the noise added at each step</li>
+        <li><strong>Generation:</strong> start from pure random noise, run the learned denoiser T times, end up with a realistic sample</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div>Think of it like un-sculpting: the model was trained watching noise get added to statues; at generation time it reverses that, carving a statue out of a noise block.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">What is it for?</div>
+        <div class="step-subtitle">Where diffusion beats GANs and autoregressive models</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Image generation:</strong> Stable Diffusion, DALL-E 3, Midjourney, Imagen</li>
+        <li><strong>Video generation:</strong> Sora, Runway Gen-3, Stable Video Diffusion</li>
+        <li><strong>Audio/music:</strong> AudioLDM, Riffusion</li>
+        <li><strong>Inpainting/editing:</strong> fill masked regions, remove objects, extend images</li>
+        <li><strong>Molecule/protein design:</strong> AlphaFold-adjacent diffusion for 3D structures</li>
+        <li>vs <strong>GANs:</strong> more stable training, no mode collapse, higher diversity — but slower to sample</li>
+        <li>vs <strong>autoregressive (pixel-by-pixel):</strong> parallel denoising is far faster than token-by-token pixel generation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">How to use one — steps</div>
+        <div class="step-subtitle">Text-to-image with Stable Diffusion (via API or local)</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li><strong>Pick a checkpoint:</strong> SD 1.5/XL, Flux, or a hosted API (Replicate, Stability API, OpenAI Images)</li>
+        <li><strong>Write the prompt:</strong> subject + style + composition + lighting; add a negative prompt to exclude artifacts</li>
+        <li><strong>Set steps:</strong> 20–50 denoising steps — more = higher quality, diminishing returns past ~40</li>
+        <li><strong>Set guidance scale (CFG):</strong> 5–12 — how strongly it follows the prompt vs. free generation</li>
+        <li><strong>Pick a sampler:</strong> Euler a, DPM++ 2M, DDIM — trade off speed vs. fidelity</li>
+        <li><strong>Generate</strong> and iterate — same seed + tweaked prompt for controlled variation</li>
+      </ol>
+      <pre>// Python — Stability API example
+import requests
+
+response = requests.post(
+    "https://api.stability.ai/v2beta/stable-image/generate/sd3",
+    headers={"authorization": f"Bearer {API_KEY}"},
+    files={"none": ""},
+    data={
+        "prompt": "a lighthouse on a cliff at sunset, cinematic lighting",
+        "negative_prompt": "blurry, low quality, watermark",
+        "cfg_scale": 7,
+        "steps": 30,
+        "seed": 42,
+    },
+)
+with open("out.png", "wb") as f:
+    f.write(response.content)</pre>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Key techniques</div>
+        <div class="step-subtitle">What makes modern diffusion fast and controllable</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Latent diffusion:</strong> denoise in a compressed latent space (VAE), not raw pixels — Stable Diffusion's core trick, ~10x cheaper</li>
+        <li><strong>Classifier-free guidance (CFG):</strong> blend conditional and unconditional predictions to push generation toward the prompt</li>
+        <li><strong>ControlNet:</strong> condition generation on pose, edges, depth maps — precise structural control</li>
+        <li><strong>LoRA fine-tuning:</strong> lightweight adapter to teach a style/character without retraining the full model</li>
+        <li><strong>Distillation (LCM, Turbo):</strong> collapse 30+ steps into 1–4 steps for near-instant generation</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Questions about diffusion models</div>
+        <div class="step-subtitle">Common interview / conceptual questions</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="qa-grid">
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">Why is sampling slow, and how do people speed it up?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Naive sampling runs the denoiser sequentially for hundreds of steps — each step depends on the last. Fixes: fewer steps with better samplers (DPM++, DDIM), latent-space diffusion, and distillation (LCM/Turbo/consistency models) that collapse the process to 1–4 steps.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">What's the difference between DDPM and DDIM?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>DDPM (original) is stochastic and needs many steps. DDIM reformulates sampling as a deterministic (or partially stochastic) process, allowing far fewer steps with similar quality — the standard choice today.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How does text conditioning work?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>A text encoder (CLIP, T5) turns the prompt into embeddings, which are injected into the U-Net/Transformer via cross-attention at every denoising step, steering what noise gets predicted/removed.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">Diffusion vs GAN — when would you still pick a GAN?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>GANs sample in a single forward pass (much faster at inference) and can still win for real-time or highly constrained domains. Diffusion wins almost everywhere else on quality/diversity/training stability.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-diffusion -->
+
+<!-- ============ HARNESS ENGINEERING TAB ============ -->
+<div id="tab-harness" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>Harness Engineering</strong> — designing the scaffolding (tools, context, loop control, guardrails) around an LLM so it can act reliably as an agent. The "harness" is everything that isn't the model itself: tool definitions, memory, permissions, retry logic, eval loops.
+  </div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">What is a harness?</div>
+        <div class="step-subtitle">The scaffolding that turns a raw LLM into a working agent</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>A harness is the surrounding system code that manages the agent loop: what context the model sees, what tools it can call, how results feed back in, and when to stop. The model alone just predicts tokens — the harness is what makes it act safely and repeatably.</p>
+      <ul>
+        <li><strong>Context assembly:</strong> what goes into the prompt each turn (system prompt, history, retrieved docs, tool results)</li>
+        <li><strong>Tool layer:</strong> function/tool definitions, execution, sandboxing, result formatting</li>
+        <li><strong>Loop control:</strong> deciding when the agent is done, hit a limit, or needs to ask for help</li>
+        <li><strong>Guardrails:</strong> permission checks, input/output validation, rate limits</li>
+        <li>Examples: Claude Code, Cursor, Devin, OpenAI's Codex CLI — same underlying model, very different harnesses, very different results</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div>Two agents on the identical model can perform wildly differently — most of the gap is harness quality, not model quality.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">What is it for?</div>
+        <div class="step-subtitle">Why you can't just call the API in a loop</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Reliability:</strong> raw models hallucinate tool args, forget instructions, loop forever without limits</li>
+        <li><strong>Safety:</strong> gating destructive actions (delete, push, spend money) behind confirmation or policy</li>
+        <li><strong>Cost/latency control:</strong> trimming context, caching, choosing when to call a big vs. small model</li>
+        <li><strong>Observability:</strong> logging every tool call/response so failures are debuggable</li>
+        <li><strong>Consistency:</strong> the same harness gives predictable behavior across many tasks, not one-off prompt luck</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">How to build one — steps</div>
+        <div class="step-subtitle">Minimal agent harness from scratch</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ol>
+        <li><strong>Define tools:</strong> name, description, JSON schema for args — the model only knows what you describe</li>
+        <li><strong>Build the loop:</strong> send messages → model responds with text or tool_use → execute tool → append result → repeat</li>
+        <li><strong>Set a stop condition:</strong> max turns, max tokens, or the model emitting a "done" signal</li>
+        <li><strong>Add guardrails:</strong> permission prompts for risky tools, input validation before execution</li>
+        <li><strong>Manage context:</strong> summarize/trim history as it grows past the context window</li>
+        <li><strong>Log everything:</strong> every request/response pair, for debugging and eval</li>
+      </ol>
+      <pre>// Minimal agent loop (pseudocode, Anthropic-style tool use)
+let messages = [{ role: "user", content: userTask }];
+
+for (let turn = 0; turn < MAX_TURNS; turn++) {
+  const response = await client.messages.create({
+    model: "claude-sonnet-5",
+    messages,
+    tools: [readFileTool, writeFileTool, bashTool],
+  });
+
+  messages.push({ role: "assistant", content: response.content });
+
+  const toolUse = response.content.find(b => b.type === "tool_use");
+  if (!toolUse) break; // model is done, no more tool calls
+
+  const result = await executeTool(toolUse.name, toolUse.input); // + permission check
+  messages.push({
+    role: "user",
+    content: [{ type: "tool_result", tool_use_id: toolUse.id, content: result }],
+  });
+}</pre>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Key design decisions</div>
+        <div class="step-subtitle">Where harness quality actually comes from</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="decision-table">
+        <thead><tr><th>Decision</th><th>Options</th><th>Trade-off</th></tr></thead>
+        <tbody>
+          <tr><td>Context management</td><td>Full history vs. summarized vs. RAG-fetched</td><td>Fidelity vs. cost/latency</td></tr>
+          <tr><td>Tool granularity</td><td>Few broad tools vs. many narrow ones</td><td>Flexibility vs. model confusion</td></tr>
+          <tr><td>Permission model</td><td>Ask every time vs. allowlist vs. autonomous</td><td>Safety vs. speed</td></tr>
+          <tr><td>Stop condition</td><td>Fixed turns vs. model self-reports done</td><td>Predictability vs. natural completion</td></tr>
+          <tr><td>Sandboxing</td><td>Full VM vs. container vs. none</td><td>Safety vs. setup cost</td></tr>
+          <tr><td>Sub-agents</td><td>Single loop vs. spawn parallel workers</td><td>Simplicity vs. throughput</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>Never let an agent execute destructive/irreversible actions (rm -rf, force push, DB drops) without an explicit confirmation gate — the harness, not the model, is your last line of defense.</div></div>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Questions about harness engineering</div>
+        <div class="step-subtitle">Common interview / conceptual questions</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="qa-grid">
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">What's the difference between a harness and a framework like LangChain?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>A framework gives you building blocks (chains, retrievers, agents). A harness is the specific assembled system running in production — the concrete choices about context, tools, limits, and guardrails for one product. You can build a harness with or without a framework.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How do you prevent infinite tool-call loops?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Hard cap on turns (recursionLimit/max_turns), detect repeated identical tool calls, and give the model a clear "done" signal path (a finish/complete tool) so it isn't guessing when to stop.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">Why does tool description quality matter so much?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>The model picks and fills tool calls purely from the name/description/schema you give it — no access to your source code. Vague descriptions cause wrong tool choice or malformed args; treat tool docs like a public API.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How do you evaluate a harness, not just a model?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Run task-based end-to-end evals (did it complete the real task, how many turns, did it need human intervention) rather than just model benchmarks — harness quality shows up in success rate and turn efficiency on real tasks, not in raw model scores.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-harness -->
 
 <script>
   function switchTab(id) {

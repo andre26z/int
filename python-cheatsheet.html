@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Python Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fbf3e1;
+    --accent-amber-text: #7a5208;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; border-radius: var(--radius); }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title { font-size: 0.85rem; font-weight: 500; flex: 1; line-height: 1.35; color: var(--text); }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-llm     { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-rag     { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-vector  { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-agents  { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-mcp     { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-prod    { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+
+  .chevron { font-size: 0.75rem; color: var(--text-faint); transition: transform 0.2s; flex-shrink: 0; }
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body { display: none; padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
+  .card.open .card-body { display: block; }
+
+  .card-body p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; margin-top: 0.75rem; }
+  .card-body ul { margin-top: 0.75rem; padding-left: 1rem; display: flex; flex-direction: column; gap: 5px; }
+  .card-body li { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; }
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #2e2e2c;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #f0f0ee;
+  }
+
+  .card-body pre {
+    margin-top: 0.75rem;
+    background: #f0f0ee;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .card-body pre code { background: none; padding: 0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #43330b;
+      --accent-amber-text: #e8c069;
+    }
+    .card-body code, .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .qa-grid { display: flex; flex-direction: column; gap: 6px; }
+  .q-num { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; width: 24px; }
+  .qa-page { max-width: 900px; margin: 0 auto; }
+  .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* search + keyword chips */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .qa-page .search-wrap, .qa-page-filters { max-width: 900px; }
+  .search-input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qa-page .chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+
+  /* Build Guide tab */
+  .build-page { max-width: 960px; margin: 0 auto; }
+  .build-intro { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+
+  .step-block { margin-bottom: 2.25rem; }
+  .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--text); color: var(--surface); font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .step-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  .step-body { padding-left: 44px; }
+  .step-body p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 0.75rem; }
+  .step-body ul { padding-left: 1.1rem; display: flex; flex-direction: column; gap: 5px; margin-bottom: 0.75rem; }
+  .step-body li { font-size: 0.83rem; color: var(--text-muted); line-height: 1.65; }
+  .step-body strong { font-weight: 600; color: var(--text); }
+  .step-body code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.77rem; background: #f0f0ee; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  @media (prefers-color-scheme: dark) { .step-body code { background: #2a2a28; } }
+
+  .step-connector { display: flex; align-items: center; padding-left: 15px; margin-bottom: 0.5rem; color: var(--text-faint); font-size: 1.1rem; user-select: none; }
+
+  /* Architecture diagram */
+  .arch-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; overflow-x: auto; }
+  .arch-diagram-title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 1.25rem; }
+
+  .arch-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .arch-arrow { font-size: 0.9rem; color: var(--text-faint); flex-shrink: 0; }
+  .arch-arrow-down { text-align: center; color: var(--text-faint); font-size: 0.9rem; margin: 4px 0; }
+
+  .arch-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0.55rem 1rem; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg);
+    font-size: 0.78rem; font-weight: 500; color: var(--text);
+    text-align: center; line-height: 1.3; min-width: 90px;
+    gap: 3px;
+  }
+  .arch-box .box-icon { font-size: 1rem; }
+  .arch-box .box-label { font-size: 0.72rem; }
+  .arch-box .box-sub { font-size: 0.65rem; color: var(--text-faint); font-weight: 400; }
+
+  .arch-box.purple { background: var(--accent-purple-bg); border-color: #c5c2f5; color: var(--accent-purple-text); }
+  .arch-box.teal   { background: var(--accent-teal-bg);   border-color: #a0d9c8; color: var(--accent-teal-text); }
+  .arch-box.coral  { background: var(--accent-coral-bg);  border-color: #f5c0ac; color: var(--accent-coral-text); }
+  .arch-box.blue   { background: var(--accent-blue-bg);   border-color: #aac9ed; color: var(--accent-blue-text); }
+  .arch-box.pink   { background: var(--accent-pink-bg);   border-color: #e8a8bf; color: var(--accent-pink-text); }
+  .arch-box.amber  { background: var(--accent-amber-bg);  border-color: #e8c87a; color: var(--accent-amber-text); }
+  .arch-box.green  { background: #e6f4ea; border-color: #a8d5b5; color: #1a5c2e; }
+
+  .arch-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .arch-group-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); }
+  .arch-cols { display: flex; gap: 8px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+
+  .layer-diagram { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem; }
+  .layer { padding: 0.7rem 1.2rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .layer:last-child { border-bottom: none; }
+  .layer-icon { font-size: 1rem; flex-shrink: 0; }
+  .layer-name { font-size: 0.82rem; font-weight: 600; color: var(--text); min-width: 160px; }
+  .layer-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+  .layer-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .layer-tool { font-size: 0.67rem; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); white-space: nowrap; }
+
+  .tip-box { padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.75rem; display: flex; gap: 8px; }
+  .tip-box.info  { background: var(--accent-blue-bg); color: var(--accent-blue-text); border: 1px solid #aac9ed; }
+  .tip-box.warn  { background: var(--accent-amber-bg); color: var(--accent-amber-text); border: 1px solid #e8c87a; }
+  .tip-box.good  { background: var(--accent-teal-bg); color: var(--accent-teal-text); border: 1px solid #a0d9c8; }
+  .tip-box-icon  { flex-shrink: 0; }
+  .tip-box strong { font-weight: 600; }
+
+  .decision-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 0.75rem; }
+  .decision-table th { text-align: left; padding: 6px 10px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); border-bottom: 1px solid var(--border); }
+  .decision-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; line-height: 1.5; }
+  .decision-table tr:last-child td { border-bottom: none; }
+  .decision-table td strong { color: var(--text); }
+
+  .build-divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Python cheatsheet</h1>
+    <p>Syntax, data structures, OOP, concurrency &amp; the standard library — for interviews and real projects</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-build" onclick="switchTab('build')">Build Guide</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-realexamples" onclick="switchTab('realexamples')">Real Examples</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-pythonai" onclick="switchTab('pythonai')">Python &amp; AI</button>
+</nav>
+
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+<div class="filters">
+  <button class="btn" id="toggleAll">Collapse all</button>
+  <button class="btn active" onclick="filterAll()">All</button>
+  <button class="btn" onclick="filterBy('syntax')">Core syntax</button>
+  <button class="btn" onclick="filterBy('data')">Data structures</button>
+  <button class="btn" onclick="filterBy('oop')">Functions &amp; OOP</button>
+  <button class="btn" onclick="filterBy('errors')">Errors &amp; iterators</button>
+  <button class="btn" onclick="filterBy('stdlib')">Standard library</button>
+  <button class="btn" onclick="filterBy('async')">Concurrency &amp; async</button>
+  <button class="btn" onclick="filterBy('typing')">Typing &amp; tooling</button>
+</div>
+
+<div class="search-wrap">
+  <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search keywords — GIL, decorator, generator, comprehension…" oninput="searchPanel('tab-cheatsheet', this.value)">
+</div>
+<div class="chips">
+  <span class="chips-label">Quick:</span>
+  <button class="chip" title="GIL = Global Interpreter Lock. Only one thread runs Python bytecode at a time in CPython, so threads don't give CPU parallelism for pure-Python work." onclick="chipSearch('tab-cheatsheet','gil',this)">GIL</button>
+  <button class="chip" title="Decorator = a function that wraps another function to add behavior (logging, timing, caching) without changing its code." onclick="chipSearch('tab-cheatsheet','decorator',this)">Decorator</button>
+  <button class="chip" title="Generator = a function using yield that produces values lazily, one at a time, without holding the whole sequence in memory." onclick="chipSearch('tab-cheatsheet','generator',this)">Generator</button>
+  <button class="chip" title="Comprehension = a compact syntax to build a list/dict/set from an iterable in one expression, e.g. [x*x for x in range(10)]." onclick="chipSearch('tab-cheatsheet','comprehension',this)">Comprehension</button>
+  <button class="chip" title="Context manager = an object with __enter__/__exit__ used with 'with' to guarantee setup/cleanup (closing files, releasing locks)." onclick="chipSearch('tab-cheatsheet','context manager',this)">Context manager</button>
+  <button class="chip" title="asyncio = Python's cooperative concurrency model. One thread juggles many I/O-bound tasks via an event loop and await points." onclick="chipSearch('tab-cheatsheet','asyncio',this)">asyncio</button>
+  <button class="chip" title="Dataclass = a decorator that auto-generates __init__, __repr__, __eq__ for a class that mainly holds data." onclick="chipSearch('tab-cheatsheet','dataclass',this)">Dataclass</button>
+  <button class="chip" title="Walrus operator (:=) lets you assign a value to a variable as part of a larger expression, e.g. while (chunk := f.read(8192))." onclick="chipSearch('tab-cheatsheet','walrus',this)">Walrus operator</button>
+  <button class="chip" title="f-string = formatted string literal, f'{name} is {age}', evaluated at runtime — the modern way to format strings." onclick="chipSearch('tab-cheatsheet','f-string',this)">f-string</button>
+  <button class="chip" title="Slicing = seq[start:stop:step] extracts a sub-sequence; negative indices count from the end; step can reverse (seq[::-1])." onclick="chipSearch('tab-cheatsheet','slicing',this)">Slicing</button>
+  <button class="chip" title="Mutable vs immutable = whether an object's contents can change in place. list/dict/set are mutable; str/tuple/int/frozenset are immutable." onclick="chipSearch('tab-cheatsheet','mutable',this)">Mutable/immutable</button>
+  <button class="chip" title="MRO = Method Resolution Order, the sequence Python searches through base classes to find an attribute/method (C3 linearization)." onclick="chipSearch('tab-cheatsheet','mro',this)">MRO</button>
+  <button class="chip" title="__slots__ restricts an instance to a fixed set of attributes, skipping the per-instance __dict__ to save memory." onclick="chipSearch('tab-cheatsheet','slots',this)">__slots__</button>
+  <button class="chip" title="Duck typing = 'if it walks like a duck and quacks like a duck' — Python cares about an object's behavior/methods, not its declared type." onclick="chipSearch('tab-cheatsheet','duck typing',this)">Duck typing</button>
+  <button class="chip" title="LEGB = Local, Enclosing, Global, Built-in — the order Python resolves a name lookup." onclick="chipSearch('tab-cheatsheet','legb',this)">LEGB scope</button>
+  <button class="chip" title="Closure = an inner function that remembers variables from its enclosing scope even after that scope has finished executing." onclick="chipSearch('tab-cheatsheet','closure',this)">Closure</button>
+</div>
+
+<main class="page">
+
+  <!-- CORE SYNTAX -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core syntax</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="syntax">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🐍</div>
+        <span class="card-title">Variables, types &amp; indentation</span>
+        <span class="tag tag-llm">Syntax</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Python is dynamically typed — a name is bound to an object, not a fixed type. Blocks are defined by indentation, not braces.</p>
+        <ul>
+          <li>Everything is an object, including functions, classes, and modules</li>
+          <li><code>None</code>, <code>True</code>/<code>False</code>, arbitrary-precision <code>int</code>, <code>float</code>, <code>complex</code></li>
+          <li>Multiple assignment: <code>a, b = b, a</code> swaps without a temp variable</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="syntax">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔤</div>
+        <span class="card-title">Strings &amp; f-strings</span>
+        <span class="tag tag-llm">Syntax</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Strings are immutable sequences of Unicode code points.</p>
+        <ul>
+          <li><strong>f-strings:</strong> <code>f"{name!r} is {age:.1f}"</code> — fastest, most readable formatting</li>
+          <li>Common methods: <code>.split()</code>, <code>.join()</code>, <code>.strip()</code>, <code>.replace()</code>, <code>.format()</code>, <code>.startswith()</code></li>
+          <li><code>str.join(iterable)</code> is the idiomatic way to concatenate many strings (avoid <code>+=</code> in a loop)</li>
+        </ul>
+        <pre><code>name = "Ada"
+pi = 3.14159
+print(f"{name} loves pi≈{pi:.2f}")   # "Ada loves pi≈3.14"</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="syntax">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">✂️</div>
+        <span class="card-title">Slicing &amp; the walrus operator</span>
+        <span class="tag tag-llm">Syntax</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>seq[start:stop:step]</code> — omit any part for a default; negative indices count from the end</li>
+          <li><code>seq[::-1]</code> reverses; <code>seq[::2]</code> takes every other element</li>
+          <li><strong>Walrus <code>:=</code></strong> assigns inside an expression: <code>while (chunk := f.read(8192)):</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="syntax">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔀</div>
+        <span class="card-title">Control flow</span>
+        <span class="tag tag-llm">Syntax</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>if</code>/<code>elif</code>/<code>else</code>, <code>for</code>/<code>while</code>, <code>break</code>/<code>continue</code>, and a <code>for...else</code> that runs if no <code>break</code> occurred</li>
+          <li>Structural pattern matching: <code>match value: case 1: ... case _: ...</code> (3.10+)</li>
+          <li>Ternary: <code>x if cond else y</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DATA STRUCTURES -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data structures</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📋</div>
+        <span class="card-title">Lists, tuples &amp; sets</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>List</strong> — mutable, ordered; <code>.append</code>, <code>.extend</code>, <code>.pop</code>, <code>.sort(key=...)</code></li>
+          <li><strong>Tuple</strong> — immutable, ordered; hashable if its elements are; good for fixed records / dict keys</li>
+          <li><strong>Set</strong> — mutable, unordered, unique elements; O(1) membership; <code>&</code> / <code>|</code> / <code>-</code> for intersection/union/difference</li>
+          <li><strong>frozenset</strong> — immutable, hashable set</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗺️</div>
+        <span class="card-title">Dicts</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Hash maps of key→value. Since 3.7, insertion order is preserved as a language guarantee.</p>
+        <ul>
+          <li><code>.get(k, default)</code>, <code>.setdefault()</code>, <code>.items()</code>/<code>.keys()</code>/<code>.values()</code></li>
+          <li>Merge: <code>{**a, **b}</code> or <code>a | b</code> (3.9+)</li>
+          <li>Keys must be hashable (immutable) — lists can't be keys, tuples can</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧮</div>
+        <span class="card-title">Comprehensions</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Compact syntax to build a collection from an iterable, with optional filtering/transform.</p>
+        <pre><code>squares = [x*x for x in range(10) if x % 2 == 0]
+lookup  = {x: x*x for x in range(5)}
+uniq    = {x % 3 for x in range(10)}
+gen     = (x*x for x in range(10))   # lazy generator expression</code></pre>
+        <ul>
+          <li>List/dict/set comprehensions are eager (build the whole thing now)</li>
+          <li>Generator expressions <code>(...)</code> are lazy — use when you only iterate once</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧬</div>
+        <span class="card-title">Mutable vs immutable &amp; copying</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Immutable: <code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>, <code>frozenset</code>, <code>bool</code></li>
+          <li>Mutable: <code>list</code>, <code>dict</code>, <code>set</code>, and custom objects by default</li>
+          <li><strong>Shallow copy</strong> (<code>list(x)</code>, <code>x.copy()</code>) copies the outer container only — nested mutables are shared</li>
+          <li><strong>Deep copy</strong> (<code>copy.deepcopy(x)</code>) recursively copies everything</li>
+          <li>Never use a mutable default argument: <code>def f(x=[]):</code> reuses the same list across calls</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FUNCTIONS & OOP -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Functions &amp; OOP</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🧩</div>
+        <span class="card-title">Functions, *args &amp; **kwargs</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>def greet(name, *args, greeting="Hi", **kwargs):
+    print(greeting, name, args, kwargs)
+
+greet("Ada", 1, 2, greeting="Yo", lang="en")
+# Yo Ada (1, 2) {'lang': 'en'}</code></pre>
+        <ul>
+          <li><code>*args</code> collects extra positional args into a tuple</li>
+          <li><code>**kwargs</code> collects extra keyword args into a dict</li>
+          <li><code>def f(a, /, b, *, c):</code> — <code>/</code> marks positional-only, <code>*</code> marks keyword-only</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔒</div>
+        <span class="card-title">Closures</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A closure is an inner function that captures variables from its enclosing scope, keeping them alive after the outer function returns.</p>
+        <pre><code>def make_counter():
+    count = 0
+    def increment():
+        nonlocal count
+        count += 1
+        return count
+    return increment
+
+c = make_counter()
+c(); c()   # 1, 2</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🎀</div>
+        <span class="card-title">Decorators</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A decorator wraps a function to add behavior without modifying its source.</p>
+        <pre><code>import functools, time
+
+def timer(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = fn(*args, **kwargs)
+        print(f"{fn.__name__} took {time.perf_counter()-start:.4f}s")
+        return result
+    return wrapper
+
+@timer
+def slow():
+    time.sleep(0.1)</code></pre>
+        <ul>
+          <li><code>functools.wraps</code> preserves the wrapped function's <code>__name__</code>/docstring</li>
+          <li>Common uses: logging, timing, caching (<code>functools.lru_cache</code>), retries, access control</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🏛️</div>
+        <span class="card-title">Classes &amp; inheritance</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        raise NotImplementedError
+
+class Dog(Animal):
+    def speak(self):
+        return f"{self.name} says Woof"</code></pre>
+        <ul>
+          <li>Single inheritance is common; multiple inheritance resolved via <strong>MRO</strong> (C3 linearization)</li>
+          <li><code>super().__init__()</code> calls the next class in the MRO</li>
+          <li>Prefer composition over deep inheritance chains</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">✨</div>
+        <span class="card-title">Dunder methods</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>__init__</code> constructor, <code>__repr__</code> debug string, <code>__str__</code> user-facing string</li>
+          <li><code>__eq__</code>/<code>__hash__</code> equality &amp; hashing, <code>__lt__</code> etc for ordering</li>
+          <li><code>__len__</code>, <code>__getitem__</code>, <code>__iter__</code> make an object act like a sequence</li>
+          <li><code>__enter__</code>/<code>__exit__</code> make an object a context manager</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🧱</div>
+        <span class="card-title">Dataclasses &amp; __slots__</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>from dataclasses import dataclass
+
+@dataclass(slots=True)
+class Point:
+    x: float
+    y: float
+
+p1, p2 = Point(0, 0), Point(0, 0)
+p1 == p2   # True — auto-generated __eq__</code></pre>
+        <ul>
+          <li><code>@dataclass</code> auto-generates <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code></li>
+          <li><code>__slots__</code> fixes the attribute set and drops the per-instance <code>__dict__</code>, saving memory</li>
+          <li><code>frozen=True</code> makes instances immutable/hashable</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">⚙️</div>
+        <span class="card-title">staticmethod vs classmethod vs instance</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Instance method</strong> <code>(self, ...)</code> — operates on one instance's state</li>
+          <li><strong>@classmethod</strong> <code>(cls, ...)</code> — receives the class, common for alternate constructors</li>
+          <li><strong>@staticmethod</strong> <code>(...)</code> — no implicit first arg, just namespaced under the class</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ERRORS & ITERATORS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Error handling &amp; iterators</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="errors">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🚨</div>
+        <span class="card-title">try / except / else / finally</span>
+        <span class="tag tag-agents">Errors</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>try:
+    result = risky()
+except (ValueError, KeyError) as e:
+    handle(e)
+else:
+    use(result)   # runs only if no exception
+finally:
+    cleanup()      # always runs</code></pre>
+        <ul>
+          <li>Catch specific exceptions, not a bare <code>except:</code></li>
+          <li>Custom exceptions: <code>class MyError(Exception): pass</code></li>
+          <li><code>raise NewError("...") from original_error</code> preserves the chain</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="errors">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔁</div>
+        <span class="card-title">Iterators &amp; the iterator protocol</span>
+        <span class="tag tag-agents">Errors</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>An <strong>iterable</strong> has <code>__iter__</code>; an <strong>iterator</strong> has <code>__next__</code> and raises <code>StopIteration</code> when exhausted.</p>
+        <pre><code>class Countdown:
+    def __init__(self, n): self.n = n
+    def __iter__(self): return self
+    def __next__(self):
+        if self.n <= 0: raise StopIteration
+        self.n -= 1
+        return self.n + 1</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="errors">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">💤</div>
+        <span class="card-title">Generators &amp; yield</span>
+        <span class="tag tag-agents">Errors</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A generator function uses <code>yield</code> to produce values lazily, pausing/resuming state between calls — huge memory savings over building a full list.</p>
+        <pre><code>def fib():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+gen = fib()
+next(gen), next(gen), next(gen)   # 0, 1, 1</code></pre>
+        <ul>
+          <li><code>yield from</code> delegates to a sub-generator</li>
+          <li>Generators are single-pass — you can't restart them</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="errors">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔐</div>
+        <span class="card-title">Context managers</span>
+        <span class="tag tag-agents">Errors</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Guarantee setup/teardown runs even if an exception occurs — used with <code>with</code>.</p>
+        <pre><code>from contextlib import contextmanager
+
+@contextmanager
+def open_resource(name):
+    print(f"acquire {name}")
+    try:
+        yield name
+    finally:
+        print(f"release {name}")
+
+with open_resource("db") as r:
+    use(r)</code></pre>
+        <ul>
+          <li>Class-based: implement <code>__enter__</code>/<code>__exit__</code></li>
+          <li>Built-in examples: <code>open()</code>, <code>threading.Lock()</code>, <code>contextlib.suppress()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="errors">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📦</div>
+        <span class="card-title">Modules, packages &amp; imports</span>
+        <span class="tag tag-agents">Errors</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>A <strong>module</strong> is a <code>.py</code> file; a <strong>package</strong> is a directory with <code>__init__.py</code></li>
+          <li><code>if __name__ == "__main__":</code> guards code that should only run when executed directly</li>
+          <li>Absolute imports preferred; relative imports (<code>from . import x</code>) inside packages</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="errors">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">📁</div>
+        <span class="card-title">File I/O</span>
+        <span class="tag tag-agents">Errors</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>with open("data.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        process(line.strip())</code></pre>
+        <ul>
+          <li>Always use <code>with</code> so the file handle is closed on exit or exception</li>
+          <li>Modes: <code>"r"</code> read, <code>"w"</code> write/truncate, <code>"a"</code> append, <code>"rb"</code>/<code>"wb"</code> binary</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STANDARD LIBRARY -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Standard library</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="stdlib">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧰</div>
+        <span class="card-title">collections</span>
+        <span class="tag tag-mcp">Stdlib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>Counter</code> — counts hashable items, <code>.most_common(n)</code></li>
+          <li><code>defaultdict(list)</code> — auto-creates missing keys with a default factory</li>
+          <li><code>deque</code> — O(1) appends/pops from both ends; great for queues/sliding windows</li>
+          <li><code>namedtuple</code> — lightweight immutable record type, predates dataclasses</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="stdlib">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔗</div>
+        <span class="card-title">itertools &amp; functools</span>
+        <span class="tag tag-mcp">Stdlib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>itertools.chain</code>, <code>product</code>, <code>groupby</code>, <code>combinations</code>, <code>islice</code> — lazy iterator building blocks</li>
+          <li><code>functools.lru_cache(maxsize=...)</code> — memoize a pure function's results</li>
+          <li><code>functools.reduce(fn, iterable, init)</code> — fold an iterable to a single value</li>
+          <li><code>functools.partial(fn, arg)</code> — pre-bind some arguments</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="stdlib">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📂</div>
+        <span class="card-title">pathlib &amp; datetime</span>
+        <span class="tag tag-mcp">Stdlib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>from pathlib import Path
+p = Path("data") / "input.csv"
+p.exists(), p.suffix, p.read_text()</code></pre>
+        <ul>
+          <li><code>pathlib.Path</code> is the modern, cross-platform replacement for <code>os.path</code> string joins</li>
+          <li><code>datetime.now()</code>, <code>timedelta</code> for arithmetic, always prefer timezone-aware datetimes (<code>zoneinfo</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="stdlib">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔎</div>
+        <span class="card-title">re &amp; json</span>
+        <span class="tag tag-mcp">Stdlib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>import re, json
+m = re.search(r"(\d+)-(\d+)", "12-34")
+m.groups()   # ('12', '34')
+
+json.dumps({"a": 1})
+json.loads('{"a": 1}')</code></pre>
+        <ul>
+          <li>Compile regex once with <code>re.compile(pattern)</code> if reused often</li>
+          <li><code>json</code> round-trips dicts/lists/str/int/float/bool/None only — datetimes need custom encoders</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONCURRENCY -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Concurrency &amp; async</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🔒</div>
+        <span class="card-title">The GIL</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>CPython's <strong>Global Interpreter Lock</strong> allows only one thread to execute Python bytecode at a time.</p>
+        <ul>
+          <li>Threads still help with <strong>I/O-bound</strong> work — the GIL releases during I/O waits</li>
+          <li>Threads don't help <strong>CPU-bound</strong> work — use <code>multiprocessing</code> instead</li>
+          <li>Python 3.13+ has an experimental free-threaded (no-GIL) build</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🧵</div>
+        <span class="card-title">threading vs multiprocessing vs asyncio</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>threading:</strong> shared memory, lightweight, good for I/O-bound (network, disk) — limited by the GIL for CPU work</li>
+          <li><strong>multiprocessing:</strong> separate processes + separate GILs — true CPU parallelism, higher memory/IPC overhead</li>
+          <li><strong>asyncio:</strong> single thread, cooperative event loop — best for massive numbers of I/O-bound tasks with low overhead</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">⏳</div>
+        <span class="card-title">asyncio basics</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>import asyncio
+
+async def fetch(i):
+    await asyncio.sleep(1)
+    return i * 2
+
+async def main():
+    results = await asyncio.gather(*(fetch(i) for i in range(5)))
+    print(results)
+
+asyncio.run(main())</code></pre>
+        <ul>
+          <li><code>async def</code> defines a coroutine; <code>await</code> suspends until the awaited thing completes</li>
+          <li><code>asyncio.gather</code> runs coroutines concurrently on one thread</li>
+          <li>Never call blocking sync code inside a coroutine — it blocks the whole event loop</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbf3e1">🔐</div>
+        <span class="card-title">Locks &amp; race conditions</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>threading.Lock()</code> protects shared mutable state across threads</li>
+          <li><code>concurrent.futures.ThreadPoolExecutor</code> / <code>ProcessPoolExecutor</code> — high-level pools for both models</li>
+          <li>asyncio has its own <code>asyncio.Lock</code> for coordinating coroutines</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TYPING & TOOLING -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Typing &amp; tooling</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="typing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🏷️</div>
+        <span class="card-title">Type hints</span>
+        <span class="tag tag-llm">Typing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>def add(a: int, b: int) -> int:
+    return a + b
+
+from typing import Optional
+def find(name: str) -> Optional[dict]:
+    ...</code></pre>
+        <ul>
+          <li>Type hints are not enforced at runtime — use <code>mypy</code>/<code>pyright</code> to check statically</li>
+          <li><code>list[int]</code>, <code>dict[str, int]</code> built-in generics (3.9+); <code>X | None</code> instead of <code>Optional[X]</code> (3.10+)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="typing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📦</div>
+        <span class="card-title">Virtual environments &amp; pip</span>
+        <span class="tag tag-llm">Typing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip freeze &gt; requirements.txt</code></pre>
+        <ul>
+          <li>A venv isolates a project's dependencies from the system/global Python</li>
+          <li><code>pyproject.toml</code> is the modern way to declare dependencies/build config (PEP 621)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="typing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧪</div>
+        <span class="card-title">Testing with pytest</span>
+        <span class="tag tag-llm">Typing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>import pytest
+
+def test_add():
+    assert add(2, 3) == 5
+
+@pytest.fixture
+def client():
+    return make_test_client()
+
+@pytest.mark.parametrize("a,b,expected", [(1,1,2), (2,3,5)])
+def test_add_many(a, b, expected):
+    assert add(a, b) == expected</code></pre>
+        <ul>
+          <li>Plain <code>assert</code> statements — pytest rewrites them for readable failure messages</li>
+          <li>Fixtures provide reusable setup/teardown; <code>parametrize</code> runs a test over many inputs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="typing">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⚡</div>
+        <span class="card-title">Performance tips</span>
+        <span class="tag tag-llm">Typing</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>List comprehensions are usually faster than an equivalent manual loop (fewer bytecode dispatches)</li>
+          <li><code>__slots__</code> cuts per-instance memory when creating many small objects</li>
+          <li><code>functools.lru_cache</code> memoizes expensive pure functions</li>
+          <li>Use <code>str.join()</code> instead of repeated <code>+=</code> concatenation in a loop</li>
+          <li>Profile before optimizing: <code>cProfile</code>, <code>timeit</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+<p class="no-results" id="noResultsCheatsheet">No matches — try another keyword.</p>
+</div><!-- /tab-cheatsheet -->
+
+<div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="qa-page">
+  <div class="qa-page-filters">
+    <button class="btn" id="toggleAllQa">Collapse all</button>
+    <button class="btn active" onclick="qaFilterAll()">All</button>
+    <button class="btn" onclick="qaFilter('basics')">Basics</button>
+    <button class="btn" onclick="qaFilter('data')">Data Structures</button>
+    <button class="btn" onclick="qaFilter('oop')">OOP</button>
+    <button class="btn" onclick="qaFilter('async')">Concurrency</button>
+    <button class="btn" onclick="qaFilter('memory')">Memory</button>
+    <button class="btn" onclick="qaFilter('stdlib')">Standard Library</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchQa" placeholder="🔍 Search questions — GIL, decorators, generators, MRO…" oninput="searchPanel('tab-qa', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" title="GIL = Global Interpreter Lock. Only one thread runs Python bytecode at a time in CPython." onclick="chipSearch('tab-qa','gil',this)">GIL</button>
+    <button class="chip" title="Decorator = a function that wraps another to add behavior without changing its code." onclick="chipSearch('tab-qa','decorator',this)">Decorator</button>
+    <button class="chip" title="Generator = a function using yield that lazily produces values without holding the whole sequence in memory." onclick="chipSearch('tab-qa','generator',this)">Generator</button>
+    <button class="chip" title="Context manager = an object with __enter__/__exit__ used with 'with' for guaranteed cleanup." onclick="chipSearch('tab-qa','context manager',this)">Context manager</button>
+    <button class="chip" title="Mutable vs immutable — whether an object can be changed in place." onclick="chipSearch('tab-qa','mutable',this)">Mutable/immutable</button>
+    <button class="chip" title="MRO = Method Resolution Order, how Python searches base classes for attributes." onclick="chipSearch('tab-qa','mro',this)">MRO</button>
+    <button class="chip" title="Duck typing = Python cares about behavior/methods, not declared type." onclick="chipSearch('tab-qa','duck',this)">Duck typing</button>
+    <button class="chip" title="asyncio = cooperative single-thread concurrency for I/O-bound tasks." onclick="chipSearch('tab-qa','asyncio',this)">asyncio</button>
+    <button class="chip" title="Garbage collection = automatic reclaiming of memory no longer referenced (refcounting + cyclic GC)." onclick="chipSearch('tab-qa','garbage',this)">Garbage collection</button>
+    <button class="chip" title="Comprehension = compact syntax to build a list/dict/set from an iterable." onclick="chipSearch('tab-qa','comprehension',this)">Comprehension</button>
+  </div>
+
+  <!-- BASICS -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Basics</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="basics">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">1</span>
+        <span class="card-title">How does `is` differ from `==`?</span>
+        <span class="tag tag-llm">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>==</code> compares <strong>value equality</strong> (calls <code>__eq__</code>)</li>
+          <li><code>is</code> compares <strong>identity</strong> — are they the same object in memory?</li>
+          <li>Small ints (-5..256) and interned strings may be cached, making <code>is</code> misleadingly true — never rely on it for value comparison, only use it for <code>None</code> checks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="basics">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">2</span>
+        <span class="card-title">*args vs **kwargs — what's the difference?</span>
+        <span class="tag tag-llm">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>*args</code> gathers extra positional arguments into a tuple</li>
+          <li><code>**kwargs</code> gathers extra keyword arguments into a dict</li>
+          <li>Used both when defining flexible functions and when unpacking (<code>f(*list_, **dict_)</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="basics">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">3</span>
+        <span class="card-title">List comprehension vs generator expression?</span>
+        <span class="tag tag-llm">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>List comprehension <code>[x for x in y]</code> builds the entire list in memory immediately</li>
+          <li>Generator expression <code>(x for x in y)</code> produces values lazily, one at a time — much lower memory for large/streaming data</li>
+          <li>Use a generator when you only iterate once and don't need indexing/len</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="basics">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">4</span>
+        <span class="card-title">What's the difference between a module and a package?</span>
+        <span class="tag tag-llm">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>A <strong>module</strong> is any single <code>.py</code> file</li>
+          <li>A <strong>package</strong> is a directory of modules with an <code>__init__.py</code> (or namespace package without it)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="basics">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">5</span>
+        <span class="card-title">What does the walrus operator do and when is it useful?</span>
+        <span class="tag tag-llm">Basics</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><code>:=</code> assigns a value as part of a larger expression, avoiding a duplicate call/computation.</p>
+        <pre><code>while (line := f.readline()):
+    process(line)</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DATA STRUCTURES -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data structures</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">6</span>
+        <span class="card-title">Mutable vs immutable types — why does it matter?</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Immutable objects (str, tuple, int, frozenset) can't change after creation — safe to share, usable as dict keys</li>
+          <li>Mutable objects (list, dict, set) can change in place — sharing them means changes are visible everywhere they're referenced</li>
+          <li>Classic bug: mutable default argument <code>def f(x=[]):</code> is created once and shared across every call</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">7</span>
+        <span class="card-title">Deep copy vs shallow copy?</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Shallow copy</strong> (<code>list(x)</code>, <code>copy.copy(x)</code>) copies the top-level container only; nested mutable objects are still shared references</li>
+          <li><strong>Deep copy</strong> (<code>copy.deepcopy(x)</code>) recursively copies every nested object — fully independent</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">8</span>
+        <span class="card-title">How do dicts maintain insertion order?</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Since Python 3.7 this is a guaranteed language feature, not an implementation detail</li>
+          <li>Internally, dicts keep a compact array of entries in insertion order alongside the hash table used for O(1) lookup</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">9</span>
+        <span class="card-title">Why must dict keys be hashable?</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>A dict is a hash table — it uses <code>hash(key)</code> to find a bucket in O(1)</li>
+          <li>If the key were mutable, its hash could change after insertion, breaking lookups — so only immutable (or user-defined-hashable) types are allowed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">10</span>
+        <span class="card-title">When would you use a set instead of a list?</span>
+        <span class="tag tag-rag">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>When you need O(1) membership tests (<code>in</code>) instead of list's O(n)</li>
+          <li>When duplicates should be automatically removed</li>
+          <li>When you need set algebra: union, intersection, difference</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- OOP -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>OOP</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">11</span>
+        <span class="card-title">What are decorators and how do you write one?</span>
+        <span class="tag tag-blue tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A decorator is a function that takes a function and returns a new function wrapping it, adding behavior transparently.</p>
+        <pre><code>def log_calls(fn):
+    def wrapper(*a, **kw):
+        print(f"calling {fn.__name__}")
+        return fn(*a, **kw)
+    return wrapper
+
+@log_calls
+def add(a, b): return a + b</code></pre>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">12</span>
+        <span class="card-title">@staticmethod vs @classmethod vs instance method?</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Instance method takes <code>self</code> — operates on one object's state</li>
+          <li><code>@classmethod</code> takes <code>cls</code> — often used for alternate constructors (<code>from_dict</code>, etc)</li>
+          <li><code>@staticmethod</code> takes neither — just grouped under the class namespace for organization</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">13</span>
+        <span class="card-title">What's a context manager and how do you write one?</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>An object implementing <code>__enter__</code>/<code>__exit__</code> (or decorated with <code>@contextlib.contextmanager</code>) used with <code>with</code> to guarantee cleanup even on exception.</p>
+        <pre><code>class Timer:
+    def __enter__(self):
+        self.start = time.time(); return self
+    def __exit__(self, *exc):
+        print(time.time() - self.start)</code></pre>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">14</span>
+        <span class="card-title">MRO / method resolution order — what is it?</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>The order Python searches base classes for an attribute/method, computed via C3 linearization</li>
+          <li>Inspect with <code>ClassName.__mro__</code> or <code>ClassName.mro()</code></li>
+          <li><code>super()</code> follows the MRO, not necessarily the immediate parent — matters with multiple inheritance / mixins</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="oop">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">What is duck typing?</span>
+        <span class="tag tag-vector">OOP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>"If it walks like a duck and quacks like a duck, it's a duck" — Python checks behavior (does it have the method you call?) rather than requiring a declared type or interface.</p>
+        <ul>
+          <li>Enables generic code: anything with <code>.read()</code> works where a file-like object is expected</li>
+          <li>Formalized with <code>typing.Protocol</code> for static structural typing</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONCURRENCY -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Concurrency</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">What is the GIL and how does it affect threading?</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>The Global Interpreter Lock ensures only one thread executes Python bytecode at a time in CPython.</p>
+        <ul>
+          <li>Threads still speed up I/O-bound work because the GIL is released during blocking I/O</li>
+          <li>Threads give no speedup for CPU-bound pure-Python work — they even add overhead from context switching</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">GIL workarounds — multiprocessing vs asyncio?</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>multiprocessing</strong> sidesteps the GIL entirely by running separate processes, each with its own interpreter — true parallelism for CPU-bound work, but higher memory and IPC/serialization cost</li>
+          <li><strong>asyncio</strong> doesn't fight the GIL — it just avoids needing multiple threads for I/O-bound concurrency by cooperatively switching between coroutines on one thread</li>
+          <li>They solve different problems: multiprocessing for CPU parallelism, asyncio for massive I/O concurrency</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">How do Python generators save memory?</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>A generator produces one value at a time on demand instead of materializing the full sequence in memory</li>
+          <li>Its state (local variables, instruction pointer) is suspended between <code>yield</code>s rather than recomputed</li>
+          <li>Ideal for large/streaming datasets, infinite sequences, or pipelines that only need one pass</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="async">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">What happens if you call blocking code inside an async function?</span>
+        <span class="tag tag-prod">Concurrency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>It blocks the single event loop thread, stalling every other coroutine scheduled on it</li>
+          <li>Fix: use an async-native library (httpx vs requests), or offload to a thread pool with <code>asyncio.to_thread()</code> / <code>run_in_executor</code></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MEMORY -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Memory</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="memory">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">How does Python's garbage collection work?</span>
+        <span class="tag tag-pink tag-mcp">Memory</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>CPython primarily uses <strong>reference counting</strong>: each object tracks how many references point to it, and is freed the instant that count hits zero.</p>
+        <ul>
+          <li>A secondary <strong>generational cyclic garbage collector</strong> detects and cleans up reference cycles (e.g. two objects referencing each other) that refcounting alone can't free</li>
+          <li>Objects are grouped into 3 generations; younger generations are scanned more often</li>
+          <li><code>gc</code> module lets you inspect/tune/disable this collector</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="memory">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">What does __slots__ do and when should you use it?</span>
+        <span class="tag tag-pink tag-mcp">Memory</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>By default, each instance has a <code>__dict__</code> for arbitrary attributes — flexible but memory-heavy</li>
+          <li><code>__slots__ = ("x", "y")</code> declares a fixed attribute set and removes the per-instance <code>__dict__</code>, saving significant memory when creating millions of small objects</li>
+          <li>Trade-off: no dynamic attribute assignment, and multiple inheritance with slots gets tricky</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="memory">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">Why is `def f(x=[])` a common bug?</span>
+        <span class="tag tag-pink tag-mcp">Memory</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Default argument values are evaluated <strong>once</strong>, at function definition time, not on every call</li>
+          <li>That single list object is shared and mutated across every call that relies on the default</li>
+          <li>Fix: use <code>None</code> as the default and create the list inside the function body</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STANDARD LIBRARY -->
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Standard library</button>
+  <div class="qa-grid">
+
+    <div class="card" data-qa-tag="stdlib">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">When would you reach for collections.Counter or defaultdict?</span>
+        <span class="tag tag-mcp">Stdlib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>Counter</code> — tallying frequency of hashable items in one line, plus <code>.most_common(n)</code></li>
+          <li><code>defaultdict(list)</code>/<code>defaultdict(int)</code> — avoids manual "if key not in dict" boilerplate when grouping/accumulating</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="stdlib">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">24</span>
+        <span class="card-title">What does functools.lru_cache actually do?</span>
+        <span class="tag tag-mcp">Stdlib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Wraps a function with a decorator that caches results keyed by its arguments</li>
+          <li>Only works for pure functions with hashable arguments — no side effects, deterministic output</li>
+          <li><code>maxsize</code> bounds the cache with an LRU eviction policy; <code>maxsize=None</code> means unbounded</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="stdlib">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">25</span>
+        <span class="card-title">Why prefer pathlib over os.path?</span>
+        <span class="tag tag-mcp">Stdlib</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Object-oriented API: <code>Path("a")/"b"</code> instead of <code>os.path.join("a", "b")</code></li>
+          <li>Cross-platform separators handled automatically</li>
+          <li>Bundles common operations (<code>.exists()</code>, <code>.read_text()</code>, <code>.glob()</code>) directly on the object</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="no-results" id="noResultsQa">No matches — try another keyword.</p>
+  </div>
+</div><!-- /tab-qa -->
+
+<div id="tab-build" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>Build a real Python project end to end.</strong> This guide walks through a small CLI tool that talks to a REST API, packaged properly with a virtualenv and <code>pyproject.toml</code>, and tested with pytest.
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Set up the project &amp; virtual environment</div>
+        <div class="step-subtitle">Isolate dependencies before writing any code</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <pre><code>mkdir weatherctl && cd weatherctl
+python -m venv .venv
+source .venv/bin/activate      # .venv\Scripts\activate on Windows
+pip install requests pytest</code></pre>
+      <ul>
+        <li>A virtualenv keeps this project's dependencies from clashing with system Python or other projects</li>
+        <li>Layout: <code>src/weatherctl/</code> for the package, <code>tests/</code> for pytest files</li>
+      </ul>
+      <div class="tip-box info">
+        <span class="tip-box-icon">💡</span>
+        <span><strong>Use <code>src/</code> layout.</strong> Putting the package under <code>src/</code> forces you to install it (even in editable mode) before it can be imported, which catches packaging mistakes early.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 2 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Write the REST client</div>
+        <div class="step-subtitle">A small wrapper around requests</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <pre><code># src/weatherctl/client.py
+import requests
+
+class WeatherClient:
+    def __init__(self, base_url="https://api.example.com", timeout=5):
+        self.base_url = base_url
+        self.timeout = timeout
+
+    def get_forecast(self, city: str) -> dict:
+        resp = requests.get(
+            f"{self.base_url}/forecast",
+            params={"city": city},
+            timeout=self.timeout,
+        )
+        resp.raise_for_status()
+        return resp.json()</code></pre>
+      <ul>
+        <li>Always set a <code>timeout</code> — a hanging request without one can block forever</li>
+        <li><code>raise_for_status()</code> turns 4xx/5xx responses into exceptions instead of silent bad data</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 3 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Build the CLI with argparse</div>
+        <div class="step-subtitle">Turn the client into a runnable command</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <pre><code># src/weatherctl/cli.py
+import argparse
+from weatherctl.client import WeatherClient
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="weatherctl", description="Check the weather")
+    parser.add_argument("city", help="City name")
+    parser.add_argument("--units", choices=["metric", "imperial"], default="metric")
+    return parser
+
+def main():
+    args = build_parser().parse_args()
+    client = WeatherClient()
+    data = client.get_forecast(args.city)
+    print(f"{args.city}: {data['temp']}° ({args.units})")
+
+if __name__ == "__main__":
+    main()</code></pre>
+      <ul>
+        <li><code>argparse</code> is in the standard library — no extra dependency for a simple CLI</li>
+        <li>Positional args for required input, <code>--flags</code> for optional settings</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 4 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Package it with pyproject.toml</div>
+        <div class="step-subtitle">Make it pip-installable and give it an entry point</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <pre><code># pyproject.toml
+[build-system]
+requires = ["setuptools&gt;=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weatherctl"
+version = "0.1.0"
+dependencies = ["requests&gt;=2.31"]
+
+[project.scripts]
+weatherctl = "weatherctl.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]</code></pre>
+      <pre><code>pip install -e .
+weatherctl "San Francisco" --units imperial</code></pre>
+      <ul>
+        <li><code>[project.scripts]</code> registers a console command that calls <code>main()</code> after install</li>
+        <li><code>pip install -e .</code> installs in editable mode — code changes are picked up without reinstalling</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- STEP 5 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Write pytest tests</div>
+        <div class="step-subtitle">Cover the client and CLI without hitting the real network</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <pre><code># tests/test_client.py
+from unittest.mock import patch, MagicMock
+from weatherctl.client import WeatherClient
+
+def test_get_forecast_returns_json():
+    client = WeatherClient()
+    fake_resp = MagicMock(status_code=200)
+    fake_resp.json.return_value = {"temp": 18}
+    fake_resp.raise_for_status.return_value = None
+
+    with patch("requests.get", return_value=fake_resp) as mock_get:
+        result = client.get_forecast("Lisbon")
+
+    mock_get.assert_called_once()
+    assert result == {"temp": 18}</code></pre>
+      <ul>
+        <li>Mock the network boundary (<code>requests.get</code>) — tests should be fast and deterministic, never hit a real API</li>
+        <li>Run with <code>pytest -v</code>; add <code>pytest-cov</code> for coverage reports</li>
+      </ul>
+      <div class="tip-box good">
+        <span class="tip-box-icon">✅</span>
+        <span><strong>Test behavior, not implementation.</strong> Assert on the returned data and that the right call was made — don't over-specify internal details that are free to change.</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">✓</div>
+      <div>
+        <div class="step-title">Production checklist</div>
+        <div class="step-subtitle">Before shipping a Python CLI/service</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li>Pin dependencies (<code>requirements.txt</code> lockfile or <code>poetry.lock</code>/<code>uv.lock</code>)</li>
+        <li>Add logging (<code>logging</code> module) instead of stray <code>print()</code> calls</li>
+        <li>Handle network failures explicitly — timeouts, retries with backoff, clear error messages</li>
+        <li>Add a <code>__version__</code> and CI that runs <code>pytest</code> + a linter (<code>ruff</code>) + type checker (<code>mypy</code>) on every push</li>
+        <li>Never commit secrets — load API keys from environment variables or a secrets manager</li>
+      </ul>
+
+      <table class="decision-table">
+        <thead><tr><th>Choice</th><th>Option A</th><th>Option B</th><th>When to pick which</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Env/deps</strong></td><td>venv + pip</td><td>Poetry / uv</td><td>venv+pip for simplicity; Poetry/uv for lockfiles, faster installs, and dependency resolution</td></tr>
+          <tr><td><strong>HTTP client</strong></td><td>requests</td><td>httpx</td><td>requests for simple sync scripts; httpx when you also need async support</td></tr>
+          <tr><td><strong>CLI framework</strong></td><td>argparse</td><td>click / typer</td><td>argparse (stdlib) for small tools; click/typer for larger CLIs with subcommands and nicer ergonomics</td></tr>
+          <tr><td><strong>Test framework</strong></td><td>unittest</td><td>pytest</td><td>unittest ships with the stdlib; pytest wins for fixtures, parametrize, and readable asserts — the ecosystem default</td></tr>
+          <tr><td><strong>Packaging tool</strong></td><td>setuptools</td><td>hatchling / flit</td><td>setuptools is the traditional default; hatchling/flit are simpler modern alternatives for pure-Python packages</td></tr>
+          <tr><td><strong>Env isolation</strong></td><td>venv</td><td>conda</td><td>venv for pure-Python projects; conda when you need non-Python binary deps (e.g. CUDA, native libs)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-build -->
+
+<div id="tab-realexamples" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>Three complete, runnable examples.</strong> A small Flask API, a CSV data-processing script, and an async web scraper — the patterns you'll actually reuse day to day.
+  </div>
+
+  <!-- EXAMPLE 1 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">A minimal Flask REST API</div>
+        <div class="step-subtitle">Two routes backed by an in-memory store</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Request flow</div>
+        <div class="arch-row">
+          <div class="arch-box blue"><span class="box-icon">🌐</span><span class="box-label">Client</span><span class="box-sub">HTTP request</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box purple"><span class="box-icon">🧭</span><span class="box-label">Flask route</span><span class="box-sub">@app.route</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box amber"><span class="box-icon">⚙️</span><span class="box-label">Handler</span><span class="box-sub">validate + logic</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box coral"><span class="box-icon">🗄️</span><span class="box-label">DB</span><span class="box-sub">SQLite / Postgres</span></div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box green"><span class="box-icon">📤</span><span class="box-label">JSON response</span></div>
+        </div>
+      </div>
+      <pre><code>from flask import Flask, jsonify, request, abort
+
+app = Flask(__name__)
+books = {1: {"id": 1, "title": "Dune"}}
+
+@app.get("/books")
+def list_books():
+    return jsonify(list(books.values()))
+
+@app.get("/books/&lt;int:book_id&gt;")
+def get_book(book_id):
+    book = books.get(book_id)
+    if not book:
+        abort(404, description="Book not found")
+    return jsonify(book)
+
+@app.post("/books")
+def create_book():
+    data = request.get_json(force=True)
+    if "title" not in data:
+        abort(400, description="title is required")
+    new_id = max(books) + 1
+    books[new_id] = {"id": new_id, "title": data["title"]}
+    return jsonify(books[new_id]), 201
+
+if __name__ == "__main__":
+    app.run(debug=True)</code></pre>
+      <ul>
+        <li><code>@app.get</code>/<code>@app.post</code> shorthand decorators register route handlers by method</li>
+        <li>Validate input early and call <code>abort()</code> with a clear status code and message</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- EXAMPLE 2 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">A CSV data-processing script</div>
+        <div class="step-subtitle">Aggregate sales data with csv + collections</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <pre><code>import csv
+from collections import defaultdict
+
+def total_sales_by_region(path: str) -> dict[str, float]:
+    totals: dict[str, float] = defaultdict(float)
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            totals[row["region"]] += float(row["amount"])
+    return dict(totals)
+
+if __name__ == "__main__":
+    results = total_sales_by_region("sales.csv")
+    for region, total in sorted(results.items(), key=lambda kv: -kv[1]):
+        print(f"{region:15s} ${total:,.2f}")</code></pre>
+      <ul>
+        <li><code>csv.DictReader</code> maps each row to a dict keyed by the header — no manual index juggling</li>
+        <li><code>defaultdict(float)</code> avoids checking "is this region seen before?" on every row</li>
+        <li>For heavier tabular work, reach for <code>pandas</code>: <code>pd.read_csv(...).groupby("region")["amount"].sum()</code> does the same in one line</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- EXAMPLE 3 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">An async web scraper</div>
+        <div class="step-subtitle">Fetch many URLs concurrently with asyncio + httpx</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Concurrent fetch flow</div>
+        <div class="arch-cols">
+          <div class="arch-group">
+            <div class="arch-box purple"><span class="box-icon">📝</span><span class="box-label">URL list</span></div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box blue"><span class="box-icon">🔄</span><span class="box-label">asyncio.gather</span><span class="box-sub">one event loop</span></div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box amber"><span class="box-icon">🌐</span><span class="box-label">httpx.AsyncClient</span><span class="box-sub">N concurrent requests</span></div>
+          </div>
+          <div class="arch-group">
+            <div class="arch-box green"><span class="box-icon">📊</span><span class="box-label">Parsed results</span></div>
+          </div>
+        </div>
+      </div>
+      <pre><code>import asyncio
+import httpx
+
+async def fetch(client: httpx.AsyncClient, url: str) -> dict:
+    resp = await client.get(url, timeout=10)
+    resp.raise_for_status()
+    return {"url": url, "status": resp.status_code, "length": len(resp.text)}
+
+async def scrape(urls: list[str]) -> list[dict]:
+    async with httpx.AsyncClient() as client:
+        tasks = [fetch(client, url) for url in urls]
+        return await asyncio.gather(*tasks, return_exceptions=True)
+
+async def main():
+    urls = [f"https://example.com/page/{i}" for i in range(1, 11)]
+    results = await scrape(urls)
+    for r in results:
+        if isinstance(r, Exception):
+            print("failed:", r)
+        else:
+            print(r["url"], r["status"], r["length"])
+
+asyncio.run(main())</code></pre>
+      <ul>
+        <li>One shared <code>httpx.AsyncClient</code> reuses connections across all requests — don't create a new client per call</li>
+        <li><code>return_exceptions=True</code> keeps one failing request from aborting the whole batch</li>
+        <li>This is I/O-bound work — asyncio gets huge concurrency from a single thread, no GIL contention</li>
+      </ul>
+      <div class="tip-box warn">
+        <span class="tip-box-icon">⚠️</span>
+        <span><strong>Respect the target site.</strong> Add rate limiting (e.g. an <code>asyncio.Semaphore</code>) and check <code>robots.txt</code> before scraping at scale.</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-realexamples -->
+
+<div id="tab-pythonai" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>Python's role in AI.</strong> Python isn't the fastest language, but it became the lingua franca of AI/ML because of its readability, its glue-language flexibility, and — above all — its ecosystem. Almost every model you've heard of (GPT, Claude, Llama, Stable Diffusion) was trained and served with Python somewhere in the stack.
+  </div>
+
+  <!-- WHY PYTHON -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Why Python became the language of AI</div>
+        <div class="step-subtitle">It's rarely the fastest part of the stack — it's the coordination layer</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The heavy numeric work (matrix multiplies, GPU kernels) runs in C/C++/CUDA. Python's job is to be the readable, fast-to-iterate layer that wires those fast kernels together.</p>
+      <ul>
+        <li><strong>Readable syntax</strong> lets researchers express math-heavy ideas (a training loop, an attention mechanism) almost like pseudocode</li>
+        <li><strong>NumPy's C-extension model</strong> proved you can get near-native speed from Python by delegating the inner loop to compiled code — every ML library since (PyTorch, TensorFlow, JAX) follows this pattern</li>
+        <li><strong>Huge ecosystem network effect</strong> — new research ships as a pip-installable Python package, so the community converges on Python by default</li>
+        <li><strong>Interactive workflow</strong> (Jupyter/IPython) fits the experiment → inspect → tweak loop of ML research</li>
+      </ul>
+      <div class="tip-box info">
+        <span class="tip-box-icon">💡</span>
+        <span><strong>Python is the "glue," not the engine.</strong> A PyTorch model call in Python dispatches into compiled C++/CUDA kernels — the Python interpreter itself barely touches the actual tensor math.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- WHAT PYTHON ACTUALLY DOES -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">What Python actually does in an AI system</div>
+        <div class="step-subtitle">Its job at every stage of the pipeline</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Python's role across the AI lifecycle</div>
+        <div class="layer-diagram">
+          <div class="layer" style="background:var(--accent-amber-bg)">
+            <span class="layer-icon">🧹</span>
+            <span class="layer-name">Data collection &amp; cleaning</span>
+            <span class="layer-desc">Scraping, ETL, labeling pipelines, dataset dedup/filtering</span>
+            <div class="layer-tools"><span class="layer-tool">pandas</span><span class="layer-tool">requests</span><span class="layer-tool">Beautiful Soup</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-coral-bg)">
+            <span class="layer-icon">🧪</span>
+            <span class="layer-name">Experimentation</span>
+            <span class="layer-desc">Notebooks for exploring data, prototyping model architectures</span>
+            <div class="layer-tools"><span class="layer-tool">Jupyter</span><span class="layer-tool">NumPy</span><span class="layer-tool">Matplotlib</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-teal-bg)">
+            <span class="layer-icon">🏋️</span>
+            <span class="layer-name">Model training</span>
+            <span class="layer-desc">Defines the model graph, training loop, loss, optimizer — dispatches to GPU kernels</span>
+            <div class="layer-tools"><span class="layer-tool">PyTorch</span><span class="layer-tool">TensorFlow</span><span class="layer-tool">JAX</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-purple-bg)">
+            <span class="layer-icon">📏</span>
+            <span class="layer-name">Classical ML</span>
+            <span class="layer-desc">Feature engineering, classical models, evaluation metrics</span>
+            <div class="layer-tools"><span class="layer-tool">scikit-learn</span><span class="layer-tool">XGBoost</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-blue-bg)">
+            <span class="layer-icon">🚀</span>
+            <span class="layer-name">Serving / inference</span>
+            <span class="layer-desc">Wraps a trained model behind an API so applications can call it</span>
+            <div class="layer-tools"><span class="layer-tool">FastAPI</span><span class="layer-tool">Flask</span><span class="layer-tool">TorchServe</span><span class="layer-tool">vLLM</span></div>
+          </div>
+          <div class="layer" style="background:var(--accent-pink-bg)">
+            <span class="layer-icon">🤖</span>
+            <span class="layer-name">LLM apps &amp; agents</span>
+            <span class="layer-desc">Orchestration, RAG, tool-calling agents built on top of a model API</span>
+            <div class="layer-tools"><span class="layer-tool">LangChain</span><span class="layer-tool">LangGraph</span><span class="layer-tool">LlamaIndex</span></div>
+          </div>
+        </div>
+      </div>
+      <ul>
+        <li>Python is the layer that says <em>what</em> to compute; PyTorch/TensorFlow/JAX compile that into <em>how</em> it runs on GPU/TPU</li>
+        <li>The same language spans research notebook, training script, and production API — which is a big part of why teams standardize on it</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- WHAT GETS BUILT -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">What actually gets built with Python in AI</div>
+        <div class="step-subtitle">Concrete things, not abstractions</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>The models themselves</strong> — GPT/Claude/Llama-style transformers, diffusion models (Stable Diffusion), speech models (Whisper) are defined and trained in PyTorch/JAX Python code</li>
+        <li><strong>Training &amp; fine-tuning scripts</strong> — data loaders, training loops, distributed training launchers (<code>torchrun</code>, DeepSpeed configs)</li>
+        <li><strong>Inference servers</strong> — FastAPI/Flask services that load a model once and expose <code>/predict</code> or <code>/chat</code> endpoints; high-throughput LLM servers like vLLM and TGI are Python-orchestrated around optimized CUDA kernels</li>
+        <li><strong>RAG pipelines</strong> — chunking, embedding, and querying a vector DB, glued together in Python (LangChain/LlamaIndex or hand-rolled)</li>
+        <li><strong>Agents &amp; tool-calling systems</strong> — the ReAct-style loop (think → call tool → observe) is almost always a Python process orchestrating LLM API calls</li>
+        <li><strong>MCP servers</strong> — many Model Context Protocol servers exposing tools/data to LLM apps are written with the Python MCP SDK</li>
+        <li><strong>Data/eval pipelines</strong> — scoring model outputs, building benchmark harnesses, computing metrics (BLEU, ROUGE, accuracy) at scale</li>
+        <li><strong>Notebooks &amp; demos</strong> — Jupyter/Colab notebooks used for research papers, Kaggle competitions, internal experiments</li>
+      </ul>
+      <div class="tip-box good">
+        <span class="tip-box-icon">✅</span>
+        <span><strong>Rule of thumb:</strong> if a task is "call a model, do something with the result, repeat" — it's Python. If it's "run this exact matrix multiply as fast as physically possible" — Python calls into C++/CUDA to do it.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- ECOSYSTEM TABLE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">The Python AI ecosystem, by job</div>
+        <div class="step-subtitle">What each library is actually for</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="decision-table">
+        <thead><tr><th>Job</th><th>Library</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Array math</strong></td><td>NumPy</td><td>N-dimensional arrays + vectorized math — the foundation everything else builds on</td></tr>
+          <tr><td><strong>Deep learning</strong></td><td>PyTorch</td><td>Tensors + autograd + GPU kernels; the dominant framework for research and most production LLM work</td></tr>
+          <tr><td><strong>Deep learning</strong></td><td>TensorFlow / Keras</td><td>Alternative DL framework, strong in mobile/edge (TF Lite) and production graph deployment</td></tr>
+          <tr><td><strong>Deep learning</strong></td><td>JAX</td><td>Functional, composable transforms (grad, jit, vmap) — popular for large-scale research (used at Google DeepMind)</td></tr>
+          <tr><td><strong>Classical ML</strong></td><td>scikit-learn</td><td>Regression, classification, clustering, preprocessing — the standard for non-deep-learning ML</td></tr>
+          <tr><td><strong>Tabular ML</strong></td><td>XGBoost / LightGBM</td><td>Gradient-boosted trees — still the best tool for most structured/tabular prediction problems</td></tr>
+          <tr><td><strong>Data wrangling</strong></td><td>pandas</td><td>DataFrames for loading, cleaning, joining, aggregating tabular data</td></tr>
+          <tr><td><strong>Pretrained models</strong></td><td>Hugging Face Transformers</td><td>One API to download and run thousands of pretrained models (BERT, GPT-style, vision, audio)</td></tr>
+          <tr><td><strong>Model serving</strong></td><td>FastAPI</td><td>Async Python web framework, the default choice for wrapping a model in an HTTP API</td></tr>
+          <tr><td><strong>LLM inference</strong></td><td>vLLM / TGI</td><td>High-throughput LLM serving with batching and paged attention, controlled from Python</td></tr>
+          <tr><td><strong>LLM orchestration</strong></td><td>LangChain / LangGraph</td><td>Chains and cyclic agent graphs wiring prompts, tools, and memory together</td></tr>
+          <tr><td><strong>RAG / retrieval</strong></td><td>LlamaIndex</td><td>Data connectors, indices, and query engines purpose-built for retrieval-augmented generation</td></tr>
+          <tr><td><strong>Experiment tracking</strong></td><td>MLflow / Weights &amp; Biases</td><td>Logs metrics, hyperparameters, and artifacts across training runs</td></tr>
+          <tr><td><strong>Notebooks</strong></td><td>Jupyter</td><td>Interactive cell-based execution — the default environment for ML research and exploration</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- CODE EXAMPLE -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">What this looks like in code</div>
+        <div class="step-subtitle">A tiny PyTorch training loop + serving it behind an API</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <pre><code># train.py — Python defines the model & loop; PyTorch runs it on the GPU
+import torch, torch.nn as nn
+
+model = nn.Sequential(nn.Linear(784, 128), nn.ReLU(), nn.Linear(128, 10))
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+loss_fn = nn.CrossEntropyLoss()
+
+for epoch in range(epochs):
+    for x, y in dataloader:
+        optimizer.zero_grad()
+        loss = loss_fn(model(x), y)
+        loss.backward()      # autograd computes gradients via compiled kernels
+        optimizer.step()
+
+torch.save(model.state_dict(), "model.pt")</code></pre>
+      <pre><code># serve.py — Python (FastAPI) exposes the trained model as an API
+from fastapi import FastAPI
+import torch
+
+app = FastAPI()
+model = torch.load("model.pt")
+model.eval()
+
+@app.post("/predict")
+def predict(features: list[float]):
+    with torch.no_grad():
+        x = torch.tensor([features])
+        pred = model(x).argmax(dim=1).item()
+    return {"prediction": pred}</code></pre>
+      <ul>
+        <li>The training script and the serving script are both plain Python — same language, same mental model, from research to production</li>
+        <li>All the actual floating-point work happens in PyTorch's compiled backend; Python just describes and triggers it</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- SENIOR AI ENGINEER TOPICS -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Advanced model development: PEFT, multimodal, RL</div>
+        <div class="step-subtitle">What a senior/staff AI engineer is expected to build, not just call an API for</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>LoRA / PEFT (parameter-efficient fine-tuning):</strong> freeze the base model's weights and train small low-rank adapter matrices injected into attention/MLP layers — fine-tunes a huge model while updating &lt;1% of parameters, on a fraction of the GPU memory of full fine-tuning</li>
+        <li><strong>Multimodal models from scratch:</strong> designing architectures that fuse text, image, audio, or video encoders (e.g. a vision encoder + projection layer feeding a language model, CLIP-style contrastive pretraining) rather than only consuming a pretrained text LLM</li>
+        <li><strong>Reinforcement learning for model development:</strong> RLHF (Reinforcement Learning from Human Feedback) and RLAIF fine-tune a model's behavior using a reward model instead of pure next-token supervision — PPO and DPO are the two dominant algorithms (DPO skips training a separate reward model)</li>
+      </ul>
+      <pre><code># LoRA fine-tuning sketch with Hugging Face PEFT
+from peft import LoraConfig, get_peft_model
+
+config = LoraConfig(r=8, lora_alpha=16, target_modules=["q_proj", "v_proj"], lora_dropout=0.05)
+model = get_peft_model(base_model, config)
+model.print_trainable_parameters()   # e.g. 0.1% of full model params</code></pre>
+      <div class="tip-box info">
+        <span class="tip-box-icon">💡</span>
+        <span><strong>PEFT vs full fine-tuning:</strong> LoRA/QLoRA/prefix-tuning trade a small amount of quality for a huge drop in compute/memory — the default choice unless you have the budget and need for full fine-tuning.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- SPEECH & INFERENCE OPTIMIZATION -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-title">Audio/speech ML &amp; inference optimization</div>
+        <div class="step-subtitle">Video platform-relevant ML tasks, and making them fast enough to serve</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Speaker diarization:</strong> answering "who spoke when?" — segmenting audio into speaker turns without necessarily knowing identities (pipelines like <code>pyannote.audio</code> combine VAD, embedding extraction, and clustering)</li>
+        <li><strong>Speaker identification/verification:</strong> answering "who is this speaker?" — comparing a speaker embedding against enrolled voiceprints (cosine similarity on embeddings from models like ECAPA-TDNN)</li>
+        <li><strong>TensorRT:</strong> NVIDIA's inference compiler/runtime — fuses layers, picks optimal kernels, and can convert a model to lower precision for large GPU inference speedups</li>
+        <li><strong>Quantization:</strong> reducing weight/activation precision (FP32 → FP16/BF16/INT8/INT4) to shrink model size and speed up inference, at some accuracy cost — post-training quantization vs quantization-aware training</li>
+        <li><strong>Pruning:</strong> removing redundant weights/neurons/attention heads that contribute little to output, shrinking the model further; often combined with quantization</li>
+      </ul>
+      <pre><code># Quick post-training dynamic quantization in PyTorch
+import torch
+quantized_model = torch.quantization.quantize_dynamic(
+    model, {torch.nn.Linear}, dtype=torch.qint8
+)</code></pre>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <!-- PRODUCTION ML ENGINEERING -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">8</div>
+      <div>
+        <div class="step-title">Production ML engineering &amp; MLOps</div>
+        <div class="step-subtitle">Keeping distributed, data-hungry systems healthy after launch</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Distributed systems in the cloud:</strong> multi-GPU/multi-node training (<code>torch.distributed</code>, DeepSpeed, Horovod), autoscaled inference fleets behind a load balancer, orchestrated with Kubernetes</li>
+        <li><strong>Data drift:</strong> the statistical distribution of production inputs (or the input→output relationship) shifts away from training data over time, silently degrading model quality — monitor input feature distributions and prediction distributions, alert on divergence (e.g. KL divergence, PSI)</li>
+        <li><strong>Model monitoring:</strong> track latency, error rate, prediction distribution, and business-level outcome metrics in production, not just offline eval scores</li>
+        <li><strong>Data gathering, cleaning &amp; curation:</strong> building high-quality training/eval sets is usually the highest-leverage work — dedup, filter low-quality/toxic samples, balance classes, version datasets</li>
+        <li><strong>Gated, continuous deployment:</strong> a change can't ship unless it passes automated gates — <strong>unit tests</strong> (single function), <strong>component tests</strong> (one service/module in isolation), and <strong>integration tests</strong> (multiple services/the real pipeline together) all green before promotion</li>
+      </ul>
+
+      <table class="decision-table">
+        <thead><tr><th>Test level</th><th>Scope</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Unit test</strong></td><td>One function/class in isolation, mocks everything external</td><td>Does the tokenizer correctly split this string?</td></tr>
+          <tr><td><strong>Component test</strong></td><td>One service/module with its real internals, external deps still mocked</td><td>Does the inference service return a valid response shape for a given input?</td></tr>
+          <tr><td><strong>Integration test</strong></td><td>Multiple real services/components wired together</td><td>Does a request through the API gateway reach the model server and return a correct end-to-end prediction?</td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip-box warn">
+        <span class="tip-box-icon">⚠️</span>
+        <span><strong>Media management &amp; distribution workflows.</strong> On a video platform, AI systems (transcription, diarization, content moderation, recommendation) sit inside a larger media pipeline — ingest, transcode, store, distribute (CDN). Design ML services to slot into that pipeline's existing queues/storage rather than bolting on a parallel system.</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-pythonai -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    const btn = document.querySelector('[aria-controls="tab-' + id + '"]');
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+  }
+
+  function panelFilterAll(panelId, gridSel, e) {
+    const panel = document.getElementById(panelId);
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function panelFilter(panelId, gridSel, attr, tag, e) {
+    const panel = document.getElementById(panelId);
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = c.getAttribute(attr) === tag;
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(match));
+    });
+    panel.querySelectorAll(gridSel).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+
+  function filterAll() { panelFilterAll('tab-cheatsheet', '.grid', event); }
+  function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
+
+  function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
+  function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+
+  const PANEL_CFG = {
+    'tab-cheatsheet': { grid: '.grid', noRes: 'noResultsCheatsheet', input: 'searchCheatsheet' },
+    'tab-qa':         { grid: '.qa-grid', noRes: 'noResultsQa', input: 'searchQa' }
+  };
+
+  function clearSearchUI(panel) {
+    const input = panel.querySelector('.search-input');
+    if (input) input.value = '';
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    const nr = panel.querySelector('.no-results');
+    if (nr) nr.style.display = 'none';
+  }
+
+  function searchPanel(panelId, raw) {
+    const cfg = PANEL_CFG[panelId];
+    const panel = document.getElementById(panelId);
+    const term = raw.trim().toLowerCase();
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach((b, i) => b.classList.toggle('active', i === 1));
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = !term || c.textContent.toLowerCase().includes(term);
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', !!term && match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(!!term && match));
+      if (match) any = true;
+    });
+    panel.querySelectorAll(cfg.grid).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    document.getElementById(cfg.noRes).style.display = (term && !any) ? 'block' : 'none';
+  }
+
+  function chipSearch(panelId, term, el) {
+    const cfg = PANEL_CFG[panelId];
+    const input = document.getElementById(cfg.input);
+    const wasActive = el.classList.contains('active');
+    if (wasActive) { input.value = ''; searchPanel(panelId, ''); }
+    else { input.value = term; searchPanel(panelId, term); el.classList.add('active'); }
+  }
+
+  function bindToggleAll(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const panel = document.getElementById(panelId);
+      const visible = Array.from(panel.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      this.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+  bindToggleAll('toggleAll', 'tab-cheatsheet');
+  bindToggleAll('toggleAllQa', 'tab-qa');
+
+  function toggle(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open');
+    header.setAttribute('aria-expanded', !isOpen);
+  }
+
+  function toggleSection(label) {
+    const grid = label.nextElementSibling;
+    const collapsed = grid.classList.toggle('collapsed');
+    label.setAttribute('aria-expanded', !collapsed);
+  }
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+    });
+  });
+</script>
+
+</body>
+</html>

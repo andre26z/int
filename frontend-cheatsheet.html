@@ -314,6 +314,7 @@
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet', this)">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-migration" onclick="switchTab('migration', this)">Legacy Migration</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-seo" onclick="switchTab('seo', this)">SEO</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -802,6 +803,201 @@ rewrites: async () => [
 
 </div>
 </div><!-- /tab-migration -->
+
+
+<!-- ===== SEO TAB ===== -->
+<div id="tab-seo" class="tab-panel" role="tabpanel">
+<div class="mig-page">
+
+  <div class="mig-intro">
+    <strong>SEO</strong> — Search Engine Optimization: making a site easy for crawlers (Googlebot) to find, render, understand, and rank, while giving users a fast, relevant result. <strong>Frontend's role:</strong> rendering strategy, markup semantics, Core Web Vitals, and structured data are all frontend-owned levers on ranking — this isn't just "add meta tags."
+  </div>
+
+  <div class="mig-section-title">What & why</div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🔍 What is SEO?</div>
+      <ul>
+        <li>Process of improving a site's visibility in organic (unpaid) search results</li>
+        <li>Three pillars: <strong>crawlability</strong> (can bots find/access pages), <strong>indexability</strong> (can they be stored/ranked), <strong>relevance/authority</strong> (content quality, keywords, backlinks)</li>
+        <li>Search engine pipeline: <strong>crawl</strong> (discover URLs) → <strong>render</strong> (execute JS if needed) → <strong>index</strong> (store content) → <strong>rank</strong> (score against query + signals)</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🎯 Why it matters</div>
+      <ul>
+        <li>Organic search is free, compounding traffic vs paid ads — highest long-term ROI channel for most sites</li>
+        <li>Ranking signals overlap heavily with UX: fast, accessible, mobile-friendly sites rank better <em>and</em> convert better</li>
+        <li>Business case: e-commerce/content/SaaS marketing sites live or die by organic discovery</li>
+        <li>Bad SEO on an SPA = invisible to search = the app effectively doesn't exist for new users</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🖥️ Rendering strategy is the #1 SEO lever</div>
+      <ul>
+        <li><strong>CSR (client-only React/Vue SPA):</strong> Googlebot can execute JS but with delay/budget limits; other crawlers (bots, social previews, Bing older behavior) often don't — risk of empty/partial indexing</li>
+        <li><strong>SSR/SSG/ISR:</strong> full HTML delivered on first response — safest for SEO, no rendering gamble</li>
+        <li>Rule of thumb: any page you want ranked (marketing, blog, product) should be SSR or SSG; CSR is fine for logged-in app shells nobody needs to find via search</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mig-section-title">On-page technical SEO</div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🏷️ Meta tags</div>
+      <ul>
+        <li><code>&lt;title&gt;</code> — unique per page, ~50-60 chars, primary keyword near front</li>
+        <li><code>&lt;meta name="description"&gt;</code> — ~150-160 chars, doesn't directly rank but drives click-through from SERP</li>
+        <li><code>&lt;link rel="canonical"&gt;</code> — tells search engines the "real" URL when content is duplicated/accessible via multiple paths (query params, trailing slash, http/https)</li>
+        <li><code>&lt;meta name="robots" content="noindex,nofollow"&gt;</code> — exclude thank-you/admin/duplicate pages from index</li>
+        <li><code>&lt;html lang="en"&gt;</code> + <code>hreflang</code> tags for multi-language/region targeting</li>
+      </ul>
+      <pre><code>&lt;title&gt;Buy Running Shoes Online | Acme&lt;/title&gt;
+&lt;meta name="description" content="Shop running shoes..."&gt;
+&lt;link rel="canonical" href="https://acme.com/shoes"&gt;</code></pre>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">📱 Open Graph & social</div>
+      <ul>
+        <li><code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>og:url</code> — control how links look when shared (Slack, Facebook, LinkedIn)</li>
+        <li><code>twitter:card</code> family for X/Twitter-specific preview cards</li>
+        <li>og:image should be pre-sized (1200×630) and absolute URL — relative paths break most scrapers</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🧱 Semantic HTML & structure</div>
+      <ul>
+        <li>One <code>&lt;h1&gt;</code> per page describing the main topic; logical <code>h2</code>/<code>h3</code> hierarchy (don't skip levels for styling reasons)</li>
+        <li>Use <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code> — semantics help crawlers parse content structure, not just divs everywhere</li>
+        <li>Descriptive <code>alt</code> text on images (also accessibility + image search ranking)</li>
+        <li>Internal links use real <code>&lt;a href&gt;</code> tags (not <code>onClick</code> + JS navigation) — crawlers follow hrefs to discover pages</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🗺️ Sitemap & robots.txt</div>
+      <ul>
+        <li><code>sitemap.xml</code> — machine-readable list of all indexable URLs with lastmod/priority; submit via Search Console; auto-generated by Next.js/frameworks</li>
+        <li><code>robots.txt</code> — tells crawlers what NOT to crawl (admin, search results pages, filters); doesn't remove from index by itself, use <code>noindex</code> for that</li>
+        <li>Broken/orphaned pages: 404s and redirect chains waste crawl budget — audit and fix regularly</li>
+      </ul>
+      <pre><code># robots.txt
+User-agent: *
+Disallow: /admin/
+Sitemap: https://acme.com/sitemap.xml</code></pre>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🧩 Structured data (Schema.org)</div>
+      <ul>
+        <li>JSON-LD in <code>&lt;script type="application/ld+json"&gt;</code> — describes entities (Product, Article, FAQ, Breadcrumb, Organization) in machine-readable form</li>
+        <li>Enables <strong>rich results</strong> in SERP: star ratings, price, FAQ dropdowns, breadcrumb trail — higher CTR even without ranking higher</li>
+        <li>Validate with Google's Rich Results Test — invalid schema is ignored, not penalized</li>
+      </ul>
+      <pre><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Running Shoe",
+  "offers": { "@type": "Offer", "price": "89.99" }
+}
+&lt;/script&gt;</code></pre>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">📶 Core Web Vitals & mobile</div>
+      <ul>
+        <li>LCP, INP, CLS are direct ranking signals ("Page Experience") since 2021 — see Performance tab for details</li>
+        <li><strong>Mobile-first indexing:</strong> Google indexes the mobile version of your site by default — responsive design isn't optional</li>
+        <li>HTTPS is a baseline ranking requirement; mixed content/insecure forms hurt trust signals</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mig-section-title">Off-page & content</div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🔗 Backlinks & authority</div>
+      <ul>
+        <li>Other reputable sites linking to yours = trust signal (PageRank-derived); still one of the strongest ranking factors</li>
+        <li>Quality over quantity — one link from an authoritative domain beats 100 spammy directory links</li>
+        <li><code>rel="nofollow"</code>/<code>sponsored</code>/<code>ugc</code> on paid or user-generated links — don't pass authority you don't intend to endorse</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">✍️ Content & keywords</div>
+      <ul>
+        <li>Keyword research: match content to actual search intent (informational vs transactional vs navigational)</li>
+        <li>E-E-A-T (Experience, Expertise, Authoritativeness, Trust) — Google's quality framework, especially for YMYL (money/health) content</li>
+        <li>Content should answer the query fully — thin/duplicate content gets filtered out or deprioritized</li>
+        <li>URL slugs: short, readable, keyword-relevant (<code>/blog/react-seo-guide</code> not <code>/blog?id=4821</code>)</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">🌐 International & duplicate content</div>
+      <ul>
+        <li><code>hreflang</code> tells search engines which language/region version to serve per user</li>
+        <li>Duplicate content (same page reachable via multiple URLs) splits ranking signal — fix with canonical tags or 301 redirects</li>
+        <li>Consistent trailing-slash and www/non-www convention enforced via redirect, not left ambiguous</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mig-section-title">How to verify & measure SEO</div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🛠️ Tools to verify</div>
+      <ul>
+        <li><strong>Google Search Console:</strong> indexing status, crawl errors, Core Web Vitals field data, search queries driving clicks — the source of truth</li>
+        <li><strong>Google Rich Results Test / Schema Markup Validator:</strong> validate structured data</li>
+        <li><strong>Lighthouse SEO audit:</strong> automated checks (meta tags, crawlable links, viewport, alt text)</li>
+        <li><code>site:yourdomain.com</code> search — quick check of what's actually indexed</li>
+        <li><strong>"Fetch as Google" / URL Inspection tool:</strong> see exactly what Googlebot renders — catches CSR pages serving blank HTML</li>
+        <li>Third-party: Ahrefs, SEMrush, Screaming Frog (site crawler for broken links/redirect chains at scale)</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">📊 Metrics that matter</div>
+      <ul>
+        <li>Organic impressions/clicks/CTR per query (Search Console)</li>
+        <li>Indexed page count vs total pages (coverage report) — catches pages accidentally excluded</li>
+        <li>Core Web Vitals pass rate (field data, not lab)</li>
+        <li>Keyword ranking position over time for target terms</li>
+        <li>Crawl stats: crawl budget usage, crawl errors trend</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mig-section-title">Interview framing</div>
+  <div class="tip-row info">
+    <span>💡</span>
+    <span><strong>Senior signal:</strong> frame SEO as a shared concern between frontend architecture and content — "rendering strategy determines whether content is even crawlable; from there it's semantic HTML, meta/structured data, Core Web Vitals, and a clean sitemap/robots setup. I'd verify with Search Console and Lighthouse, not just guess."</span>
+  </div>
+  <div class="mig-cards">
+    <div class="mig-card">
+      <div class="mig-card-title">🎤 How to answer "how would you make this SPA SEO-friendly?"</div>
+      <ul>
+        <li><strong>1. Diagnose:</strong> is content CSR-only? Check what Googlebot actually sees (URL Inspection tool)</li>
+        <li><strong>2. Rendering fix:</strong> move indexable routes to SSR/SSG (Next.js, Nuxt, Astro, or prerendering service)</li>
+        <li><strong>3. Metadata:</strong> unique title/description/canonical per route, generated server-side</li>
+        <li><strong>4. Structured data:</strong> add JSON-LD for the page's entity type</li>
+        <li><strong>5. Crawlability:</strong> real <code>&lt;a&gt;</code> links, sitemap.xml, robots.txt reviewed</li>
+        <li><strong>6. Performance:</strong> hit Core Web Vitals thresholds — it's a ranking factor, not just UX</li>
+        <li><strong>7. Verify:</strong> Search Console coverage + Lighthouse SEO score post-launch</li>
+      </ul>
+    </div>
+    <div class="mig-card">
+      <div class="mig-card-title">⚠️ Common SEO mistakes</div>
+      <ul>
+        <li>Shipping a pure CSR marketing site and wondering why it doesn't rank</li>
+        <li>Duplicate <code>&lt;title&gt;</code>/meta across all pages (templated but never customized per route)</li>
+        <li>Blocking CSS/JS in robots.txt — Google needs to render the page to judge it</li>
+        <li>Soft 404s: page says "not found" but returns HTTP 200</li>
+        <li>Ignoring mobile performance because desktop looks fine — mobile-first indexing means mobile is what counts</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-seo -->
 
 
 <script>

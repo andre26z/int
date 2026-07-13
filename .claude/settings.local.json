@@ -25,7 +25,8 @@
       "Bash(awk '/id=\"tab-automation\"/{f=1} f&&/step-num/{print}' ai-engineering-cheatsheet.html)",
       "Bash(awk 'NR>=353 && NR<=1470' ai-engineering-cheatsheet.html)",
       "Bash(perl -0pi -e 's{\\(<!-- DECISION TABLE -->.*?step-num\">\\)9\\(</div>\\)}{${1}7${2}}s; s{\\(<!-- PRODUCTION CHECKLIST -->.*?step-num\">\\)10\\(</div>\\)}{${1}8${2}}s' ai-engineering-cheatsheet.html)",
-      "Bash(awk '/id=\"tab-automation\"/{f=1} f&&/step-num/{print} /tab-automation -->/{f=0}' ai-engineering-cheatsheet.html)"
+      "Bash(awk '/id=\"tab-automation\"/{f=1} f&&/step-num/{print} /tab-automation -->/{f=0}' ai-engineering-cheatsheet.html)",
+      "Bash(grep -n \"</main>\\\\|</div>\\\\s*$\\\\|tab-threejs\" \"/mnt/c/Users/Job/Desktop/int/threejs-webgl-cheatsheet.html\")"
     ]
   }
 }

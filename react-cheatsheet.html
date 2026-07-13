@@ -334,6 +334,7 @@
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-arch" onclick="switchTab('arch')">Architecture</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rn" onclick="switchTab('rn')">React Native</button>
 </nav>
 
 
@@ -3171,6 +3172,139 @@ export async function requireAuth() {
 
 </div><!-- /arch-page -->
 </div><!-- /tab-arch -->
+
+<!-- ===== REACT NATIVE TAB ===== -->
+<div id="tab-rn" class="tab-panel" role="tabpanel">
+<div class="arch-page">
+
+  <div class="arch-intro">
+    <strong>React Native</strong> — same React mental model (components, hooks, JSX, unidirectional data flow) but renders to native mobile UI instead of the DOM. Same language, different rendering target and host APIs. This tab covers RN's core concepts and where it genuinely diverges from web React.
+  </div>
+
+  <div class="arch-section-title">Core concepts</div>
+  <div class="layer-stack">
+    <div class="layer" style="background:var(--accent-purple-bg)">
+      <span class="layer-icon">🧠</span>
+      <span class="layer-name">JS thread</span>
+      <span class="layer-desc">Runs your React code, business logic, state — same reconciler/fiber engine as React DOM</span>
+      <div class="layer-tools"><span class="layer-tool">Hermes engine</span><span class="layer-tool">React reconciler</span></div>
+    </div>
+    <div class="layer" style="background:var(--accent-blue-bg)">
+      <span class="layer-icon">🌉</span>
+      <span class="layer-name">Bridge / JSI</span>
+      <span class="layer-desc">Serializes calls between JS and native so components render as real native views, not a WebView</span>
+      <div class="layer-tools"><span class="layer-tool">JSI (new arch)</span><span class="layer-tool">Bridge (legacy)</span></div>
+    </div>
+    <div class="layer" style="background:var(--accent-teal-bg)">
+      <span class="layer-icon">📱</span>
+      <span class="layer-name">Native UI thread</span>
+      <span class="layer-desc">Actual OS widgets — UIView on iOS, android.view on Android — driven by the JS-described tree</span>
+      <div class="layer-tools"><span class="layer-tool">UIKit</span><span class="layer-tool">Android View</span></div>
+    </div>
+    <div class="layer" style="background:var(--accent-coral-bg)">
+      <span class="layer-icon">🧩</span>
+      <span class="layer-name">Native modules</span>
+      <span class="layer-desc">Camera, GPS, Bluetooth, filesystem — anything outside pure UI is a native module exposed to JS</span>
+      <div class="layer-tools"><span class="layer-tool">TurboModules</span><span class="layer-tool">Native SDKs</span></div>
+    </div>
+  </div>
+
+  <div class="arch-section-title">What carries over from React (web)</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">✅ Unchanged</div>
+      <ul>
+        <li>Components, JSX, props, hooks (<code>useState</code>, <code>useEffect</code>, <code>useContext</code>, custom hooks) — identical</li>
+        <li>Unidirectional data flow, reconciliation, keys in lists — identical</li>
+        <li>State management libs work as-is: Redux, Zustand, TanStack Query, Context</li>
+        <li>Same component composition patterns, same mental model for re-renders</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">🔁 Same idea, different API</div>
+      <ul>
+        <li>Navigation instead of URL routing — no browser history, no <code>&lt;a href&gt;</code></li>
+        <li>Styling is JS objects, not CSS files/classes</li>
+        <li>Animations use native-driver APIs instead of CSS transitions</li>
+        <li>Testing: React Native Testing Library mirrors RTL's API almost 1:1</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="arch-section-title">Key differences from React DOM</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🏷️ No HTML elements</div>
+      <p>No <code>&lt;div&gt;</code>/<code>&lt;span&gt;</code>/<code>&lt;p&gt;</code> — RN ships its own primitive components that map to native views:</p>
+      <ul>
+        <li><code>&lt;View&gt;</code> — like <code>div</code> (layout container, flexbox by default)</li>
+        <li><code>&lt;Text&gt;</code> — required to render any string; text can't float outside it</li>
+        <li><code>&lt;Image&gt;</code>, <code>&lt;ScrollView&gt;</code>, <code>&lt;FlatList&gt;</code>/<code>&lt;SectionList&gt;</code> (virtualized lists — critical for perf, no native scroll+DOM)</li>
+        <li><code>&lt;TextInput&gt;</code>, <code>&lt;Pressable&gt;</code>/<code>&lt;TouchableOpacity&gt;</code> instead of <code>&lt;input&gt;</code>/<code>&lt;button&gt;</code></li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">🎨 Styling</div>
+      <ul>
+        <li><code>StyleSheet.create({...})</code> — JS objects, camelCase props (<code>backgroundColor</code>, not <code>background-color</code>)</li>
+        <li><strong>Flexbox by default</strong> on every <code>View</code> (web needs <code>display:flex</code> explicitly); default <code>flexDirection: 'column'</code> (web defaults to row)</li>
+        <li>No CSS cascade/selectors — styles don't inherit except <code>Text</code> nesting; no global stylesheets, no media queries (use <code>Dimensions</code>/<code>useWindowDimensions</code>)</li>
+        <li>No CSS-in-JS pseudo-classes (<code>:hover</code> is meaningless — touch devices don't hover)</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">🧭 Navigation vs routing</div>
+      <ul>
+        <li>No URL/browser history — navigation is a stack managed by a library (<strong>React Navigation</strong>, Expo Router)</li>
+        <li>Screens pushed/popped like native stack navigation; tabs/drawers are first-class patterns, not custom-built</li>
+        <li>Deep linking replaces the concept of URLs but needs explicit config to map paths to screens</li>
+        <li>Expo Router brings file-based routing (Next.js-like) on top of React Navigation</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">📦 Rendering & runtime</div>
+      <ul>
+        <li>No DOM, no <code>document</code>/<code>window</code> — any web-only library (most DOM manipulation libs) doesn't work</li>
+        <li>New architecture: <strong>JSI</strong> lets JS call native methods synchronously; old bridge was async/batched JSON — this is why old RN felt laggy on lists/gestures</li>
+        <li><strong>Hermes</strong> — RN's own JS engine, optimized for mobile startup time/memory over V8/JSC</li>
+        <li>No hot-reload of a browser tab — uses Metro bundler + Fast Refresh</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">🔧 Platform-specific code</div>
+      <ul>
+        <li><code>Platform.OS === 'ios' | 'android'</code> checks, or file suffixes: <code>Button.ios.js</code> / <code>Button.android.js</code> auto-resolved by bundler</li>
+        <li>Some components/behaviors differ per OS (e.g. shadow via <code>elevation</code> on Android vs <code>shadow*</code> props on iOS)</li>
+        <li>No such concept exists in web React — one codebase, one rendering target (the browser)</li>
+      </ul>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-title">📲 Native APIs & permissions</div>
+      <ul>
+        <li>Camera, push notifications, biometrics, filesystem — accessed via native modules, each requiring OS-level permission prompts</li>
+        <li><strong>Expo</strong> wraps most common native modules with a managed workflow (no Xcode/Android Studio needed for many apps); "bare" RN gives full native control but you own the native build</li>
+        <li>App store review process (Apple/Google) is a deploy step with no web equivalent — builds, signing, review turnaround</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="arch-section-title">Interview framing</div>
+  <div class="arch-cards">
+    <div class="arch-card">
+      <div class="arch-card-title">🎤 "How is React Native different from React?"</div>
+      <ul>
+        <li><strong>Same:</strong> component model, hooks, JSX, state management, unidirectional data flow, reconciliation</li>
+        <li><strong>Different rendering target:</strong> native views instead of DOM nodes — <code>View</code>/<code>Text</code> instead of <code>div</code>/<code>span</code></li>
+        <li><strong>Different styling model:</strong> JS objects + flexbox-by-default, no CSS cascade</li>
+        <li><strong>Different navigation model:</strong> stack-based screen navigation instead of URL routing</li>
+        <li><strong>Access to native APIs</strong> (camera, sensors, push) via native modules, plus platform-specific code paths and app store deployment</li>
+        <li>Senior framing: "It's React's programming model retargeted at native UI — the concepts transfer, the host environment doesn't."</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-rn -->
 
 <script>
   function switchTab(id) {
