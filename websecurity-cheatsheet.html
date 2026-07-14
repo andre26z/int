@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Web Security Cheatsheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fdf6e3;
+    --accent-amber-text: #7a5c00;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #f0f0ee; border-color: var(--border-hover); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 2rem 0 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .section-label:hover { color: var(--text-muted); }
+  .section-label:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 4px; }
+  .section-label .chevron { font-size: 0.6rem; transition: transform 0.2s; }
+  .section-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .grid.collapsed { display: none; }
+  .section-label:first-child { margin-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-header:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .card-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tag-auth      { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .tag-api       { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .tag-vuln      { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .tag-infra     { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .tag-observ    { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .tag-secrets   { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+  .tag-ai        { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .card-header .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .card-body ul {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-body li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--text); }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    background: #2e2e2c;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #f0f0ee;
+  }
+
+  .card-body pre {
+    margin-top: 0.75rem;
+    background: #f0f0ee;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .card-body pre code { background: none; padding: 0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* tabs */
+  .tab-nav { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-size: 0.85rem; font-weight: 500; padding: 8px 18px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* search + chips */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  .search-input { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
+
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --border: #2e2e2c;
+      --border-hover: #3e3e3c;
+      --text: #f0f0ee;
+      --text-muted: #9e9e9b;
+      --text-faint: #6b6b68;
+      --accent-purple-bg: #26215c;
+      --accent-purple-text: #afa9ec;
+      --accent-teal-bg: #04342c;
+      --accent-teal-text: #5dcaa5;
+      --accent-coral-bg: #4a1b0c;
+      --accent-coral-text: #f0997b;
+      --accent-blue-bg: #042c53;
+      --accent-blue-text: #85b7eb;
+      --accent-pink-bg: #4b1528;
+      --accent-pink-text: #ed93b1;
+      --accent-amber-bg: #3d2e00;
+      --accent-amber-text: #e0b84a;
+    }
+    .card-body code { background: #2a2a28; }
+    .card-body pre { background: #2a2a28; }
+    .pill { background: #252523; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Web Security cheatsheet</h1>
+    <p>AppSec, API security, observability &amp; distributed tracing, and AI/agent security — full-stack must-knows</p>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-ai" onclick="switchTab('ai')">AI Security</button>
+</nav>
+
+<!-- ===== CHEATSHEET TAB ===== -->
+<div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="filters">
+    <button class="btn" id="toggleAll">Collapse all</button>
+    <button class="btn active" onclick="filterAll()">All</button>
+    <button class="btn" onclick="filterBy('auth')">AuthN / AuthZ</button>
+    <button class="btn" onclick="filterBy('vuln')">Common vulns</button>
+    <button class="btn" onclick="filterBy('api')">API security</button>
+    <button class="btn" onclick="filterBy('secrets')">Secrets &amp; input</button>
+    <button class="btn" onclick="filterBy('infra')">Distributed systems</button>
+    <button class="btn" onclick="filterBy('observ')">Observability</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search — JWT, CSRF, rate limit, tracing, secrets, OWASP…" oninput="csSearch(this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="csChip('JWT',this)">JWT</button>
+    <button class="chip" onclick="csChip('CSRF',this)">CSRF</button>
+    <button class="chip" onclick="csChip('SQL injection',this)">SQLi</button>
+    <button class="chip" onclick="csChip('rate limit',this)">Rate limiting</button>
+    <button class="chip" onclick="csChip('OWASP',this)">OWASP Top 10</button>
+    <button class="chip" onclick="csChip('OpenTelemetry',this)">OpenTelemetry</button>
+    <button class="chip" onclick="csChip('secrets manager',this)">Secrets mgmt</button>
+    <button class="chip" onclick="csChip('mTLS',this)">mTLS</button>
+  </div>
+  <p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
+
+<main class="page">
+
+  <button class="section-label" data-section="auth" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Authentication &amp; authorization</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔑</div>
+        <span class="card-title">Authentication vs authorization</span>
+        <span class="tag tag-auth">AuthN/Z</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Authentication</strong> — who you are (login, password, MFA, SSO, biometrics)</li>
+          <li><strong>Authorization</strong> — what you can do (roles, permissions, scopes, policies)</li>
+          <li>Always check authz on <strong>every</strong> request server-side — never trust client-side role checks alone</li>
+          <li><strong>Broken access control</strong> is #1 on OWASP Top 10 — most common real-world exploit path</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🎫</div>
+        <span class="card-title">Session-based vs token-based auth (JWT)</span>
+        <span class="tag tag-auth">AuthN/Z</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Session</strong> — server stores session id, cookie holds reference; easy to revoke, needs shared store (Redis) across instances</li>
+          <li><strong>JWT</strong> — self-contained signed token (header.payload.signature); stateless, scales horizontally, but hard to revoke before expiry</li>
+          <li>Store JWT in <strong>httpOnly, Secure, SameSite</strong> cookie — not localStorage (XSS can read localStorage)</li>
+          <li>Use short-lived <strong>access tokens</strong> (5–15 min) + long-lived <strong>refresh tokens</strong> (rotated, stored server-side/httpOnly)</li>
+          <li>Always verify <code>alg</code> server-side — never trust client-supplied algorithm (alg:none attack)</li>
+        </ul>
+        <pre><code>Authorization: Bearer eyJhbGciOiJIUzI1NiIs...</code></pre>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🧩</div>
+        <span class="card-title">OAuth 2.0 &amp; OpenID Connect</span>
+        <span class="tag tag-auth">AuthN/Z</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>OAuth 2.0</strong> — authorization framework (delegated access, "app X can act on my behalf")</li>
+          <li><strong>OIDC</strong> — identity layer on top of OAuth 2.0 (adds <code>id_token</code>, "who is this user")</li>
+          <li><strong>Authorization Code + PKCE</strong> — standard flow for SPAs/mobile; prevents code interception</li>
+          <li>Never use <strong>implicit flow</strong> anymore — tokens exposed in URL fragment, deprecated</li>
+          <li>Validate <code>redirect_uri</code>, <code>state</code> (CSRF), and <code>nonce</code> (replay) on every flow</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🧱</div>
+        <span class="card-title">RBAC, ABAC &amp; least privilege</span>
+        <span class="tag tag-auth">AuthN/Z</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>RBAC</strong> — permissions tied to roles (admin, editor, viewer); simple, coarse-grained</li>
+          <li><strong>ABAC</strong> — permissions from attributes (user dept, resource owner, time of day); fine-grained, policy-engine friendly (OPA, Cedar)</li>
+          <li><strong>Principle of least privilege</strong> — every identity (human or service) gets minimum scope needed, nothing more</li>
+          <li>Enforce authz centrally (middleware/gateway) — don't scatter checks across handlers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="auth">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔐</div>
+        <span class="card-title">Password storage &amp; MFA</span>
+        <span class="tag tag-auth">AuthN/Z</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Hash with <strong>bcrypt / argon2 / scrypt</strong> — salted, slow by design; never MD5/SHA1 for passwords</li>
+          <li><strong>MFA</strong> — TOTP (authenticator app), WebAuthn/passkeys (phishing-resistant), SMS is weakest (SIM swap risk)</li>
+          <li>Rate-limit + lock login endpoints against credential stuffing / brute force</li>
+          <li>Check new passwords against breached-password lists (e.g. HaveIBeenPwned API)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="vuln" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Common vulnerabilities (OWASP Top 10)</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="vuln">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">💉</div>
+        <span class="card-title">Injection (SQL, NoSQL, command)</span>
+        <span class="tag tag-vuln">Vuln</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Always use <strong>parameterized queries / prepared statements</strong> — never string-concat user input into a query</li>
+          <li>ORMs (Prisma, TypeORM, SQLAlchemy) parameterize by default — raw query builders don't</li>
+          <li>Command injection — avoid shelling out with user input; if unavoidable, use argument arrays, not string interpolation</li>
+          <li>NoSQL injection — sanitize operators like <code>$where</code>, <code>$gt</code> in MongoDB query objects</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vuln">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🕸️</div>
+        <span class="card-title">XSS (cross-site scripting)</span>
+        <span class="tag tag-vuln">Vuln</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Stored</strong> — malicious script saved in DB, served to all viewers; <strong>Reflected</strong> — script in URL/query, echoed back; <strong>DOM-based</strong> — client-side JS writes untrusted data into DOM</li>
+          <li>Escape output by context (HTML, attribute, JS, URL) — frameworks (React, Vue) auto-escape by default, but <code>dangerouslySetInnerHTML</code>/<code>v-html</code> bypass it</li>
+          <li>Set a strict <strong>Content-Security-Policy</strong> header to block inline scripts and unknown origins</li>
+          <li>Sanitize any HTML you must render with a vetted lib (DOMPurify), never regex</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vuln">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🎭</div>
+        <span class="card-title">CSRF (cross-site request forgery)</span>
+        <span class="tag tag-vuln">Vuln</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Attacker tricks logged-in user's browser into firing state-changing request to your site using their cookies</li>
+          <li>Defense: <strong>SameSite=Lax/Strict</strong> cookies (biggest win), CSRF tokens (double-submit or synchronizer pattern), check <code>Origin</code>/<code>Referer</code> header</li>
+          <li>Token-based APIs (Bearer in header, not cookie) are inherently CSRF-immune — browser doesn't auto-attach headers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vuln">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🌍</div>
+        <span class="card-title">SSRF (server-side request forgery)</span>
+        <span class="tag tag-vuln">Vuln</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Server tricked into making requests to internal-only resources (metadata endpoints, internal APIs) via attacker-supplied URL</li>
+          <li>Classic target: cloud metadata service (<code>169.254.169.254</code>) to steal IAM credentials</li>
+          <li>Defense: allowlist destination hosts, block requests to private IP ranges, disable redirects on outbound fetch, network-segment the fetching service</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vuln">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📦</div>
+        <span class="card-title">Insecure deserialization &amp; supply chain</span>
+        <span class="tag tag-vuln">Vuln</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Never deserialize untrusted data with native/pickle-style deserializers (Python <code>pickle</code>, Java native serialization) — arbitrary code execution risk</li>
+          <li>Use JSON with schema validation instead of native object serialization for untrusted input</li>
+          <li>Supply chain: pin dependency versions, run <code>npm audit</code>/<code>pip-audit</code>/Snyk/Dependabot in CI, verify package provenance (SLSA, sigstore)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="vuln">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">⚙️</div>
+        <span class="card-title">Security misconfiguration &amp; headers</span>
+        <span class="tag tag-vuln">Vuln</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Disable verbose error pages/stack traces in production — leaks internals</li>
+          <li>Key security headers: <code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code>, <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options</code>/<code>frame-ancestors</code>, <code>Referrer-Policy</code></li>
+          <li>Remove default credentials, unused endpoints, debug/admin panels before shipping</li>
+          <li>Keep frameworks/dependencies patched — known-CVE components are a top real-world entry point</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="secrets" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Input validation &amp; secrets management</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="secrets">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">✅</div>
+        <span class="card-title">Input validation principles</span>
+        <span class="tag tag-secrets">Secrets/Input</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Allowlist, not denylist</strong> — define what's valid (type, length, format, range), reject everything else</li>
+          <li>Validate on the <strong>server</strong> always — client-side validation is UX only, trivially bypassed</li>
+          <li>Use schema validators (Zod, Joi, Pydantic, class-validator) at API boundaries</li>
+          <li>Validate file uploads: type by content (magic bytes, not extension), size limits, store outside webroot, scan for malware</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="secrets">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗝️</div>
+        <span class="card-title">Secrets management</span>
+        <span class="tag tag-secrets">Secrets/Input</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Never commit secrets to git — use <strong>.gitignore</strong>, pre-commit scanners (gitleaks, truffleHog)</li>
+          <li>Use a secrets manager: <strong>AWS Secrets Manager, HashiCorp Vault, GCP Secret Manager, Doppler</strong> — not plaintext env files in prod</li>
+          <li>Inject secrets at runtime (env vars from secret store, or sidecar/CSI driver in k8s) — never bake into container images</li>
+          <li>Rotate secrets regularly and on employee offboarding; short-lived credentials (STS tokens) over long-lived static keys</li>
+          <li>Separate secrets per environment (dev/staging/prod) — no shared prod credentials in lower environments</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="secrets">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🔒</div>
+        <span class="card-title">Encryption in transit &amp; at rest</span>
+        <span class="tag tag-secrets">Secrets/Input</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>In transit</strong> — TLS 1.2+ everywhere, including internal service-to-service traffic (mTLS in a mesh)</li>
+          <li><strong>At rest</strong> — encrypt databases/disks (KMS-managed keys), encrypt sensitive columns (PII) at the app layer for defense in depth</li>
+          <li>Never log sensitive data (passwords, tokens, PII, card numbers) — mask/redact in logging middleware</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="api" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>API security</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🚪</div>
+        <span class="card-title">API gateways</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Single entry point: centralizes authN, rate limiting, request validation, routing, TLS termination</li>
+          <li>Common gateways: <strong>Kong, AWS API Gateway, Apigee, Envoy Gateway, Traefik</strong></li>
+          <li>Terminates client auth (API key/JWT/OAuth) so downstream services trust the gateway, not re-verify every hop</li>
+          <li>Also handles request/response transformation, schema validation, and traffic shaping (canary, blue/green)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">⏱️</div>
+        <span class="card-title">Rate limiting &amp; throttling</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Protects against brute force, scraping, and abuse; algorithms: <strong>token bucket, sliding window, fixed window</strong></li>
+          <li>Apply per-key limits (per user/API key/IP), with separate stricter limits on auth endpoints</li>
+          <li>Return <code>429 Too Many Requests</code> with <code>Retry-After</code> header</li>
+          <li>Implement at gateway/edge (Cloudflare, Kong, nginx <code>limit_req</code>) so it's centralized, not per-service</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">🪪</div>
+        <span class="card-title">API authentication patterns</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>API keys</strong> — simple, coarse (service-to-service, low-trust partner APIs); rotate + scope them</li>
+          <li><strong>Bearer/JWT</strong> — user or service identity, stateless verification</li>
+          <li><strong>mTLS</strong> — both client and server present certs; strong for internal service-to-service auth in a mesh</li>
+          <li><strong>HMAC request signing</strong> — signs payload with shared secret (webhooks, e.g. Stripe signatures) to prove integrity + origin</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔍</div>
+        <span class="card-title">Traffic inspection &amp; WAF</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>WAF</strong> (Cloudflare, AWS WAF, ModSecurity) — inspects HTTP traffic against known attack signatures (OWASP CRS), blocks before it hits app</li>
+          <li>Bot management / DDoS protection sits alongside WAF at the edge</li>
+          <li>API-specific tools inspect schema conformance (OpenAPI spec) and flag anomalous payloads, not just signature matches</li>
+          <li>Log all inspected traffic to SIEM for later forensics — inspection without logging loses the audit trail</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="api">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🧵</div>
+        <span class="card-title">BOLA / broken object level authorization</span>
+        <span class="tag tag-api">API</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>#1 API-specific OWASP risk — user A supplies user B's object id (<code>/orders/123</code>) and server doesn't check ownership</li>
+          <li>Fix: always scope queries to the authenticated principal (<code>WHERE user_id = :currentUser</code>), never trust IDs from the client alone</li>
+          <li>Use non-guessable IDs (UUIDs) as defense in depth, but authz check is the real fix, not obscurity</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="infra" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Distributed systems &amp; secure design</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="infra">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🕸️</div>
+        <span class="card-title">Service-to-service security (mTLS &amp; mesh)</span>
+        <span class="tag tag-infra">Distributed</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Zero-trust internal networking — every service authenticates every other service, no implicit trust from being "inside the VPC"</li>
+          <li>Service mesh (<strong>Istio, Linkerd</strong>) automates mTLS between pods, gives per-service authz policy without app code changes</li>
+          <li>Sidecar proxy (Envoy) intercepts traffic, enforces mTLS + authz + observability uniformly</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="infra">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">📬</div>
+        <span class="card-title">Event-driven / async security</span>
+        <span class="tag tag-infra">Distributed</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Validate message schema/payload at consumer boundary — queues (Kafka, SQS, RabbitMQ) carry untrusted data too</li>
+          <li>Sign or authenticate messages between producers/consumers if crossing trust boundaries</li>
+          <li>Idempotency keys prevent duplicate-delivery from causing double side effects (double charges etc.)</li>
+          <li>Dead-letter queues + alerting so poison messages don't silently fail or get replayed into an attack loop</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="infra">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧯</div>
+        <span class="card-title">Incident response basics</span>
+        <span class="tag tag-infra">Distributed</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Steps: <strong>detect → contain → eradicate → recover → post-mortem</strong></li>
+          <li>Contain first: rotate leaked secrets, revoke tokens/sessions, isolate affected service before deep root-causing</li>
+          <li>Correlate logs/metrics/traces across services to find blast radius and root cause</li>
+          <li>Blameless post-mortem — document timeline, root cause, and concrete follow-up actions (not just "be more careful")</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" data-section="observ" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Observability &amp; distributed tracing</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">📊</div>
+        <span class="card-title">Three pillars: logs, metrics, traces</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Logs</strong> — discrete timestamped events, good for "what happened" detail; structured (JSON) beats free text for querying</li>
+          <li><strong>Metrics</strong> — aggregated numeric time series (latency, error rate, throughput); cheap to store, great for alerting/dashboards</li>
+          <li><strong>Traces</strong> — a request's full path across services, showing where time/errors occur; essential in microservices</li>
+          <li><strong>RED method</strong> (Rate, Errors, Duration) and <strong>USE method</strong> (Utilization, Saturation, Errors) are standard dashboard frameworks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔭</div>
+        <span class="card-title">OpenTelemetry</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Vendor-neutral standard (SDKs + Collector) for emitting logs, metrics, and traces — instrument once, export anywhere</li>
+          <li><strong>Trace context propagation</strong> (W3C traceparent header) links spans across service boundaries into one distributed trace</li>
+          <li>Collector receives, batches, and routes telemetry to backends (Jaeger, Tempo, Datadog, Honeycomb) — decouples app code from vendor</li>
+          <li>Auto-instrumentation libraries exist for most languages/frameworks — reduces manual span creation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">📈</div>
+        <span class="card-title">Grafana, Prometheus &amp; alerting</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Prometheus</strong> — pull-based metrics scraping + time-series storage; <strong>Grafana</strong> — visualization/dashboarding layer on top (also queries Loki for logs, Tempo for traces)</li>
+          <li>Alertmanager routes threshold breaches to PagerDuty/Slack; define SLO-based alerts (error budget burn rate), not just static thresholds</li>
+          <li>Dashboards should answer "is it broken" (SLO panel) before "why" (drill-down panels)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">🛰️</div>
+        <span class="card-title">APM &amp; enterprise observability platforms</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Splunk</strong> — log aggregation/SIEM, strong for security log correlation and compliance search</li>
+          <li><strong>Dynatrace / Datadog / New Relic</strong> — full-stack APM: auto-discovery of services, dependency maps, root-cause AI, real user monitoring</li>
+          <li>APM ties a slow/error trace directly to the offending code path (deep code-level visibility), beyond what raw metrics show</li>
+          <li>Use these to correlate security signals (auth failures, anomalous traffic spikes) with system health during incident response</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="observ">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🐞</div>
+        <span class="card-title">Using tracing to debug production issues</span>
+        <span class="tag tag-observ">Observability</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Find the slow/failed request's trace id → view span waterfall → spot the service/hop where latency or error originates</li>
+          <li>Correlate trace id with logs (structured logging should include trace id on every line) to pull exact error context</li>
+          <li>Common finds: N+1 downstream calls, missing cache, a single slow dependency cascading into timeouts upstream (fan-out amplification)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
+<!-- ===== AI SECURITY TAB ===== -->
+<div id="tab-ai" class="tab-panel" role="tabpanel">
+  <div class="filters">
+    <button class="btn active" onclick="aiFilterAll()">All</button>
+    <button class="btn" onclick="aiFilterBy('ai')">AI security</button>
+  </div>
+
+<main class="page">
+
+  <button class="section-label" data-section="ai" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>AI &amp; agentic application security</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="ai">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧠</div>
+        <span class="card-title">Prompt injection</span>
+        <span class="tag tag-ai">AI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Direct</strong> — user types malicious instructions straight into the prompt ("ignore previous instructions...")</li>
+          <li><strong>Indirect</strong> — malicious instructions hidden in a doc/webpage/email the model retrieves and treats as trusted content — bigger real-world risk for RAG/agents</li>
+          <li>Mitigations: separate system/user/tool content channels, treat retrieved content as untrusted data (never as instructions), output/input filtering, least-privilege tool access so injection can't escalate to real damage</li>
+          <li>No fully reliable prevention exists yet — defense in depth (input filtering + restricted tool scope + human approval on sensitive actions) is the practical answer</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ai">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🛂</div>
+        <span class="card-title">Access control for agents &amp; tools</span>
+        <span class="tag tag-ai">AI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Give the agent's tool calls the same least-privilege scoping as any service identity — scoped API keys, not admin creds</li>
+          <li>Agent should inherit (not exceed) the permissions of the human/session invoking it — never elevate privilege through a tool call</li>
+          <li>Require human-in-the-loop confirmation for irreversible/high-impact actions (payments, deletes, prod deploys, sending external messages)</li>
+          <li>Sandbox code-execution tools (containers, no network by default, resource limits) — treat generated code as untrusted</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ai">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🕵️</div>
+        <span class="card-title">Sensitive data handling in LLM pipelines</span>
+        <span class="tag tag-ai">AI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>PII/secrets can leak into prompts, logs, and third-party model provider requests — redact/mask before sending, and before storing in traces</li>
+          <li>Watch <strong>data residency</strong> and vendor data-retention/training-use policies when sending customer data to a hosted LLM API</li>
+          <li>RAG pipelines must respect source-document access control — don't let retrieval bypass authz the original doc had</li>
+          <li>Model outputs can also leak training or context data (membership inference, verbatim regurgitation) — treat outputs as sensitive too</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ai">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">👁️</div>
+        <span class="card-title">Monitoring &amp; observability for AI behavior</span>
+        <span class="tag tag-ai">AI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Langfuse</strong>, Helicone, LangSmith — LLM-specific observability: trace prompts/completions, token usage/cost, latency, eval scores per call</li>
+          <li>Log full prompt + tool calls + outputs (redacted) per request so incidents are replayable — a normal log line won't capture agent reasoning steps</li>
+          <li>Track drift/anomalies: sudden spike in refusals, tool-call errors, cost per request, or unusual output patterns can signal an attack or model regression</li>
+          <li>Add guardrail/eval layers (output classifiers, PII detectors, toxicity filters) as a monitored pipeline stage, not just a one-time prompt tweak</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ai">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧰</div>
+        <span class="card-title">Model &amp; supply-chain risks</span>
+        <span class="tag tag-ai">AI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Insecure output handling</strong> — never blindly render/execute LLM output (HTML, SQL, shell); treat it like any other untrusted user input</li>
+          <li><strong>Model/data poisoning</strong> — if fine-tuning on external data, validate/curate the dataset; supply-chain risk same as any dependency</li>
+          <li>Pin and vet third-party models/plugins/tools an agent can call — a malicious MCP server or tool is a new supply-chain vector</li>
+          <li>Rate-limit and cost-cap LLM API usage — prevents both abuse (scraping via your app) and runaway spend from a looping agent</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ai">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fdf6e3">🧾</div>
+        <span class="card-title">OWASP Top 10 for LLM Applications (reference map)</span>
+        <span class="tag tag-ai">AI</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>LLM01 Prompt Injection · LLM02 Insecure Output Handling · LLM03 Training Data Poisoning · LLM04 Model Denial of Service</li>
+          <li>LLM05 Supply Chain Vulnerabilities · LLM06 Sensitive Information Disclosure · LLM07 Insecure Plugin/Tool Design</li>
+          <li>LLM08 Excessive Agency · LLM09 Overreliance · LLM10 Model Theft</li>
+          <li>Useful as a checklist when threat-modeling a new agentic feature before shipping</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
+<script>
+  // ── Tab switching ──────────────────────────────────────────────────────────
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // ── Card toggle ────────────────────────────────────────────────────────────
+  function toggle(header) {
+    const card = header.parentElement;
+    const expanded = card.classList.toggle('open');
+    header.setAttribute('aria-expanded', String(expanded));
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.hasAttribute('aria-expanded') && e.target.hasAttribute('role')) {
+      e.preventDefault(); toggle(e.target);
+    }
+  });
+
+  // ── Section collapse ───────────────────────────────────────────────────────
+  function toggleSection(btn) {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!expanded));
+    const grid = btn.nextElementSibling;
+    if (grid) grid.classList.toggle('collapsed', expanded);
+  }
+
+  // ── Cheatsheet filter ──────────────────────────────────────────────────────
+  function filterAll() {
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('noResultsCheatsheet').style.display = 'none';
+  }
+
+  function filterBy(tag) {
+    const panel = document.getElementById('tab-cheatsheet');
+    panel.querySelectorAll('.card').forEach(c => {
+      c.style.display = c.dataset.tag === tag ? '' : 'none';
+    });
+    panel.querySelectorAll('.grid').forEach(g => {
+      const visible = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = visible ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = visible ? '' : 'none';
+    });
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+
+  // ── AI tab filter ───────────────────────────────────────────────────────────
+  function aiFilterAll() {
+    const panel = document.getElementById('tab-ai');
+    panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+  function aiFilterBy(tag) {
+    const panel = document.getElementById('tab-ai');
+    panel.querySelectorAll('.card').forEach(c => c.style.display = c.dataset.tag === tag ? '' : 'none');
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+
+  // ── Cheatsheet search ──────────────────────────────────────────────────────
+  function csSearch(q) {
+    const panel = document.getElementById('tab-cheatsheet');
+    const noRes = document.getElementById('noResultsCheatsheet');
+    panel.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+    panel.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    if (!q.trim()) {
+      panel.querySelectorAll('.card').forEach(c => c.style.display = '');
+      panel.querySelectorAll('.section-label, .grid').forEach(el => el.style.display = '');
+      panel.querySelector('.filters .btn:nth-child(2)').classList.add('active');
+      noRes.style.display = 'none'; return;
+    }
+    const lq = q.toLowerCase();
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const m = c.textContent.toLowerCase().includes(lq);
+      c.style.display = m ? '' : 'none';
+      if (m) any = true;
+    });
+    panel.querySelectorAll('.grid').forEach(g => {
+      const v = [...g.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      g.style.display = v ? '' : 'none';
+      const lbl = g.previousElementSibling;
+      if (lbl && lbl.classList.contains('section-label')) lbl.style.display = v ? '' : 'none';
+    });
+    noRes.style.display = any ? 'none' : 'block';
+  }
+
+  function csChip(kw, el) {
+    const active = el.classList.contains('active');
+    document.querySelectorAll('#tab-cheatsheet .chips .chip').forEach(c => c.classList.remove('active'));
+    const inp = document.getElementById('searchCheatsheet');
+    if (active) { if (inp) inp.value = ''; csSearch(''); }
+    else { el.classList.add('active'); if (inp) inp.value = kw; csSearch(kw); }
+  }
+
+  // ── Collapse all / Expand all (cheatsheet) ────────────────────────────────
+  const toggleAllBtn = document.getElementById('toggleAll');
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', () => {
+      const panel = document.getElementById('tab-cheatsheet');
+      const visible = [...panel.querySelectorAll('.card')].filter(c => c.style.display !== 'none');
+      const anyOpen = visible.some(c => c.classList.contains('open'));
+      visible.forEach(c => {
+        if (anyOpen) { c.classList.remove('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }
+        else { c.classList.add('open'); c.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true'); }
+      });
+      toggleAllBtn.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+    });
+  }
+</script>
+</body>
+</html>
