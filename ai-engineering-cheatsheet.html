@@ -3338,7 +3338,7 @@
 <div id="tab-realexamples" class="tab-panel" role="tabpanel">
 <div class="build-page">
   <div class="build-intro">
-    <strong>Real Examples</strong> — two automations I shipped, end to end. Each shows the architecture (cards + arrows), what runs at every node, and <em>why</em> it's built that way.
+    <strong>Real Examples</strong> — three automations I shipped, end to end. Each shows the architecture (cards + arrows), what runs at every node, and <em>why</em> it's built that way.
   </div>
 
   <!-- ========= EXAMPLE 1: PRODUCT-TEST PLATFORM ========= -->
@@ -3516,6 +3516,107 @@
 
       <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Why n8n + WebSocket:</strong> n8n handles the poll → filter → AI loop visually with zero backend boilerplate; the WebSocket makes it feel live. The Schedule interval is your throttle — a faster tick = more LLM cost, so rate-limit deliberately.</div></div>
       <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>Odds move fast. Pin the fixture + minute in the payload so a late-arriving push can be shown as stale, and sign the <code>/broadcast</code> endpoint so nobody can inject fake picks.</div></div>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <!-- ========= EXAMPLE 3: NIGHTLY RECONCILIATION AGENT (AWS Bedrock) ========= -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Nightly reconciliation agent — gambling platform (AWS Bedrock)</div>
+        <div class="step-subtitle">Midnight run: deposits, withdrawals, bets, balances all have to add up</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Every night at midnight, an <strong>EventBridge Scheduler</strong> rule kicks off a <strong>Bedrock Agent</strong> whose whole job is to check whether the money math on the platform still adds up: sum of deposits minus withdrawals minus net bet losses/wins should equal the change in wallet balances, per user and in aggregate. Rather than a hardcoded SQL job, the agent <strong>reasons</strong> over the numbers — it decides which queries to run, flags what's off, explains <em>why</em> it thinks something's wrong (timing lag vs. a real leak), and only pages someone when it's actually confident there's a discrepancy.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Flow — high level</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">🕛</span><span class="box-label">EventBridge Scheduler</span><span class="box-sub">cron: 0 0 * * *</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box coral"><span class="box-icon">🤖</span><span class="box-label">Bedrock Agent</span><span class="box-sub">Claude on Bedrock</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">🗄️</span><span class="box-label">Action groups</span><span class="box-sub">Lambda → Postgres/Redshift</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box teal"><span class="box-icon">🧮</span><span class="box-label">Reconciliation</span><span class="box-sub">deposits vs withdrawals vs bets vs balances</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box purple"><span class="box-icon">📣</span><span class="box-label">Alert / report</span><span class="box-sub">Slack + S3 PDF</span></div>
+        </div>
+      </div>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Node by node — what runs at each step</p>
+
+      <!-- NODE 1: TRIGGER -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box amber"><span class="box-icon">🕛</span><span class="box-label">1 · EventBridge Scheduler</span><span class="box-sub">cron 00:00 UTC daily</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">A <strong>cron schedule</strong> (not a rate) fires once a day, right after the platform's daily cutoff, and invokes the Bedrock Agent's <code>InvokeAgent</code> API via a thin Lambda. Midnight is picked deliberately — it's after the last settlement batch of the day but before next-day traffic starts, so the numbers are stable while the agent works.</p>
+      <div class="flow-steps">
+        <div class="flow-card amber"><div class="flow-card-num">⏱</div><div><div class="flow-card-title">Scheduled invoke</div><div class="flow-card-desc">EventBridge Scheduler → Lambda → <code>bedrock-agent-runtime.invoke_agent()</code>, passing a fresh session ID and a fixed prompt: "Run last-24h reconciliation for date {date}."</div></div></div>
+      </div>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 2: AGENT REASONING -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box coral"><span class="box-icon">🧠</span><span class="box-label">2 · Bedrock Agent</span><span class="box-sub">plans which checks to run</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">The agent (Claude on Bedrock) doesn't just execute one fixed query — it plans a short sequence of checks, calling its <strong>action groups</strong> (Lambda functions registered as tools) one at a time, reading each result before deciding the next call.</p>
+      <div class="flow-steps">
+        <div class="flow-card coral"><div class="flow-card-num">1</div><div><div class="flow-card-title">System prompt: financial auditor, not a chatbot</div><div class="flow-card-desc">"You are a reconciliation agent for a gambling platform. For the given date, verify: Σdeposits − Σwithdrawals − net bet P/L = Δwallet balances, at platform level and per high-volume user. Call the provided tools to fetch numbers — never assume or estimate a figure you can query."</div></div></div>
+        <div class="flow-card blue"><div class="flow-card-num">2</div><div><div class="flow-card-title">Plans the query sequence</div><div class="flow-card-desc">Typical order: pull daily deposit/withdrawal totals → pull net bet settlement (wins − losses) → pull wallet balance deltas → compute the gap → if platform-level gap ≠ 0 beyond a cent-level rounding tolerance, drill into per-user sums to isolate which accounts are off.</div></div></div>
+        <div class="flow-card teal"><div class="flow-card-num">3</div><div><div class="flow-card-title">Explains, doesn't just flag</div><div class="flow-card-desc">Distinguishes a real mismatch from a known-benign one (e.g. a withdrawal stuck in "pending" at the payment provider still counts as deducted but not yet settled) before deciding whether to alert.</div></div></div>
+      </div>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 3: ACTION GROUPS -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box blue"><span class="box-icon">🗄️</span><span class="box-label">3 · Action groups</span><span class="box-sub">Lambda tools → warehouse</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">Each action group is a Lambda behind an OpenAPI schema the agent reads to know what it can call — the agent never touches the database directly, only these narrow, read-only tools.</p>
+      <div class="flow-steps">
+        <div class="flow-card blue"><div class="flow-card-num">a</div><div><div class="flow-card-title"><code>getPaymentTotals(date, userId?)</code></div><div class="flow-card-desc">Sums confirmed deposits and withdrawals for the date from the payments table (Postgres via RDS Proxy, or Redshift for the aggregate rollups).</div></div></div>
+        <div class="flow-card blue"><div class="flow-card-num">b</div><div><div class="flow-card-title"><code>getBetSettlement(date, userId?)</code></div><div class="flow-card-desc">Net win/loss across settled bets for the date — stake in, payout out, per user and platform-wide.</div></div></div>
+        <div class="flow-card blue"><div class="flow-card-num">c</div><div><div class="flow-card-title"><code>getWalletDelta(date, userId?)</code></div><div class="flow-card-desc">Wallet balance at end-of-day minus start-of-day, from an immutable ledger table — this is the ground truth the other two are checked against.</div></div></div>
+        <div class="flow-card amber"><div class="flow-card-num">d</div><div><div class="flow-card-title"><code>getFlaggedTransactions(date)</code></div><div class="flow-card-desc">Pending/failed/reversed transactions for the date — lets the agent explain a gap instead of just reporting one.</div></div></div>
+      </div>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>All four tools are <strong>read-only</strong> (SELECT-only DB role). The agent audits money; it never moves it — no write/refund/adjust action is exposed, by design.</div></div>
+
+      <div class="arch-arrow-down">↓</div>
+
+      <!-- NODE 4: OUTPUT -->
+      <div class="arch-diagram">
+        <div class="arch-row" style="justify-content:flex-start">
+          <div class="arch-box purple"><span class="box-icon">📣</span><span class="box-label">4 · Report + alert</span><span class="box-sub">structured output → Slack / S3</span></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem">The agent's final response is forced into structured JSON (via a closing tool call, <code>submitReconciliationResult</code>), so downstream code never has to parse free text.</p>
+      <div class="flow-steps">
+        <div class="flow-card purple"><div class="flow-card-num">1</div><div><div class="flow-card-title">Structured verdict</div><div class="flow-card-desc"><code>{ status: "ok" | "discrepancy", gapAmount, affectedUsers: [...], explanation }</code> — the wrapper Lambda receiving <code>invoke_agent</code>'s response parses this, not prose.</div></div></div>
+        <div class="flow-card teal"><div class="flow-card-num">2</div><div><div class="flow-card-title">Clean night → S3 report only</div><div class="flow-card-desc">Status <code>ok</code>: write a dated JSON/PDF summary to S3 for audit trail. No page, no noise.</div></div></div>
+        <div class="flow-card coral"><div class="flow-card-num">3</div><div><div class="flow-card-title">Discrepancy → Slack page</div><div class="flow-card-desc">Status <code>discrepancy</code>: post to a finance-ops Slack channel with the gap amount, affected user IDs, and the agent's explanation — a human decides the next action, the agent never auto-corrects a balance.</div></div></div>
+      </div>
+
+      <ul>
+        <li><strong>Trigger:</strong> Amazon EventBridge Scheduler, daily cron at 00:00 UTC (after settlement batch, before next-day traffic).</li>
+        <li><strong>Agent:</strong> Amazon Bedrock Agent running Claude, with 4 read-only action groups (Lambda + OpenAPI schemas) for payments, bets, wallet ledger, and flagged transactions.</li>
+        <li><strong>Data:</strong> RDS Postgres (transactional, via RDS Proxy) for per-user lookups; Redshift for platform-wide daily rollups.</li>
+        <li><strong>Output:</strong> structured JSON verdict → S3 (audit trail, always) → Slack webhook (only on discrepancy).</li>
+        <li><strong>Guardrails:</strong> DB role used by the action groups is SELECT-only; the agent has no write/refund/adjust tool, so a hallucinated "fix" is structurally impossible, not just prompted against.</li>
+      </ul>
+
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Why an agent over a fixed SQL job:</strong> a hardcoded query flags every gap, including benign timing lag (a withdrawal "pending" at the payment provider). The agent cross-checks against flagged transactions and only escalates real mismatches — fewer false pages for finance-ops, without hiding real ones.</div></div>
     </div>
   </div>
 
