@@ -274,6 +274,20 @@
   .filters { max-width: 1200px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .qa-page-filters { max-width: 900px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
   .card-body pre { margin-top: 0.75rem; background: #f0f0ee; border-radius: var(--radius-sm); padding: 0.75rem 1rem; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.77rem; line-height: 1.6; color: var(--text); }
+
+  /* search + chips (same pattern as AI engineering cheatsheet) */
+  .search-wrap { max-width: 1200px; margin: 0 auto 0.75rem; }
+  #tab-qa .search-wrap { max-width: 900px; }
+  .search-input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .search-input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: transparent; }
+  .search-input::placeholder { color: var(--text-faint); }
+  .chips { max-width: 1200px; margin: 0 auto 1.25rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #tab-qa .chips { max-width: 900px; }
+  .chips-label { font-size: 0.72rem; color: var(--text-faint); margin-right: 2px; }
+  .chip { font-size: 0.74rem; padding: 3px 11px; border-radius: 20px; background: #3a3a38; color: #f0f0ee; border: 1px solid #3a3a38; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .chip:hover { border-color: var(--border-hover); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .no-results { max-width: 900px; margin: 2rem auto; text-align: center; color: var(--text-faint); font-size: 0.85rem; display: none; }
 </style>
 </head>
 <body>
@@ -281,17 +295,42 @@
 <header>
   <div>
     <h1>Vue.js interview cheatsheet</h1>
-    <p>Composition API, reactivity, performance, and ecosystem</p>
+    <p>Composition API, reactivity, performance, Nuxt, and ecosystem</p>
   </div>
 </header>
 
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-nuxt" onclick="switchTab('nuxt')">Nuxt</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
 </nav>
 
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchCheatsheet" placeholder="🔍 Search keywords — hydration, v-model, composables, Pinia…" oninput="searchPanel('tab-cheatsheet', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" title="Hydration = server-rendered HTML comes alive in the browser — Vue attaches listeners and state to the existing markup." onclick="chipSearch('tab-cheatsheet','hydration',this)">Hydration</button>
+    <button class="chip" title="Binding = connecting data to the template — v-bind for attributes, v-model for two-way form binding." onclick="chipSearch('tab-cheatsheet','bind',this)">Binding</button>
+    <button class="chip" title="Directives = v- prefixed template attributes (v-if, v-for, v-show…) that apply reactive behavior to the DOM." onclick="chipSearch('tab-cheatsheet','directive',this)">Directives</button>
+    <button class="chip" title="Lifecycle hooks = functions that run at moments of a component's life — onMounted, onUnmounted, onUpdated." onclick="chipSearch('tab-cheatsheet','lifecycle',this)">Lifecycle hooks</button>
+    <button class="chip" title="Reactivity = Vue tracks which code reads which state (via Proxies) and re-runs only what depends on a change." onclick="chipSearch('tab-cheatsheet','reactiv',this)">Reactivity</button>
+    <button class="chip" title="ref = the reactive box for a value; read/write via .value, auto-unwrapped in templates. The recommended default." onclick="chipSearch('tab-cheatsheet','ref',this)">ref</button>
+    <button class="chip" title="computed = a derived value that caches itself and recalculates only when its dependencies change." onclick="chipSearch('tab-cheatsheet','computed',this)">computed</button>
+    <button class="chip" title="watch = run a side effect (fetch, save, log) when specific state changes." onclick="chipSearch('tab-cheatsheet','watch',this)">watch</button>
+    <button class="chip" title="Composables = reusable functions built on the Composition API (useX) — Vue's custom hooks." onclick="chipSearch('tab-cheatsheet','composable',this)">Composables</button>
+    <button class="chip" title="v-model = two-way binding sugar: :value + @input on elements, :modelValue + @update:modelValue on components." onclick="chipSearch('tab-cheatsheet','v-model',this)">v-model</button>
+    <button class="chip" title="Slots = parent passes template content into a child; scoped slots let the child pass data back." onclick="chipSearch('tab-cheatsheet','slot',this)">Slots</button>
+    <button class="chip" title="Performance = compiler optimizations, v-memo, shallowRef, KeepAlive, lazy loading — make renders cheap." onclick="chipSearch('tab-cheatsheet','performance',this)">Performance</button>
+    <button class="chip" title="Pinia = the official Vue store — state, getters, actions, no mutations, full TypeScript inference." onclick="chipSearch('tab-cheatsheet','pinia',this)">Pinia</button>
+    <button class="chip" title="Vue Router = official SPA router — dynamic routes, nested views, navigation guards for auth." onclick="chipSearch('tab-cheatsheet','router',this)">Router</button>
+    <button class="chip" title="SSR = render HTML on the server for fast first paint + SEO, then hydrate in the browser. Nuxt is Vue's SSR framework." onclick="chipSearch('tab-cheatsheet','ssr',this)">SSR</button>
+    <button class="chip" title="KeepAlive = caches a component instance when you switch away, so its state survives tab/route changes." onclick="chipSearch('tab-cheatsheet','keepalive',this)">KeepAlive</button>
+    <button class="chip" title="Proxy = the JS feature Vue 3 reactivity is built on — get traps track reads, set traps trigger updates." onclick="chipSearch('tab-cheatsheet','proxy',this)">Proxy</button>
+    <button class="chip" title="Testing = Vitest + Vue Test Utils / Testing Library; createTestingPinia for stores; Playwright for E2E." onclick="chipSearch('tab-cheatsheet','test',this)">Testing</button>
+  </div>
   <div class="filters">
     <button class="btn" id="toggleAll">Collapse all</button>
     <button class="btn active" onclick="filterAll()">All</button>
@@ -301,6 +340,7 @@
     <button class="btn" onclick="filterBy('patterns')">Patterns</button>
     <button class="btn" onclick="filterBy('ecosystem')">Ecosystem</button>
   </div>
+  <p class="no-results" id="noResultsCheatsheet">No matches — try another keyword.</p>
 <main class="page">
 
   <button class="section-label" data-section="core" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core concepts</button>
@@ -579,7 +619,404 @@
 </main>
 </div><!-- /tab-cheatsheet -->
 
+<div id="tab-nuxt" class="tab-panel" role="tabpanel">
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchNuxt" placeholder="🔍 Search Nuxt — useFetch, Nitro, routeRules, hydration…" oninput="searchPanel('tab-nuxt', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" title="Hydration = the server-rendered HTML comes alive in the browser; mismatches happen when server and client render differently." onclick="chipSearch('tab-nuxt','hydration',this)">Hydration</button>
+    <button class="chip" title="useFetch = Nuxt's hydration-safe data fetching — runs on the server, result is transferred to the client, no double fetch." onclick="chipSearch('tab-nuxt','usefetch',this)">useFetch</button>
+    <button class="chip" title="Nitro = Nuxt's server engine — powers server/api routes and deploys anywhere (Node, edge, serverless)." onclick="chipSearch('tab-nuxt','nitro',this)">Nitro</button>
+    <button class="chip" title="routeRules = per-route rendering config: prerender this page, SSR that one, cache another (ISR/SWR)." onclick="chipSearch('tab-nuxt','routerules',this)">routeRules</button>
+    <button class="chip" title="SSR = render HTML on the server for fast first paint + SEO, then hydrate in the browser." onclick="chipSearch('tab-nuxt','ssr',this)">SSR</button>
+    <button class="chip" title="SSG = prerender pages to static HTML at build time — fastest possible delivery, ideal for marketing/docs." onclick="chipSearch('tab-nuxt','ssg',this)">SSG</button>
+    <button class="chip" title="Middleware = code that runs before navigating to a route — auth redirects, permission checks." onclick="chipSearch('tab-nuxt','middleware',this)">Middleware</button>
+    <button class="chip" title="Auto-imports = components, composables, and Vue APIs are available without import statements." onclick="chipSearch('tab-nuxt','auto-import',this)">Auto-imports</button>
+    <button class="chip" title="useState = Nuxt's SSR-safe shared state — survives the server→client transfer, unlike a plain ref in a composable." onclick="chipSearch('tab-nuxt','usestate',this)">useState</button>
+    <button class="chip" title="SEO = titles, meta tags, and Open Graph set via useHead / useSeoMeta, rendered on the server so crawlers see them." onclick="chipSearch('tab-nuxt','seo',this)">SEO</button>
+    <button class="chip" title="Layouts = shared page frames (header/footer/sidebar) in layouts/, chosen per page with definePageMeta." onclick="chipSearch('tab-nuxt','layout',this)">Layouts</button>
+    <button class="chip" title="runtimeConfig = env-driven config; server-only keys stay secret, public ones ship to the client." onclick="chipSearch('tab-nuxt','runtimeconfig',this)">runtimeConfig</button>
+  </div>
+  <div class="filters">
+    <button class="btn" id="toggleAllNuxt">Collapse all</button>
+    <button class="btn active" onclick="nuxtFilterAll()">All</button>
+    <button class="btn" onclick="nuxtFilter('core')">Core</button>
+    <button class="btn" onclick="nuxtFilter('data')">Data fetching</button>
+    <button class="btn" onclick="nuxtFilter('server')">Server</button>
+    <button class="btn" onclick="nuxtFilter('rendering')">Rendering</button>
+    <button class="btn" onclick="nuxtFilter('ecosystem')">Ecosystem</button>
+  </div>
+  <p class="no-results" id="noResultsNuxt">No matches — try another keyword.</p>
+<main class="page">
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Core</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">💚</div>
+        <span class="card-title">What is Nuxt & why use it</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Full-stack Vue framework — SSR, routing, data fetching, and a server runtime out of the box. Vue's equivalent of Next.js.</p>
+        <ul>
+          <li><strong>Solves what plain Vue SPA can't:</strong> SEO (crawlers get real HTML), fast first paint, server code in the same project</li>
+          <li>Convention over configuration: file-based routing, auto-imports, sensible defaults</li>
+          <li><strong>Nitro</strong> server engine — deploy to Node, edge, or serverless without config changes</li>
+          <li>When to skip it: internal dashboards/admin panels where SEO and first paint don't matter — plain Vue + Vite is simpler</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🗂️</div>
+        <span class="card-title">File-based routing & pages</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>pages/index.vue</code> → <code>/</code>; <code>pages/users/[id].vue</code> → <code>/users/:id</code> — the file tree <em>is</em> the router config</li>
+          <li>Dynamic params: <code>[id].vue</code>; catch-all: <code>[...slug].vue</code>; param read via <code>useRoute().params</code></li>
+          <li><code>&lt;NuxtLink&gt;</code> for navigation — prefetches linked pages when they enter the viewport</li>
+          <li><code>definePageMeta({ layout, middleware })</code> — per-page layout and guards</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🪄</div>
+        <span class="card-title">Auto-imports</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>No import statements for: components in <code>components/</code>, composables in <code>composables/</code>, utils in <code>utils/</code>, Vue APIs (<code>ref</code>, <code>computed</code>, <code>watch</code>)</li>
+          <li>Component names come from the path: <code>components/form/Input.vue</code> → <code>&lt;FormInput&gt;</code></li>
+          <li>Only what you use gets bundled — auto-import is compile-time, not runtime magic</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🖼️</div>
+        <span class="card-title">Layouts & route middleware</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Layouts:</strong> shared page frames in <code>layouts/</code> (<code>default.vue</code>, <code>admin.vue</code>) with <code>&lt;slot /&gt;</code> for the page — picked via <code>definePageMeta({ layout: 'admin' })</code></li>
+          <li><strong>Route middleware:</strong> runs before navigation — <code>middleware/auth.ts</code> with <code>defineNuxtRouteMiddleware</code>, redirect via <code>navigateTo('/login')</code></li>
+          <li>Global middleware: suffix <code>.global.ts</code> — runs on every navigation</li>
+          <li>Runs on server for first visit, on client for SPA navigations — don't assume browser APIs exist</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Data fetching</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📡</div>
+        <span class="card-title">useFetch vs useAsyncData vs $fetch</span>
+        <span class="tag tag-reactivity">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>useFetch(url):</strong> the default — fetches on the server during SSR, transfers the result in the payload, <strong>no re-fetch on the client</strong> (hydration-safe)</li>
+          <li><strong>useAsyncData(key, fn):</strong> same transfer mechanism, but any async function (DB call, SDK) — useFetch is sugar over it</li>
+          <li><strong>$fetch:</strong> plain fetch call, no payload transfer — use in event handlers (form submit, button click), never top-level in setup (causes double fetch)</li>
+          <li>Returns <code>{ data, status, error, refresh }</code> — all refs; <code>refresh()</code> re-runs on demand</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">📦</div>
+        <span class="card-title">Payload transfer & caching</span>
+        <span class="tag tag-reactivity">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Server fetch results are serialized into the HTML payload — the client <strong>hydrates from it instead of fetching again</strong>. This is why useFetch beats plain fetch in SSR</li>
+          <li>Each useFetch/useAsyncData has a <strong>key</strong> (auto from URL or explicit) — same key = shared cached result across components</li>
+          <li>Options: <code>lazy</code> (don't block navigation), <code>server: false</code> (client-only fetch), <code>watch</code> (refetch when a ref changes), <code>transform</code> (trim payload size)</li>
+          <li>Heavier server-cache needs → <code>routeRules</code> SWR or TanStack Query on top</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="data">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e1f5ee">🗃️</div>
+        <span class="card-title">useState — SSR-safe shared state</span>
+        <span class="tag tag-reactivity">Data</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>useState('key', () =&gt; init)</code> — a ref that's <strong>serialized from server to client</strong>, so state set during SSR survives hydration</li>
+          <li>A plain module-scope <code>ref</code> in a composable is <strong>dangerous in SSR</strong>: shared across all requests on the server → data leaks between users. useState is per-request</li>
+          <li>Same key = same state anywhere in the app — lightweight global store</li>
+          <li>Bigger apps: Pinia (via <code>@pinia/nuxt</code>) — also SSR-safe, adds devtools, getters, actions</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Server — Nitro</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="server">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🛠️</div>
+        <span class="card-title">Server routes — server/api</span>
+        <span class="tag tag-patterns">Server</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>// server/api/users/[id].get.ts
+export default defineEventHandler(async (event) => {
+  const id = getRouterParam(event, 'id')
+  return await db.user.findUnique({ where: { id } })
+})</pre>
+        <ul>
+          <li><code>server/api/users/[id].get.ts</code> → <code>GET /api/users/:id</code> — method from the file suffix</li>
+          <li>Full backend in the same project: DB access, auth, secrets — this code <strong>never ships to the browser</strong></li>
+          <li>Helpers: <code>readBody(event)</code>, <code>getQuery(event)</code>, <code>createError({ statusCode: 404 })</code></li>
+          <li>During SSR, useFetch to your own /api routes calls the function <strong>directly</strong> — no HTTP round trip</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="server">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">🔐</div>
+        <span class="card-title">runtimeConfig & env vars</span>
+        <span class="tag tag-patterns">Server</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>runtimeConfig</code> in <code>nuxt.config.ts</code>: top-level keys are <strong>server-only</strong> (API secrets, DB URLs); <code>public: {}</code> keys ship to the client</li>
+          <li>Override via env: <code>NUXT_API_SECRET</code> → <code>runtimeConfig.apiSecret</code>, <code>NUXT_PUBLIC_BASE_URL</code> → <code>runtimeConfig.public.baseUrl</code></li>
+          <li>Read with <code>useRuntimeConfig()</code> — in server routes it includes the secret keys, in components only public ones</li>
+          <li>Interview trap: putting a secret under <code>public</code> = it's in the JS bundle for anyone to read</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="server">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f1fb">⚙️</div>
+        <span class="card-title">Nitro engine & server middleware</span>
+        <span class="tag tag-patterns">Server</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Nitro</strong> = Nuxt's portable server runtime — one codebase deploys to Node, Vercel, Netlify, Cloudflare Workers, Lambda (presets, zero config)</li>
+          <li><code>server/middleware/</code> — runs on <strong>every request</strong> before route handlers: logging, auth token parsing, rate limiting</li>
+          <li>Built-in storage layer (<code>useStorage()</code>) and cached functions (<code>defineCachedEventHandler</code>)</li>
+          <li>Scheduled tasks, WebSocket support, and server plugins all live in the Nitro layer</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Rendering &amp; hydration</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🎛️</div>
+        <span class="card-title">Rendering modes — SSR, SSG, ISR, SPA</span>
+        <span class="tag tag-performance">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>// nuxt.config.ts
+routeRules: {
+  '/':          { prerender: true },        // SSG — static at build
+  '/blog/**':   { swr: 3600 },              // ISR — cached, revalidate hourly
+  '/app/**':    { ssr: false },             // SPA — client-only
+  '/dashboard': { ssr: true },              // SSR — per request
+}</pre>
+        <ul>
+          <li><strong>Per-route</strong>, one app — marketing pages prerendered, app pages SSR or SPA. This hybrid model is Nuxt's headline feature</li>
+          <li><strong>SSR:</strong> HTML per request — dynamic + SEO. <strong>SSG:</strong> HTML at build — fastest, content must be static. <strong>SWR/ISR:</strong> cached HTML, regenerated in the background</li>
+          <li><code>ssr: false</code> globally = plain SPA with Nuxt conveniences</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">💧</div>
+        <span class="card-title">Hydration & mismatch bugs</span>
+        <span class="tag tag-performance">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Hydration</strong> = the browser takes the server-rendered HTML and attaches Vue's reactivity and listeners to it — without re-creating the DOM.</p>
+        <ul>
+          <li><strong>Mismatch</strong> = server HTML ≠ first client render → console warning, broken UI. Causes: <code>Date.now()</code>/random values, <code>window</code>/<code>localStorage</code> reads during render, user-locale formatting</li>
+          <li>Fixes: browser-only code in <code>onMounted</code>, wrap browser-only markup in <code>&lt;ClientOnly&gt;</code>, fetch with useFetch (payload-transferred, consistent)</li>
+          <li><strong>Lazy hydration</strong> (Nuxt 3.9+): <code>&lt;LazyHeavyChart hydrate-on-visible /&gt;</code> — HTML shows immediately, JS activates when needed. Cuts TTI on heavy pages</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="rendering">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#faece7">🚀</div>
+        <span class="card-title">Performance in Nuxt</span>
+        <span class="tag tag-performance">Rendering</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Automatic code splitting</strong> per page — each route loads only its chunk</li>
+          <li><code>&lt;NuxtImg&gt;</code> (via <code>@nuxt/image</code>) — resize, modern formats, lazy loading</li>
+          <li><code>Lazy</code> prefix on any component (<code>&lt;LazyModal v-if="open"&gt;</code>) — chunk loads on first render</li>
+          <li><code>&lt;NuxtLink&gt;</code> prefetching + <code>routeRules</code> caching cover most wins before manual tuning</li>
+          <li>Then the usual Vue toolkit applies: <code>v-memo</code>, <code>shallowRef</code>, virtual scrolling</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Ecosystem</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🔎</div>
+        <span class="card-title">SEO — useHead & useSeoMeta</span>
+        <span class="tag tag-ecosystem">Ecosystem</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre>useSeoMeta({
+  title: post.title,
+  description: post.excerpt,
+  ogImage: post.cover,
+})</pre>
+        <ul>
+          <li>Rendered <strong>on the server</strong> — crawlers and link previews see real meta tags, the whole point of SSR for SEO</li>
+          <li><code>useHead</code> for anything in <code>&lt;head&gt;</code> (scripts, links); <code>useSeoMeta</code> for typed meta/OG/Twitter tags</li>
+          <li>Reactive — pass refs/computed and tags update with state</li>
+          <li>Dynamic OG images, sitemap, robots: <code>nuxt-og-image</code>, <code>@nuxtjs/sitemap</code> modules</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🧩</div>
+        <span class="card-title">Modules & plugins</span>
+        <span class="tag tag-ecosystem">Ecosystem</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Modules</strong> extend Nuxt at <strong>build time</strong> — added in <code>nuxt.config.ts</code>: <code>@pinia/nuxt</code>, <code>@nuxt/image</code>, <code>@nuxtjs/tailwindcss</code>, <code>@nuxt/content</code>, <code>@sidebase/nuxt-auth</code></li>
+          <li><strong>Plugins</strong> (<code>plugins/</code>) run at <strong>app startup</strong> — register libraries, provide helpers (<code>nuxtApp.provide</code>); suffix <code>.client.ts</code> / <code>.server.ts</code> to limit side</li>
+          <li><code>@nuxt/content</code>: markdown files → queryable content with code highlighting — docs/blogs with zero backend</li>
+        </ul>
+        <div class="pills">
+          <span class="pill">@pinia/nuxt</span>
+          <span class="pill">@nuxt/image</span>
+          <span class="pill">@nuxt/content</span>
+          <span class="pill">@nuxtjs/tailwindcss</span>
+          <span class="pill">VueUse</span>
+          <span class="pill">nuxt-og-image</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">☁️</div>
+        <span class="card-title">Deployment</span>
+        <span class="tag tag-ecosystem">Ecosystem</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><code>nuxt build</code> → Node server (<code>.output/</code>, run with <code>node .output/server/index.mjs</code>)</li>
+          <li><code>nuxt generate</code> → fully static site — any CDN/static host, no server needed</li>
+          <li>Nitro presets auto-detect Vercel/Netlify/Cloudflare — same code, platform-native output (edge functions, workers)</li>
+          <li>Decision: any SSR/ISR route or server/api → needs the server (or serverless) build; pure content site → generate + CDN</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="ecosystem">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fbeaf0">🆚</div>
+        <span class="card-title">Nuxt vs Next.js (interview classic)</span>
+        <span class="tag tag-ecosystem">Ecosystem</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li>Same category: full-stack meta-framework (Nuxt/Vue ↔ Next/React) — SSR, file routing, server routes, hybrid rendering in both</li>
+          <li><strong>Nuxt:</strong> auto-imports, per-route <code>routeRules</code>, Nitro's portable deploy targets, less boilerplate</li>
+          <li><strong>Next:</strong> React Server Components (streaming granular server/client split — Nuxt has no direct equivalent), bigger ecosystem/job market</li>
+          <li>Honest answer: pick by team's framework, not by meta-framework features — they've converged</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-nuxt -->
+
 <div id="tab-qa" class="tab-panel" role="tabpanel">
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchQa" placeholder="🔍 Search questions — hydration, nextTick, Teleport, Pinia…" oninput="searchPanel('tab-qa', this.value)">
+  </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" title="Hydration = server-rendered HTML comes alive in the browser — Vue attaches listeners and state to the existing markup." onclick="chipSearch('tab-qa','hydration',this)">Hydration</button>
+    <button class="chip" title="Binding = connecting data to the template — v-bind for attributes, v-model for two-way form binding." onclick="chipSearch('tab-qa','bind',this)">Binding</button>
+    <button class="chip" title="Directives = v- prefixed template attributes (v-if, v-for, v-show…) that apply reactive behavior to the DOM." onclick="chipSearch('tab-qa','directive',this)">Directives</button>
+    <button class="chip" title="Lifecycle hooks = functions that run at moments of a component's life — onMounted, onUnmounted, onUpdated." onclick="chipSearch('tab-qa','lifecycle',this)">Lifecycle hooks</button>
+    <button class="chip" title="Reactivity = Vue tracks which code reads which state (via Proxies) and re-runs only what depends on a change." onclick="chipSearch('tab-qa','reactiv',this)">Reactivity</button>
+    <button class="chip" title="computed = a derived value that caches itself and recalculates only when its dependencies change." onclick="chipSearch('tab-qa','computed',this)">computed</button>
+    <button class="chip" title="watch = run a side effect (fetch, save, log) when specific state changes." onclick="chipSearch('tab-qa','watch',this)">watch</button>
+    <button class="chip" title="nextTick = wait until Vue has patched the DOM after a state change — then measure, focus, or scroll." onclick="chipSearch('tab-qa','nexttick',this)">nextTick</button>
+    <button class="chip" title="Composables = reusable functions built on the Composition API (useX) — Vue's custom hooks." onclick="chipSearch('tab-qa','composable',this)">Composables</button>
+    <button class="chip" title="v-model = two-way binding sugar: :value + @input on elements, :modelValue + @update:modelValue on components." onclick="chipSearch('tab-qa','v-model',this)">v-model</button>
+    <button class="chip" title="Slots = parent passes template content into a child; scoped slots let the child pass data back." onclick="chipSearch('tab-qa','slot',this)">Slots</button>
+    <button class="chip" title="Teleport = render template content elsewhere in the DOM (e.g. body) — modals, toasts, dropdowns." onclick="chipSearch('tab-qa','teleport',this)">Teleport</button>
+    <button class="chip" title="KeepAlive = caches a component instance when you switch away, so its state survives tab/route changes." onclick="chipSearch('tab-qa','keepalive',this)">KeepAlive</button>
+    <button class="chip" title="Performance = compiler optimizations, v-memo, shallowRef, KeepAlive, lazy loading — make renders cheap." onclick="chipSearch('tab-qa','performance',this)">Performance</button>
+    <button class="chip" title="Pinia = the official Vue store — state, getters, actions, no mutations, full TypeScript inference." onclick="chipSearch('tab-qa','pinia',this)">Pinia</button>
+    <button class="chip" title="Guards = router hooks (beforeEach, beforeEnter) that run before navigation — auth checks, unsaved-changes prompts." onclick="chipSearch('tab-qa','guard',this)">Guards</button>
+    <button class="chip" title="Suspense = show fallback content while async setup() or async components resolve." onclick="chipSearch('tab-qa','suspense',this)">Suspense</button>
+    <button class="chip" title="Mixins = Vue 2 reuse pattern with implicit merging — replaced by composables for explicitness." onclick="chipSearch('tab-qa','mixin',this)">Mixins</button>
+    <button class="chip" title="XSS = v-html renders raw HTML; user content there is an injection risk — sanitize with DOMPurify." onclick="chipSearch('tab-qa','xss',this)">XSS</button>
+  </div>
   <div class="qa-page-filters">
     <button class="btn" id="toggleAllQa">Expand all</button>
     <button class="btn active" onclick="qaFilterAll()">All</button>
@@ -589,6 +1026,7 @@
     <button class="btn" onclick="qaFilter('ecosystem')">Router/State</button>
     <button class="btn" onclick="qaFilter('performance')">Advanced</button>
   </div>
+  <p class="no-results" id="noResultsQa">No matches — try another keyword.</p>
   <div class="qa-page">
 
   <button class="section-label" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>Basics</button>
@@ -1139,6 +1577,7 @@
 
   function panelFilterAll(panelId, gridSel, e) {
     const panel = document.getElementById(panelId);
+    clearSearchUI(panel);
     panel.querySelectorAll('.card').forEach(c => c.style.display = '');
     panel.querySelectorAll('.section-label, ' + gridSel).forEach(el => el.style.display = '');
     panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach(b => b.classList.remove('active'));
@@ -1147,7 +1586,14 @@
 
   function panelFilter(panelId, gridSel, attr, tag, e) {
     const panel = document.getElementById(panelId);
-    panel.querySelectorAll('.card').forEach(c => { c.style.display = c.getAttribute(attr) === tag ? '' : 'none'; });
+    clearSearchUI(panel);
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = c.getAttribute(attr) === tag;
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(match));
+    });
     panel.querySelectorAll(gridSel).forEach(grid => {
       const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
       grid.style.display = visible ? '' : 'none';
@@ -1162,6 +1608,54 @@
   function filterBy(tag) { panelFilter('tab-cheatsheet', '.grid', 'data-tag', tag, event); }
   function qaFilterAll() { panelFilterAll('tab-qa', '.qa-grid', event); }
   function qaFilter(tag) { panelFilter('tab-qa', '.qa-grid', 'data-qa-tag', tag, event); }
+  function nuxtFilterAll() { panelFilterAll('tab-nuxt', '.grid', event); }
+  function nuxtFilter(tag) { panelFilter('tab-nuxt', '.grid', 'data-tag', tag, event); }
+
+  const PANEL_CFG = {
+    'tab-cheatsheet': { grid: '.grid',    noRes: 'noResultsCheatsheet', input: 'searchCheatsheet' },
+    'tab-nuxt':       { grid: '.grid',    noRes: 'noResultsNuxt',       input: 'searchNuxt' },
+    'tab-qa':         { grid: '.qa-grid', noRes: 'noResultsQa',         input: 'searchQa' }
+  };
+
+  function clearSearchUI(panel) {
+    const input = panel.querySelector('.search-input');
+    if (input) input.value = '';
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    const nr = panel.querySelector('.no-results');
+    if (nr) nr.style.display = 'none';
+  }
+
+  function searchPanel(panelId, raw) {
+    const cfg = PANEL_CFG[panelId];
+    const panel = document.getElementById(panelId);
+    const term = raw.trim().toLowerCase();
+    panel.querySelectorAll('.filters .btn, .qa-page-filters .btn').forEach((b, i) => b.classList.toggle('active', i === 1));
+    panel.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    let any = false;
+    panel.querySelectorAll('.card').forEach(c => {
+      const match = !term || c.textContent.toLowerCase().includes(term);
+      c.style.display = match ? '' : 'none';
+      c.classList.toggle('open', !!term && match);
+      const h = c.querySelector('[aria-expanded]');
+      if (h) h.setAttribute('aria-expanded', String(!!term && match));
+      if (match) any = true;
+    });
+    panel.querySelectorAll(cfg.grid).forEach(grid => {
+      const visible = Array.from(grid.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      grid.style.display = visible ? '' : 'none';
+      const label = grid.previousElementSibling;
+      if (label && label.classList.contains('section-label')) label.style.display = visible ? '' : 'none';
+    });
+    document.getElementById(cfg.noRes).style.display = (term && !any) ? 'block' : 'none';
+  }
+
+  function chipSearch(panelId, term, el) {
+    const cfg = PANEL_CFG[panelId];
+    const input = document.getElementById(cfg.input);
+    const wasActive = el.classList.contains('active');
+    if (wasActive) { input.value = ''; searchPanel(panelId, ''); }
+    else { input.value = term; searchPanel(panelId, term); el.classList.add('active'); }
+  }
 
   function bindToggleAll(btnId, panelId) {
     const btn = document.getElementById(btnId);
@@ -1179,6 +1673,7 @@
   }
   bindToggleAll('toggleAll', 'tab-cheatsheet');
   bindToggleAll('toggleAllQa', 'tab-qa');
+  bindToggleAll('toggleAllNuxt', 'tab-nuxt');
 
   function toggle(header) {
     const card = header.parentElement;
