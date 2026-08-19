@@ -1919,6 +1919,81 @@
     </div>
   </div>
 
+  <div class="arch-section-title">Bedrock Agent, end to end (the loop)</div>
+  <div class="arch-cards">
+
+    <div class="arch-card">
+      <div class="arch-card-title">🔁 Not a single call — a loop</div>
+      <p>User sends natural-language ask ("create a ServiceNow ticket for this outage"). Agent figures out what to do, in what order, when it has enough info to answer. <strong>ReAct-style:</strong> reason → act (call tool / query KB / respond) → observe → reason again, repeat till done.</p>
+      <ul>
+        <li>You don't write this loop yourself in classic Bedrock Agents — it's managed — but understanding it is 80% of debugging "why wrong tool called" / "why stopped too early"</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🧰 Action groups = the toolbox</div>
+      <p>Named bundle of tools (e.g. "ServiceNowActions", "SAPLookup"). Each backed by two things:</p>
+      <ul>
+        <li><strong>OpenAPI / function schema</strong> — name, params, types, natural-language description per tool. This is what model reads to pick tool + args. Writing it well = most of the engineering work; vague description → sloppy tool selection</li>
+        <li><strong>Lambda function</strong> — actually executes. Model never touches ServiceNow/SAP directly, only outputs "call this function with these args." Lambda receives that, validates, hits the real REST/OData endpoint, returns result</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">📚 Knowledge Bases = managed RAG</div>
+      <p>Point at data source (S3, Confluence, etc.) → Bedrock chunks + embeds + indexes into vector store (OpenSearch Serverless, pgvector on Aurora). Agent queries mid-reasoning to ground answer in real docs instead of hallucinating.</p>
+      <ul>
+        <li>Ex: "what's our P1 incident policy" → retrieves actual policy doc, doesn't guess</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🧠 Session state / memory</div>
+      <p>Lets agent remember earlier turns in a conversation (or across sessions with newer memory features). Without it, every message stateless — agent re-asks for context already given.</p>
+    </div>
+
+  </div>
+
+  <div class="arch-section-title">AgentCore vs classic Bedrock Agents</div>
+  <div class="tip-row info"><span>🏗️</span><div><strong>Classic Bedrock Agents</strong> — fine for one contained agent, handful of action groups. Managed orchestration, less flexible.</div></div>
+  <div class="tip-row info"><span>🌐</span><div><strong>AgentCore</strong> — broader platform for running agents at production/enterprise scale. Framework + model agnostic: build with Strands, LangGraph, CrewAI, whatever, run on AgentCore infra instead of being locked into Bedrock's own orchestration.</div></div>
+
+  <div class="arch-section-title">AgentCore — the 5 pieces to know by name</div>
+  <div class="arch-cards">
+
+    <div class="arch-card">
+      <div class="arch-card-title">⚙️ Runtime</div>
+      <ul>
+        <li>Extended execution windows — up to 8 hours</li>
+        <li>Complete session isolation between users</li>
+        <li>Deploy via simple SDK: decorate agent function → becomes HTTP service AWS hosts for you</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🗂️ Memory</div>
+      <p>Persistent, structured memory across sessions — separate concern from the model's context window.</p>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🚪 Gateway</div>
+      <p>Lets agents discover and call tools in a standardized way. <strong>Most relevant to a ServiceNow/SAP-integration role</strong> — natural place to expose ServiceNow + SAP as callable tools behind a governed interface, instead of every agent hardcoding its own API client.</p>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🔐 Identity</div>
+      <p>Handles auth/permissions for what the agent (and the human behind it) is allowed to touch. Critical when agent can <em>write</em> to SAP/ServiceNow, not just read.</p>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-title">🧩 Harness</div>
+      <p>Newer managed, config-driven loop — replicates old "just configure it" Bedrock Agents experience, but on top of AgentCore infra.</p>
+    </div>
+
+  </div>
+
+  <div class="tip-row good"><span>💡</span><div><strong>Talking point:</strong> fraud detection agent design (above) already separates identity/permissions and observability as first-class concerns — that's the AgentCore mental model. Fair to say "designed with those separations in mind even before formally mapping onto AgentCore's primitives."</div></div>
+
   <div class="arch-section-title">Quote: an agent for Cometa Gaming — "Bet Concierge"</div>
   <div class="arch-cards">
 
