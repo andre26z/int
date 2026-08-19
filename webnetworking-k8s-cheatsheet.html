@@ -310,6 +310,8 @@
 <nav class="tab-nav" role="tablist">
   <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-cheatsheet" onclick="switchTab('cheatsheet')">Cheatsheet</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-qa" onclick="switchTab('qa')">Interview Q&amp;A</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-k8s" onclick="switchTab('k8s')">Kubernetes 101</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-mongo" onclick="switchTab('mongo')">MongoDB @ Cometa</button>
 </nav>
 
 
@@ -1521,6 +1523,528 @@ kubectl rollout history deployment/&lt;name&gt; -n &lt;ns&gt;</code></pre>
 
   </div><!-- /qa-page -->
 </div><!-- /tab-qa -->
+
+
+<!-- ===== KUBERNETES 101 TAB ===== -->
+<div id="tab-k8s" class="tab-panel" role="tabpanel">
+<main class="page">
+
+  <div style="max-width:900px;margin:0 auto 1.5rem">
+    <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.6">
+      Kubernetes explained plainly, in the order it actually clicks: <strong>what problem it solves → how a request travels through it → what each piece is and why it exists</strong>.
+      Framed around a streaming service (Pluto TV-style: ad-supported live TV, spiky traffic, many microservices, multi-region) since that's the interview context.
+    </p>
+  </div>
+
+  <!-- ── THE PROBLEM ── -->
+  <button class="section-label" data-section="k8s101" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>1. The problem Kubernetes solves</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">🔥</div>
+        <span class="card-title">Without Kubernetes: what actually goes wrong</span>
+        <span class="tag tag-core">Why it exists</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Say you run your app on a handful of servers by hand. Now, at 3am:</p>
+        <ul>
+          <li>A server crashes → app is down until a human notices and restarts it</li>
+          <li>Live sports drives 10x traffic → servers can't handle it, you're either paged to add capacity, or you already over-paid for capacity sitting idle all year</li>
+          <li>You need to ship a bug fix → taking the app offline to deploy isn't an option for a live TV service</li>
+          <li>You have 30 microservices → each needs its own scaling rules, health checks, deploy process — managed by hand, that's 30 different fires waiting to start</li>
+        </ul>
+        <p style="margin-top:0.5rem"><strong>Kubernetes is software that does all of this watching-and-fixing automatically</strong>, 24/7, across as many services and servers as you throw at it. That's the whole pitch — it's an automated ops team.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🌡️</div>
+        <span class="card-title">The core idea: desired state</span>
+        <span class="tag tag-core">Concept</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>You don't tell Kubernetes <em>how</em> to run your app step by step. You write down <em>what you want</em> — "5 copies of playback-api, always running" — and Kubernetes constantly checks reality against that and fixes any gap.</p>
+        <p style="margin-top:0.5rem"><strong>Analogy: a thermostat.</strong> You set 68°F (desired state). You don't operate the furnace manually. The thermostat checks the room temp on a loop and turns the furnace on/off to match. Kubernetes does this for your app instead of temperature — pod count, health, placement.</p>
+        <p style="margin-top:0.5rem">This loop — <em>check actual vs desired, fix the difference, repeat forever</em> — is called a <strong>control loop</strong>. Every automatic behavior in k8s (restarts, scaling, rollouts) is some version of this loop running.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── THE PIECES ── -->
+  <button class="section-label" data-section="k8s101" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>2. The pieces — what each thing is, and why it exists</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fe">🖥️</div>
+        <span class="card-title">Node — the machine</span>
+        <span class="tag tag-core">Infrastructure</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What it is:</strong> a physical or virtual server (a VM in the cloud, usually). Has CPU, memory, disk.</p>
+        <p><strong>Why it exists:</strong> your app has to physically run somewhere. A cluster is just a pool of nodes k8s can spread work across.</p>
+        <p style="margin-top:0.5rem"><strong>Think of it as:</strong> the floor space in a building. Nodes are the rooms available to rent out.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">📦</div>
+        <span class="card-title">Pod — one running copy of your app</span>
+        <span class="tag tag-core">Workload</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What it is:</strong> your app's container, actually running, wrapped with a bit of k8s metadata. Gets its own IP address. Usually 1 container per pod.</p>
+        <p><strong>Why it exists:</strong> it's the smallest thing k8s can schedule and manage. Instead of managing "a container," k8s manages "a pod" — same idea, k8s's unit of work.</p>
+        <p style="margin-top:0.5rem"><strong>Key fact:</strong> pods are disposable. One dies, k8s doesn't repair it — it throws it away and creates a fresh one. Never assume a specific pod sticks around.</p>
+        <p style="margin-top:0.5rem"><strong>Think of it as:</strong> one instance of your app, running. 5 pods of the same app = 5 identical copies running in parallel, sharing the load.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">♻️</div>
+        <span class="card-title">Deployment — keeps N copies alive, forever</span>
+        <span class="tag tag-core">Workload</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What it is:</strong> a config that says "run 5 pods of this image, and keep it that way." You basically never create pods by hand in production — you create a Deployment, and it creates/manages the pods for you.</p>
+        <p><strong>Why it exists:</strong> this is the "desired state" idea made concrete. Pod dies → Deployment notices the count dropped → creates a replacement. This is the self-healing part of k8s.</p>
+        <p style="margin-top:0.5rem">It's also how you <strong>deploy new code</strong>: change the image version in the Deployment, and it gradually replaces old pods with new ones (a "rolling update") without downtime.</p>
+        <p style="margin-top:0.5rem"><strong>Think of it as:</strong> the manager whose one job is "always keep exactly 5 copies of this app running, and know how to safely swap them for a new version."</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔌</div>
+        <span class="card-title">Service — a stable address for pods that keep changing</span>
+        <span class="tag tag-core">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What it is:</strong> a fixed internal IP + DNS name (e.g. <code>playback-api</code>) that sits in front of a group of pods.</p>
+        <p><strong>Why it exists:</strong> pods die and get replaced with new IPs constantly. If other services had to track individual pod IPs, everything would break every time a pod restarted. The Service is the one address that never changes — it always points at whichever pods are currently healthy.</p>
+        <p style="margin-top:0.5rem"><strong>Think of it as:</strong> a company's main phone number. The receptionist answering changes shift constantly (pods), but the phone number (Service) never does.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">🚪</div>
+        <span class="card-title">Ingress — the front door from the internet</span>
+        <span class="tag tag-core">Networking</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What it is:</strong> a router at the edge of the cluster. Reads the incoming URL (hostname/path) and decides which Service should handle it. Also usually handles HTTPS/TLS.</p>
+        <p><strong>Why it exists:</strong> Services are internal-only by default. Something has to be the actual public entry point from the internet, and route different URLs to different services (e.g. <code>/playback</code> → playback Service, <code>/ads</code> → ads Service).</p>
+        <p style="margin-top:0.5rem"><strong>Think of it as:</strong> the receptionist at the building entrance, directing visitors to the right department.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── HOW A REQUEST TRAVELS ── -->
+  <button class="section-label" data-section="k8s101" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>3. Putting it together — how one request actually travels</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fe">🧭</div>
+        <span class="card-title">Browser → your app: the full path</span>
+        <span class="tag tag-core">Flow</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ol style="padding-left:1.1rem;display:flex;flex-direction:column;gap:6px;margin-top:0.25rem">
+          <li><strong>User's browser</strong> requests <code>pluto.tv</code> → DNS points at your cloud load balancer</li>
+          <li><strong>Load balancer</strong> forwards traffic into the cluster → hits <strong>Ingress</strong></li>
+          <li><strong>Ingress</strong> reads the URL, picks the right <strong>Service</strong> (e.g. <code>playback-api</code>)</li>
+          <li><strong>Service</strong> forwards to one of the healthy <strong>Pods</strong> behind it (round-robin across replicas)</li>
+          <li><strong>Pod</strong> — your app container — handles the request, sends a response back the same path</li>
+        </ol>
+        <p style="margin-top:0.6rem">Nobody "picks" a pod manually — a component called <strong>kube-proxy</strong> runs on every node and programs the actual network routing rules that make step 4 happen, using only pods that pass their health check (see readiness probe below).</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">✅</div>
+        <span class="card-title">How k8s knows a pod is healthy</span>
+        <span class="tag tag-core">Probes</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>It asks it, repeatedly. Two questions, two probes:</p>
+        <ul>
+          <li><strong>Readiness probe</strong> — "can you take traffic right now?" Fails → pod is pulled out of the Service, gets zero traffic, but stays running (might just be warming up). This is what makes zero-downtime deploys possible: new pods only get traffic once they say they're ready.</li>
+          <li><strong>Liveness probe</strong> — "are you alive at all?" Fails repeatedly → k8s kills and restarts the container (recovers from a hang/deadlock).</li>
+        </ul>
+        <pre><code>readinessProbe:
+  httpGet: { path: /ready, port: 8080 }
+livenessProbe:
+  httpGet: { path: /healthz, port: 8080 }
+  failureThreshold: 3</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── EXAMPLE ── -->
+  <button class="section-label" data-section="k8s101" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>4. A real example, annotated</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">📄</div>
+        <span class="card-title">Deployment + Service for playback-api, line by line</span>
+        <span class="tag tag-core">Example</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>apiVersion: apps/v1
+kind: Deployment                 # "keep N pods running" object
+metadata:
+  name: playback-api
+spec:
+  replicas: 3                    # ← desired state: always 3 pods
+  selector:
+    matchLabels: { app: playback-api }
+  template:                      # ← the pod "stamp" used to create each copy
+    metadata:
+      labels: { app: playback-api }   # tag Service uses to find these pods
+    spec:
+      containers:
+        - name: playback-api
+          image: pluto/playback-api:1.4.2   # what code actually runs
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }  # min guaranteed
+            limits:   { cpu: "500m", memory: "512Mi" }  # hard ceiling
+          readinessProbe:
+            httpGet: { path: /ready, port: 8080 }
+---
+apiVersion: v1
+kind: Service                    # stable address for the pods above
+metadata:
+  name: playback-api
+spec:
+  selector: { app: playback-api }   # ← matches the label above, finds the pods
+  ports:
+    - port: 80
+      targetPort: 8080</code></pre>
+        <p style="margin-top:0.6rem"><code>kubectl apply -f playback.yaml</code> and Kubernetes does the rest: schedules 3 pods onto nodes with room, starts the containers, checks <code>/ready</code>, and once healthy, other services can reach it at <code>http://playback-api</code> — no IP addresses hardcoded anywhere.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── WHY IT MATTERS FOR STREAMING ── -->
+  <button class="section-label" data-section="k8s101" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>5. Why a streaming service specifically wants this</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">📈</div>
+        <span class="card-title">Spiky traffic → autoscaling</span>
+        <span class="tag tag-core">HPA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Daily prime-time peaks, plus unpredictable spikes (live sports, breaking news). <strong>Horizontal Pod Autoscaler (HPA)</strong> watches CPU (or a custom metric like concurrent streams) and adds/removes pods automatically.</p>
+        <pre><code>minReplicas: 6      # baseline, off-peak
+maxReplicas: 200    # room for a live-sports spike
+targetCPUUtilization: 65%</code></pre>
+        <p style="margin-top:0.4rem">Without this: either pay for 200-pod capacity around the clock, or fall over during the spike. HPA means you pay close to what you actually use.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🧩</div>
+        <span class="card-title">Dozens of microservices → contained failures</span>
+        <span class="tag tag-core">Isolation</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>EPG, ad-decisioning, recommendations, playback all scale and fail differently. Each gets its own Deployment, own resource limits — a bug or crash in recommendations can't take down playback. Limits keep one greedy service from starving its neighbors on a shared node.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fe">🚀</div>
+        <span class="card-title">Can't go offline → zero-downtime deploys</span>
+        <span class="tag tag-core">Rollout</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Ad-supported live TV can't take an outage to ship code. Rolling updates bring up new pods, wait for the readiness probe to pass, only then retire old pods — traffic never drops. Bad deploy → <code>kubectl rollout undo</code>, instant revert to the last working version.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fef3e2">🌎</div>
+        <span class="card-title">Multi-region → identical setup everywhere</span>
+        <span class="tag tag-core">Consistency</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>US, LatAm, Europe — one cluster per region, same YAML manifests deployed to each (config differences layered in separately). Avoids "works in US, broken in EU" drift from manual per-region setup.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">💰</div>
+        <span class="card-title">Thin ad margins → efficient packing</span>
+        <span class="tag tag-core">Cost</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Ad-supported = cents per view. One-VM-per-service wastes idle capacity you still pay for. The scheduler bin-packs many pods onto shared nodes using their resource requests, so nodes run efficiently rather than half-empty — combined with autoscaling, you rent close to what you use.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── OPS / DEBUGGING ── -->
+  <button class="section-label" data-section="k8s101" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>6. When something breaks — reading the signs</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">⚠️</div>
+        <span class="card-title">Pod states — what they mean, in plain terms</span>
+        <span class="tag tag-core">Debug</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>CrashLoopBackOff</strong> — the app keeps crashing right after starting. Check <code>kubectl logs --previous</code> for why.</li>
+          <li><strong>ImagePullBackOff</strong> — k8s can't download the image (wrong name/tag, or no registry access).</li>
+          <li><strong>Pending</strong> — no node has enough free CPU/memory to fit this pod. Cluster Autoscaler should add a node, or something's misconfigured.</li>
+          <li><strong>OOMKilled</strong> — pod hit its memory limit and got killed. Either the limit is too tight or there's a memory leak.</li>
+          <li><strong>Evicted</strong> — the node ran low on resources and k8s removed lower-priority pods to protect the node.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="k8s101">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">⌨️</div>
+        <span class="card-title">The 3 commands that answer 90% of "why is this broken"</span>
+        <span class="tag tag-core">Ops</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <pre><code>kubectl get pods                 # 1. is it even running? what state?
+kubectl describe pod &lt;pod&gt;       # 2. events at the bottom — the actual reason
+kubectl logs &lt;pod&gt; --previous    # 3. what did the app itself say before it died?</code></pre>
+        <p style="margin-top:0.5rem">In that order: status tells you something's wrong, describe tells you why k8s thinks it's wrong (scheduling/resource/image issues), logs tell you why the app itself thinks it's wrong (a bug, a bad connection, etc).</p>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-k8s -->
+
+<div id="tab-mongo" class="tab-panel" role="tabpanel">
+<main class="page">
+
+  <div style="max-width:900px;margin:0 auto 1.5rem">
+    <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.6">
+      Why a gambling platform (Cometa-style: sportsbook + casino) picks <strong>MongoDB, sharded, on Kubernetes</strong> — and why "no downtime" isn't a nice-to-have here, it's the whole point.
+    </p>
+  </div>
+
+  <!-- ── WHY IT MATTERS FOR GAMBLING ── -->
+  <button class="section-label" data-section="mongo" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>1. Why this industry is different</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">🎰</div>
+        <span class="card-title">Gambling = money moving in real time, with regulators watching</span>
+        <span class="tag tag-core">Context</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What's at stake:</strong> every bet, every spin, every balance update is real money, immediately. A bug that double-pays a bet, or lets someone withdraw more than their balance, is a direct financial loss — not a "we'll patch it later" bug.</p>
+        <p><strong>Why consistency &gt; almost everything else:</strong> a user's wallet balance must be the same number no matter which server, region, or replica answers the read. Two different answers to "what's my balance?" is a trust and compliance failure, not just a UX glitch.</p>
+        <p style="margin-top:0.5rem"><strong>Why uptime is regulatory, not just commercial:</strong> licensed operators (UKGC, MGA, etc.) have obligations around fair play, responsible gambling limits, and audit trails being enforced <em>continuously</em>. If the system is down, self-exclusion checks and stake limits can't be enforced — that's a compliance breach, not just lost revenue.</p>
+        <p style="margin-top:0.5rem"><strong>Think of it as:</strong> a bank crossed with a live sports broadcast. Money-grade correctness, broadcast-grade traffic spikes (kickoff, halftime, a big match going to penalties).</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fff4e5">⚡</div>
+        <span class="card-title">Why downtime specifically is unacceptable</span>
+        <span class="tag tag-core">Uptime</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Live betting markets move by the second</strong> — a goal, a red card, an odds shift. If the platform is down during that window, users can't bet, and in-flight bets can't be settled correctly. Revenue loss is instant and unrecoverable (that window doesn't come back).</li>
+          <li><strong>Open bets are real liabilities</strong> — mid-outage, the system must still know exactly what's owed to whom. A crash that loses track of an open bet is a direct financial/legal dispute.</li>
+          <li><strong>Trust is the product.</strong> A gambling site that "goes down" reads to users as "might not pay out." Once, and a user churns to a competitor.</li>
+          <li><strong>Peak load = the moment it matters most.</strong> Traffic spikes exactly during big matches — the same moment where any downtime is most visible and most costly. Can't afford a maintenance window "later," because later is always someone's peak.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── WHY MONGODB ── -->
+  <button class="section-label" data-section="mongo" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>2. Why MongoDB</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🍃</div>
+        <span class="card-title">MongoDB — what it is, why it fits this domain</span>
+        <span class="tag tag-core">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What it is:</strong> a document database — stores JSON-like objects (BSON) instead of rows in fixed tables. A "bet slip" or "player session" can be one document with nested fields, instead of being split across 6 joined tables.</p>
+        <p><strong>Why that fits gambling data:</strong> bet slips, odds snapshots, and game session state are naturally nested, variable-shaped objects (different sports have different bet types, different fields). Modeling that in rigid SQL tables means constant schema migrations; a document model absorbs that variation without downtime-causing schema changes.</p>
+        <p style="margin-top:0.5rem"><strong>Built-in replication:</strong> MongoDB runs as a <strong>replica set</strong> — one primary node taking writes, several secondaries copying data in real time. If the primary dies, a secondary is auto-elected as new primary in seconds. That's the first layer of "no downtime."</p>
+        <p style="margin-top:0.5rem"><strong>Tunable consistency:</strong> writes can require acknowledgment from a majority of replicas (<code>writeConcern: majority</code>) before being considered "done" — so a bet placement isn't confirmed to the user until it's durably stored on multiple nodes. Reads can similarly require the latest majority-committed data (<code>readConcern: majority</code>), which is what prevents "your balance looks different on this server" bugs.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧩</div>
+        <span class="card-title">Sharding — splitting the database itself, not just the app</span>
+        <span class="tag tag-core">Scale</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>The problem it solves:</strong> a single replica set has a ceiling — one primary can only take so many writes/sec, and one machine only holds so much data. Millions of concurrent bettors during a World Cup final blow past that ceiling.</p>
+        <p><strong>What it is:</strong> the dataset is split across multiple <strong>shards</strong> (each shard is its own replica set), using a <strong>shard key</strong> (e.g. <code>userId</code> or <code>region</code>) to decide which shard owns which documents. A <code>mongos</code> router sits in front and routes each query to the right shard(s) transparently — the app just talks to one endpoint.</p>
+        <p style="margin-top:0.5rem"><strong>Why it matters here specifically:</strong> write load (placing bets) and read load (checking odds/balances) scale horizontally — add more shards instead of buying one bigger, ever-more-fragile machine. It also isolates blast radius: a hot shard (e.g. one massive match) degrading doesn't take down unrelated users' data on other shards.</p>
+        <p style="margin-top:0.5rem"><strong>Think of it as:</strong> instead of one giant vault holding everyone's money (single point of failure, single bottleneck), many smaller vaults, each fully replicated, each responsible for a slice of users — and a router at the front door that always knows which vault to send you to.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── WHY KUBERNETES ── -->
+  <button class="section-label" data-section="mongo" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>3. Why Kubernetes on top</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e8f0fe">☸️</div>
+        <span class="card-title">Kubernetes — keeping all those moving pieces alive automatically</span>
+        <span class="tag tag-core">Orchestration</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>What it manages here:</strong> the stateless app layer — betting API, odds service, payments, session service — runs as Kubernetes <strong>Deployments</strong>, each with many replica pods behind a <strong>Service</strong>. (MongoDB itself often runs as a <strong>StatefulSet</strong>, or is offloaded to a managed service like Atlas — either way, k8s is what keeps the app tier that talks to it alive and scaled.)</p>
+        <p><strong>Why it's the right layer for "no downtime":</strong></p>
+        <ul>
+          <li><strong>Self-healing</strong> — a crashed pod is detected and replaced automatically, no human paging at 2am during a match. See <a href="#" onclick="switchTab('k8s');return false">Kubernetes 101</a> for the full mechanics.</li>
+          <li><strong>Rolling updates</strong> — new code ships by gradually swapping pods, old version still serving until new pods pass their readiness probe. Deploys happen mid-day, mid-match, without a maintenance window.</li>
+          <li><strong>Horizontal Pod Autoscaling</strong> — pod count scales automatically with CPU/traffic, so kickoff-time spikes are absorbed instead of causing 500s.</li>
+          <li><strong>Multi-AZ / multi-region scheduling</strong> — pods spread across failure domains, so one data-center issue doesn't take the platform down.</li>
+        </ul>
+        <p style="margin-top:0.5rem"><strong>How it connects to MongoDB's own resilience:</strong> k8s keeps the <em>stateless</em> layer elastic and self-healing; the MongoDB replica set + sharding keeps the <em>stateful</em> layer durable and consistent. Neither alone is enough — an app tier that never goes down is useless if the database behind it is a single point of failure, and vice versa.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fde8e8">🧭</div>
+        <span class="card-title">Putting it together — a bet placement, end to end</span>
+        <span class="tag tag-core">Flow</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ol style="padding-left:1.1rem;display:flex;flex-direction:column;gap:6px;margin-top:0.25rem">
+          <li>User taps "place bet" → request hits the betting API, running as pods on k8s behind a Service/Ingress — spread across nodes/zones, autoscaled for kickoff-time load.</li>
+          <li>API computes the shard key (e.g. <code>userId</code>) → <code>mongos</code> router sends the write to the correct shard's <strong>primary</strong> replica.</li>
+          <li>Primary writes the bet document, replicates to secondaries, waits for <strong>majority acknowledgment</strong> before confirming — so the bet is durable across multiple nodes before the user sees "bet placed."</li>
+          <li>If that primary dies mid-match, a secondary is auto-elected in seconds; in-flight requests retry transparently; the user barely notices.</li>
+          <li>If a betting-API pod crashes, k8s replaces it immediately; the Service routes around it using readiness checks, same as any other outage.</li>
+        </ol>
+        <p style="margin-top:0.6rem">Every layer — app pods, database replicas, database shards — is redundant on purpose, because the one thing this business can't sell is "sorry, try again later."</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── WHY AWS ── -->
+  <button class="section-label" data-section="mongo" aria-expanded="true" onclick="toggleSection(this)"><span class="chevron">▼</span>4. Why AWS underneath it all</button>
+  <div class="grid">
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#fff4e5">☁️</div>
+        <span class="card-title">AWS — the infra k8s and MongoDB actually run on</span>
+        <span class="tag tag-core">Cloud</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>EKS (Elastic Kubernetes Service)</strong> — managed control plane for the k8s cluster. AWS runs/patches/upgrades the control plane (API server, etcd) with its own multi-AZ redundancy, so the team isn't the one on call for "the k8s brain died." Worker nodes run as EC2 (or Fargate) and join the cluster; node groups span multiple AZs so a zone outage doesn't take out the app tier.</p>
+        <p style="margin-top:0.5rem"><strong>Multi-AZ, everywhere:</strong> the whole stack — EKS nodes, MongoDB replica/shard members, load balancers — gets spread across 3 Availability Zones (physically separate data centers). Losing one AZ (power, network, hardware) is routine, absorbed automatically; it's not treated as an incident.</p>
+        <p style="margin-top:0.5rem"><strong>Elastic Load Balancer (ALB/NLB)</strong> — sits in front of the Ingress, health-checks pods across AZs, only routes to targets passing checks. Same "readiness probe" idea, one layer up.</p>
+        <p style="margin-top:0.5rem"><strong>Auto Scaling Groups / Karpenter</strong> — add/remove EC2 nodes as k8s's Horizontal Pod Autoscaler demands more pods than current nodes fit. Kickoff-time traffic spike → more pods requested → cluster autoscaler provisions more nodes within minutes, without a human involved.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#e6f4ea">🗄️</div>
+        <span class="card-title">Where MongoDB actually lives: self-managed on EKS vs. Atlas</span>
+        <span class="tag tag-core">Database</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Option A — MongoDB Atlas on AWS:</strong> MongoDB's own managed service, deployed into AWS regions. Atlas handles replica set failover, shard rebalancing, backups, and patching. Most gambling platforms pick this — it turns "keep the database alive at 3am during extra time" into someone else's pager, backed by an SLA.</p>
+        <p style="margin-top:0.5rem"><strong>Option B — self-managed via the MongoDB Kubernetes Operator:</strong> MongoDB runs as pods (StatefulSets) inside the same EKS cluster, storage backed by EBS volumes (one per replica, per AZ). More control, more ops burden — the team owns failover tuning, backups, upgrades.</p>
+        <p style="margin-top:0.5rem"><strong>Either way, the shape is identical:</strong> shards = replica sets, replicas spread across AZs, majority write/read concern for consistency. AWS just supplies the redundant, elastic hardware underneath — S3 for backups/snapshots, EBS/io2 volumes for durable low-latency disk, VPC + security groups to keep the database network-isolated from the public internet.</p>
+      </div>
+    </div>
+
+    <div class="card open" data-tag="mongo">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🔗</div>
+        <span class="card-title">The full stack, integrated: request → AWS → k8s → MongoDB</span>
+        <span class="tag tag-core">Flow</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ol style="padding-left:1.1rem;display:flex;flex-direction:column;gap:6px;margin-top:0.25rem">
+          <li><strong>Route 53</strong> (DNS) → <strong>ALB/NLB</strong> spread across AZs → <strong>Ingress</strong> inside EKS.</li>
+          <li>Ingress routes to a <strong>Service</strong> → one of many betting-API pods, running on EC2 worker nodes spread across 3 AZs, autoscaled by HPA + cluster autoscaler.</li>
+          <li>Pod writes the bet → <code>mongos</code> router → correct <strong>shard's primary</strong>, itself an AWS-hosted replica set spread across the same 3 AZs.</li>
+          <li>Write acknowledged by majority of replicas → durable → confirmed to user. Backups continuously shipped to <strong>S3</strong> for point-in-time recovery.</li>
+          <li>Any single failure — a pod, an EC2 node, a MongoDB replica, even a whole AZ — has redundancy already in place at that exact layer, so the request either doesn't notice or transparently retries.</li>
+        </ol>
+        <p style="margin-top:0.6rem">Same principle at every level: <strong>AWS gives redundant hardware across AZs → Kubernetes keeps the stateless app self-healing and elastic on top of it → MongoDB's replica sets and sharding keep the data durable and consistent on top of that.</strong> No single layer is trusted to "just not fail" — each one assumes the layer below it will, and is built to route around it.</p>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+</div><!-- /tab-mongo -->
 
 
 <script>

@@ -407,6 +407,8 @@
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-realexamples" onclick="switchTab('realexamples')">Real Examples</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-diffusion" onclick="switchTab('diffusion')">Diffusion Models</button>
   <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-harness" onclick="switchTab('harness')">Harness Engineering</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-agents" onclick="switchTab('agents')">Agents</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-n8n" onclick="switchTab('n8n')">n8n</button>
 </nav>
 
 <div id="tab-cheatsheet" class="tab-panel active" role="tabpanel">
@@ -3369,14 +3371,63 @@
         <div class="arch-arrow-down">↺ report insights embedded + upserted back into the vector DB</div>
       </div>
 
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Who talks to whom — the three communication lanes</p>
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Communication map</div>
+        <div class="arch-row">
+          <div class="arch-box blue"><span class="box-icon">🖥️</span><span class="box-label">Frontend</span><span class="box-sub">React + TS</span></div>
+          <div class="arch-arrow">⇄</div>
+          <div class="arch-box purple"><span class="box-icon">⚙️</span><span class="box-label">Backend</span><span class="box-sub">NestJS</span></div>
+          <div class="arch-arrow">⇄</div>
+          <div class="arch-box amber"><span class="box-icon">🌐</span><span class="box-label">Third-party APIs</span><span class="box-sub">Prolific · GPT/Adaline · Stripe</span></div>
+        </div>
+        <div class="arch-arrow-down">↕ Supabase (Postgres + pgvector + JWT auth) sits under both frontend and backend</div>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-card blue"><div class="flow-card-num">1</div><div><div class="flow-card-title">Frontend → Backend: REST for commands</div><div class="flow-card-desc">Everything the user <em>does</em> — create test, add competitors, launch — is a plain REST call to NestJS with the Supabase JWT in the header. Request/response, no magic: commands don't need to be real-time.</div></div></div>
+        <div class="flow-card purple"><div class="flow-card-num">2</div><div><div class="flow-card-title">Backend → Frontend: WebSocket for progress</div><div class="flow-card-desc">Test progress is the opposite — the <em>server</em> knows first. The NestJS WebSocket Gateway pushes events (<code>tester_completed</code>, <code>quota_reached</code>, <code>report_ready</code>) to the browser, which joins a room per test ID on page load. No polling, no refresh.</div></div></div>
+        <div class="flow-card amber"><div class="flow-card-num">3</div><div><div class="flow-card-title">Backend ⇄ Prolific: create, then poll + webhook</div><div class="flow-card-desc">Backend creates the study via Prolific's REST API, then learns about finished testers two ways: a webhook when a submission completes, plus a safety-net poll every few minutes (webhooks get lost). Each completion event is what triggers a WebSocket push to the browser.</div></div></div>
+        <div class="flow-card coral"><div class="flow-card-num">4</div><div><div class="flow-card-title">Backend → GPT via Adaline: one server-side call</div><div class="flow-card-desc">Only the backend talks to the LLM — the browser never holds an API key. When the tester quota hits, NestJS assembles scores + retrieved benchmarks, calls GPT (prompt versioned in Adaline), stores the structured insights in Supabase, then emits <code>report_ready</code> over the socket.</div></div></div>
+        <div class="flow-card teal"><div class="flow-card-num">5</div><div><div class="flow-card-title">Frontend → Supabase: read-only fetch for the report</div><div class="flow-card-desc">On <code>report_ready</code> the browser fetches the stored insights straight from Supabase (row-level security scoped by JWT) and renders the PDF/Excel locally. The backend is out of the loop for rendering — it already did its job.</div></div></div>
+      </div>
+
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>The rule of thumb the lanes follow:</strong> user-initiated = REST request/response; server-initiated = WebSocket push; third-party-initiated = webhook + backup poll. Pick the channel by <em>who knows first</em>, not by habit.</div></div>
+
       <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">The vector DB loop — match on the way in, learn on the way out</p>
       <div class="flow-steps">
         <div class="flow-card teal"><div class="flow-card-num">1</div><div><div class="flow-card-title">Embed the collected data</div><div class="flow-card-desc">Aggregated survey scores, tester comments, and product attributes (category, price band, claim type) are embedded per test — comments chunked per driver (appearance, confidence, convenience, brand, value).</div></div></div>
         <div class="flow-card blue"><div class="flow-card-num">2</div><div><div class="flow-card-title">Match against the vector DB</div><div class="flow-card-desc">Similarity search retrieves the closest past tests: same category, similar audience, similar driver profile. Metadata filters (category, demographic) narrow before ANN search ranks.</div></div></div>
         <div class="flow-card purple"><div class="flow-card-num">3</div><div><div class="flow-card-title">Ground the LLM (RAG)</div><div class="flow-card-desc">The retrieved benchmarks go into the GPT prompt next to the fresh scores — so insights read "confidence scored 12% above category norm," not just raw numbers with no reference point.</div></div></div>
         <div class="flow-card coral"><div class="flow-card-num">4</div><div><div class="flow-card-title">Write the report</div><div class="flow-card-desc">GPT returns structured insights (per-driver findings, competitive gaps, recommendations); they're stored in Supabase and rendered client-side as PDF/Excel.</div></div></div>
-        <div class="flow-card amber"><div class="flow-card-num">5</div><div><div class="flow-card-title">Feed the report back in</div><div class="flow-card-desc">Each report's insights are embedded and <strong>upserted into the same vector DB</strong> with test metadata — the corpus of benchmarks grows with every test, so retrieval keeps getting sharper. A self-improving flywheel.</div></div></div>
+        <div class="flow-card amber"><div class="flow-card-num">5</div><div><div class="flow-card-title">Harvest the report — what actually gets embedded</div><div class="flow-card-desc">Not the PDF file itself: the <strong>structured insights behind it</strong>. Each per-driver finding, competitive gap, and recommendation is embedded as its own chunk, tagged with test metadata (category, price band, demographic, driver, date).</div></div></div>
+        <div class="flow-card teal"><div class="flow-card-num">6</div><div><div class="flow-card-title">Upsert into the same vector DB</div><div class="flow-card-desc">Chunks are upserted into <code>pgvector</code> keyed by test + driver, so a re-run replaces instead of duplicating. The next test in a similar category now retrieves <em>conclusions</em> ("confidence under-indexes for value brands in 35–44"), not just raw past scores.</div></div></div>
+        <div class="flow-card purple"><div class="flow-card-num">7</div><div><div class="flow-card-title">The flywheel</div><div class="flow-card-desc">More tests → richer benchmark corpus → sharper retrieval → better-grounded insights → better reports → better embeddings. Every report makes the next one smarter, with zero extra labeling work.</div></div></div>
       </div>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Insight generation under the hood — tool calling, tracing, guardrails</p>
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">One report = one traced agent run</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">🚦</span><span class="box-label">Quota hit</span><span class="box-sub">trigger</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box coral"><span class="box-icon">🤖</span><span class="box-label">GPT + tools</span><span class="box-sub">query · compare · compute</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box purple"><span class="box-icon">📐</span><span class="box-label">Structured output</span><span class="box-sub">JSON schema validated</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box teal"><span class="box-icon">🔎</span><span class="box-label">Trace + eval</span><span class="box-sub">every span logged</span></div>
+        </div>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-card coral"><div class="flow-card-num">1</div><div><div class="flow-card-title">Tool calling — the model asks, the backend fetches</div><div class="flow-card-desc">Instead of stuffing everything into one giant prompt, GPT gets three tools: <code>query_benchmarks(category, demographic, driver)</code> → pgvector search, <code>get_competitor_scores(test_id)</code> → Supabase query, <code>compute_stats(scores)</code> → significance test in the backend (the model never does math itself). The model decides what it needs mid-analysis — e.g. pulls extra benchmarks only for drivers that look anomalous.</div></div></div>
+        <div class="flow-card blue"><div class="flow-card-num">2</div><div><div class="flow-card-title">The mini agent loop</div><div class="flow-card-desc">NestJS runs a small loop: send scores + tool definitions → model calls a tool → execute, append <code>tool_result</code> → repeat. Hard cap of ~8 turns; typical run is 3–4 tool calls. No tool call = analysis done, final answer follows.</div></div></div>
+        <div class="flow-card purple"><div class="flow-card-num">3</div><div><div class="flow-card-title">Structured output as a guardrail</div><div class="flow-card-desc">The final response must match a JSON schema (per-driver findings, gaps, recommendations — each with a confidence field and the benchmark IDs it cited). Zod-validated before touching Supabase; a schema failure retries once with the validation error fed back, then falls back to a human-review queue. The PDF renderer never sees free-form text.</div></div></div>
+        <div class="flow-card teal"><div class="flow-card-num">4</div><div><div class="flow-card-title">Tracing — one trace_id per report</div><div class="flow-card-desc">Every run is traced in <strong>Langfuse</strong>: root span = the report, child spans = each model call and each tool call (args, result, latency, tokens, cost). The <code>trace_id</code> is stored on the report row, so "why does this insight say that?" is one click from the report to the exact retrieval that grounded it.</div></div></div>
+        <div class="flow-card amber"><div class="flow-card-num">5</div><div><div class="flow-card-title">Evals close the loop</div><div class="flow-card-desc">Traces feed the eval set: LLM-judge scores each report for faithfulness (does every claim trace to a benchmark or score?) + a citation check that the referenced benchmark IDs really exist. Prompt changes ship through Adaline only after the eval set passes — regressions are caught before a client sees them.</div></div></div>
+      </div>
+
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Why tools instead of one big prompt:</strong> the context stays small (model fetches only what it needs), the numbers are computed not hallucinated, and every fetch shows up as a span in the trace — so each claim in the PDF is auditable back to its data.</div></div>
 
       <ul>
         <li><strong>Frontend:</strong> React + TypeScript (Vite, Tailwind). Pixel-faithful Amazon / Walmart / TikTok Shop skins for preview. Session replay via <strong>OpenReplay</strong>.</li>
@@ -3617,6 +3668,107 @@
       </ul>
 
       <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Why an agent over a fixed SQL job:</strong> a hardcoded query flags every gap, including benign timing lag (a withdrawal "pending" at the payment provider). The agent cross-checks against flagged transactions and only escalates real mismatches — fewer false pages for finance-ops, without hiding real ones.</div></div>
+    </div>
+  </div>
+
+  <!-- ========= EXAMPLE 4: FULL PRODUCTION AWS STACK FOR AN AGENT APP ========= -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Production AWS stack for an agent app — full service breakdown</div>
+        <div class="step-subtitle">Everything around the agent itself: frontend, API, data, auth, network, observability, CI/CD</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The reconciliation example above is one agent doing one job. A real product — say a customer-facing financial agent — needs a whole stack around Bedrock: something serving the frontend, an API layer between users and the agent, a database, auth, network isolation, and a way to see what's happening in production. Broken down by layer:</p>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Frontend</p>
+      <table class="decision-table">
+        <thead><tr><th>Service</th><th>In plain English</th><th>Role</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Amplify Hosting</strong></td><td>Point it at your git repo, it builds and hosts the site — like Vercel/Netlify but AWS-native.</td><td>Build + deploy for heavy SSR (Next.js) without managing a server</td><td>Pick this if you want zero-ops deploys</td></tr>
+          <tr><td><strong>CloudFront + S3</strong></td><td>S3 is a folder of files in the cloud; CloudFront is a global network of caches that serves those files from whichever copy is closest to the visitor, so pages load fast worldwide.</td><td>CDN in front of a static bucket, separate origin for SSR</td><td>Pick this for more control over caching/routing</td></tr>
+          <tr><td><strong>Route 53 + ACM</strong></td><td>Route 53 is the phonebook that turns "yoursite.com" into a server address; ACM is the free padlock (HTTPS certificate) that keeps traffic encrypted.</td><td>DNS + SSL certs</td><td>ACM certs are free with auto-renewal</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Backend — the API between frontend and the agent</p>
+      <table class="decision-table">
+        <thead><tr><th>Service</th><th>In plain English</th><th>Role</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>ECS Fargate + ALB</strong></td><td>Fargate runs your Docker container without you ever touching a server (patching, scaling — AWS handles it). The ALB is the receptionist: it takes incoming requests and routes them to a healthy container.</td><td>Containerized Node/Fastify or FastAPI app, no EC2 to manage</td><td>Default pick — more resource control than Lambda for long-running/streaming workloads; ALB adds health checks + native WAF integration</td></tr>
+          <tr><td><strong>Lambda + API Gateway</strong></td><td>Lambda runs a small function only when called, then shuts off — you pay per request, not per hour. API Gateway is the front door that turns HTTP requests into Lambda calls.</td><td>Same role, cheaper at low/sporadic traffic</td><td>Streaming (SSE) is trickier here — 15-min timeout, response buffering</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Database</p>
+      <table class="decision-table">
+        <thead><tr><th>Service</th><th>In plain English</th><th>Role</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>RDS PostgreSQL (Multi-AZ)</strong></td><td>A regular Postgres database, but AWS manages backups and keeps a live standby copy in another data center, ready to take over if the first one dies.</td><td>Primary transactional store, <code>pgvector</code> enabled</td><td>Automatic backups + failover — no hand-rolled replication</td></tr>
+          <tr><td><strong>ElastiCache (Redis)</strong></td><td>An in-memory store — reads/writes in microseconds instead of milliseconds. Used for stuff you check on every request (sessions, "has this user hit the rate limit?") so you don't hit the real database every time.</td><td>Session caching, rate limiting</td><td>&nbsp;</td></tr>
+          <tr><td><strong>S3</strong></td><td>Cheap, effectively unlimited file storage — think a giant, durable hard drive accessible over the internet.</td><td>Unstructured data feeding the knowledge base (session logs, KYC docs)</td><td>Lifecycle policies → Glacier for compliance retention without hot-storage cost</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">The agent itself</p>
+      <table class="decision-table">
+        <thead><tr><th>Service</th><th>In plain English</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Bedrock AgentCore Runtime</strong></td><td>The box the agent actually lives and runs in — AWS handles deploying new versions and keeping one user's run from bleeding into another's.</td><td>Hosts the agent code — automatic versioning + isolation</td></tr>
+          <tr><td><strong>Bedrock AgentCore Gateway</strong></td><td>The switchboard that lets the agent reach its tools (your SQL Lambda, other services) without you wiring each connection by hand.</td><td>Connects tools: your SQL action-group Lambda, MCP servers</td></tr>
+          <tr><td><strong>Bedrock AgentCore Identity</strong></td><td>Knows *which* logged-in user is talking to the agent right now, so it can enforce "you can only see your own data."</td><td>Per-user auth, integrates with Cognito</td></tr>
+          <tr><td><strong>Bedrock AgentCore Memory</strong></td><td>Lets the agent remember things across conversations (like "this user prefers email over SMS") without you building and hosting that storage yourself.</td><td>Managed agent memory — skip building it by hand</td></tr>
+          <tr><td><strong>Bedrock Knowledge Bases</strong></td><td>The agent's "reference library" — you dump in documents, it lets the agent search them by meaning (not just keyword) to answer questions accurately (RAG).</td><td>RAG layer — OpenSearch Serverless as vector store, or reuse <code>pgvector</code> on existing RDS to avoid duplicate infra</td></tr>
+          <tr><td><strong>Bedrock Guardrails</strong></td><td>A filter sitting between the agent and the user that blocks unsafe topics, redacts sensitive info (like SSNs), and stops the agent going off-script.</td><td>Safety layer — content filters, denied topics, PII redaction</td></tr>
+          <tr><td><strong>Lambda</strong></td><td>Here it's the actual "hands" of the agent — a small function it calls to go do something real, like run a SQL query, since the agent itself can't touch your database directly.</td><td>Action-group functions — e.g. the one running SQL against RDS</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Auth, security & networking</p>
+      <ul>
+        <li><strong>Cognito</strong> — plain English: AWS's built-in login system (signup, password reset, "sign in with Google") so you don't roll your own auth. Integrates directly with AgentCore Identity.</li>
+        <li><strong>VPC</strong> — plain English: your own private, walled-off network inside AWS. Private subnets for RDS + ElastiCache (never exposed to the internet), public subnets only for the ALB.</li>
+        <li><strong>Security Groups</strong> — plain English: a firewall per service — "this door only opens for that specific knock." Kept granular: action-group Lambda only talks to RDS, Fargate only talks to what it needs, no "allow all" rules.</li>
+        <li><strong>WAF</strong> — plain English: a bouncer in front of your public endpoints, checking incoming requests for known attack patterns (SQL injection, bots) before they reach your app. In front of CloudFront/ALB. Important for anything financial/PII.</li>
+        <li><strong>Secrets Manager</strong> — plain English: a locked vault for passwords/API keys that your app fetches at runtime, instead of you pasting them into code or a plaintext env var.</li>
+        <li><strong>KMS</strong> — plain English: the encryption key manager — every byte at rest (RDS, S3, ElastiCache) gets scrambled with keys AWS rotates and protects for you. Near-mandatory in a financial/PII context.</li>
+      </ul>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">Observability & CI/CD</p>
+      <table class="decision-table">
+        <thead><tr><th>Service</th><th>In plain English</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><strong>CloudWatch</strong></td><td>The dashboard + alarm system — where every log line and metric ends up, and where you get paged when something's wrong.</td><td>Logs, metrics, alarms. AgentCore sends traces here automatically.</td></tr>
+          <tr><td><strong>X-Ray</strong></td><td>Draws the map of one request's journey through your whole system, with timing at each hop — so you can see exactly which step made things slow.</td><td>Distributed tracing — latency between API, agent, and tool calls.</td></tr>
+          <tr><td><strong>CloudTrail</strong></td><td>The security camera for your AWS account — logs every action anyone (or any service) took, so you can answer "who/what did this, and when."</td><td>Audit trail for every account action — the compliance record for what generated each fraud flag.</td></tr>
+          <tr><td><strong>CodePipeline + CodeBuild</strong>, or <strong>GitHub Actions</strong></td><td>The robot that takes your code, tests it, builds it, and ships it live every time you push — no manual deploys.</td><td>CI/CD, either native AWS or GitHub Actions deploying via CDK.</td></tr>
+          <tr><td><strong>ECR</strong></td><td>AWS's private version of Docker Hub — where your built container images are stored before Fargate runs them.</td><td>Stores the Fargate Docker images.</td></tr>
+          <tr><td><strong>CDK (TypeScript)</strong></td><td>You describe your whole infrastructure in code (in TypeScript) instead of clicking through the AWS console — repeatable, reviewable, versioned in git.</td><td>Whole stack as versioned IaC, separate dev/staging/prod via stack context.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Layered view — public edge → private data</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">🌐</span><span class="box-label">CloudFront/Amplify</span><span class="box-sub">+ WAF, Route 53, ACM</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">⚖️</span><span class="box-label">ALB (public subnet)</span><span class="box-sub">health checks</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box coral"><span class="box-icon">📦</span><span class="box-label">ECS Fargate</span><span class="box-sub">private subnet, your API</span></div>
+        </div>
+        <div class="arch-arrow-down">↓</div>
+        <div class="arch-row">
+          <div class="arch-box purple"><span class="box-icon">🤖</span><span class="box-label">AgentCore Runtime</span><span class="box-sub">+ Gateway, Identity, Memory</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box teal"><span class="box-icon">🗄️</span><span class="box-label">RDS Postgres + Redis</span><span class="box-sub">private subnet, KMS-encrypted</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box green"><span class="box-icon">📊</span><span class="box-label">CloudWatch/X-Ray/CloudTrail</span><span class="box-sub">logs, traces, audit</span></div>
+        </div>
+      </div>
+
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div><strong>Financial/PII context defaults:</strong> KMS everywhere at rest, Secrets Manager for every credential, RDS/ElastiCache only in private subnets, WAF at every public edge, CloudTrail on — treat these as non-negotiable baseline, not hardening to add later.</div></div>
     </div>
   </div>
 
@@ -3953,6 +4105,489 @@
 
 </div><!-- /build-page -->
 </div><!-- /tab-harness -->
+
+<!-- ============ TAB: AGENTS ============ -->
+<div id="tab-agents" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>AI Agents</strong> — an LLM that runs in a loop: reason → call a tool → observe the result → repeat until the goal is done. This tab covers the core concepts, real use cases, and the tooling stack for evals, tracing, loop engineering, and the agent harness.
+  </div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Core concepts</div>
+        <div class="step-subtitle">The vocabulary every agent system shares</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Agent loop:</strong> the model receives messages + tool definitions, replies with text or a <code>tool_use</code> call, the runtime executes it, appends the <code>tool_result</code>, and calls the model again — until it stops calling tools or hits a limit.</li>
+        <li><strong>Tools:</strong> functions the model may invoke (search, read file, run SQL, hit an API), each described by name + description + JSON schema. The model only knows what the schema says.</li>
+        <li><strong>Planning:</strong> decomposing the goal into steps — either implicit (ReAct-style reasoning between actions) or explicit (a plan artifact / todo list the agent updates as it works).</li>
+        <li><strong>Memory:</strong> four types — working (context window), semantic (facts), procedural (skills), episodic (past sessions). Detailed in the cards below.</li>
+        <li><strong>Sub-agents / orchestration:</strong> a lead agent delegates bounded tasks to worker agents with their own context windows — parallelism plus context isolation.</li>
+        <li><strong>Human-in-the-loop:</strong> pause points where a person approves risky actions or supplies missing input before the loop continues.</li>
+        <li><strong>Guardrails:</strong> permission gates, input/output validation, sandboxes, budget caps — enforced by the harness, never trusted to the model.</li>
+      </ul>
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">The agent loop</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">🎯</span><span class="box-label">Goal</span><span class="box-sub">user task</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box coral"><span class="box-icon">🧠</span><span class="box-label">Reason</span><span class="box-sub">plan next step</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">🔧</span><span class="box-label">Act</span><span class="box-sub">tool call</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box teal"><span class="box-icon">👁️</span><span class="box-label">Observe</span><span class="box-sub">tool result</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box green"><span class="box-icon">🔁</span><span class="box-label">Repeat / Done</span><span class="box-sub">stop condition</span></div>
+        </div>
+      </div>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Workflow vs. agent:</strong> a workflow is a fixed, predefined sequence of LLM calls (chain). An agent decides its own next step at runtime. Use a workflow when the path is known; use an agent only when it isn't — agents cost more and are harder to test.</div></div>
+
+      <p style="font-weight:600;color:var(--text);margin:1.25rem 0 0.5rem">The four types of agent memory</p>
+      <div class="flow-steps">
+        <div class="flow-card blue"><div class="flow-card-num">1</div><div><div class="flow-card-title">Working memory — the context window</div><div class="flow-card-desc">What the agent holds <em>right now</em>: current conversation, recent tool results, the task at hand. Fast but small and volatile — gone when the session ends, and old turns get compacted/dropped as the window fills. Everything else exists to feed this.</div></div></div>
+        <div class="flow-card teal"><div class="flow-card-num">2</div><div><div class="flow-card-title">Semantic memory — facts (CLAUDE.md)</div><div class="flow-card-desc">What the agent <em>knows</em>: stable facts about the project, user, and environment — "tests run with pnpm test", "deploys go through staging first". Stored as files (CLAUDE.md, memory dirs) or a vector DB, loaded into context at session start. Answers "what is true here?"</div></div></div>
+        <div class="flow-card purple"><div class="flow-card-num">3</div><div><div class="flow-card-title">Procedural memory — how-to (skills)</div><div class="flow-card-desc">What the agent <em>knows how to do</em>: reusable step-by-step procedures — skills, slash commands, runbooks. Loaded on demand when the task matches, not kept resident. Answers "how do we do X here?" — a deploy checklist, a review workflow, a scaffold recipe.</div></div></div>
+        <div class="flow-card amber"><div class="flow-card-num">4</div><div><div class="flow-card-title">Episodic memory — what happened</div><div class="flow-card-desc">What the agent <em>remembers experiencing</em>: past sessions, decisions and their outcomes, previous failures — "we tried approach A last week, it broke the build". Stored as session logs, summaries, or embedded transcripts retrieved by similarity. Answers "have we been here before?"</div></div></div>
+      </div>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Same split as human memory:</strong> working = what's in your head now, semantic = facts you know, procedural = riding a bike, episodic = last summer's vacation. Harness design = deciding which store each piece of info belongs in and when to load it into working memory.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Use examples</div>
+        <div class="step-subtitle">Where agents actually earn their cost</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="flow-steps">
+        <div class="flow-card coral"><div class="flow-card-num">1</div><div><div class="flow-card-title">Coding agents</div><div class="flow-card-desc">Claude Code, Cursor, Devin, Copilot Workspace — read the repo, edit files, run tests, iterate on failures until green. The loop shines because the task has a built-in verifier (the test suite).</div></div></div>
+        <div class="flow-card blue"><div class="flow-card-num">2</div><div><div class="flow-card-title">Deep research</div><div class="flow-card-desc">Multi-step web/document search: issue queries, read results, refine, cross-check sources, synthesize a cited report. Sub-agents fan out over different leads in parallel.</div></div></div>
+        <div class="flow-card teal"><div class="flow-card-num">3</div><div><div class="flow-card-title">Customer support</div><div class="flow-card-desc">Agent looks up the order, checks refund policy, issues the refund via API, drafts the reply — escalates to a human when confidence or permissions run out.</div></div></div>
+        <div class="flow-card amber"><div class="flow-card-num">4</div><div><div class="flow-card-title">Data & ops automation</div><div class="flow-card-desc">Nightly reconciliation, log triage, report generation: agent queries systems, compares, flags anomalies, files tickets. Bounded scope + audit log = safe autonomy.</div></div></div>
+        <div class="flow-card purple"><div class="flow-card-num">5</div><div><div class="flow-card-title">Computer / browser use</div><div class="flow-card-desc">Agent drives a real UI via screenshots + clicks (Claude computer use, browser agents) for tasks with no API — form filling, legacy systems, end-to-end QA.</div></div></div>
+      </div>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>Good agent tasks are <strong>verifiable</strong> (tests pass, record matches) and <strong>bounded</strong> (clear done-state). Open-ended tasks with no checkable outcome are where agents burn tokens and hallucinate success.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Evals — measuring agent quality</div>
+        <div class="step-subtitle">Task success, not vibes</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Agent evals run end-to-end tasks and score outcomes: success rate, number of turns, tool-call correctness, cost per task, human-intervention rate. Two main graders: <strong>programmatic checks</strong> (did the test pass? does the DB row match?) and <strong>LLM-as-judge</strong> (rubric-scored for open-ended outputs).</p>
+      <table class="decision-table">
+        <thead><tr><th>Technology</th><th>What it does</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Braintrust</strong></td><td>Eval platform: datasets, scorers, experiments, CI integration</td><td>Strong diffing between runs; hosted</td></tr>
+          <tr><td><strong>LangSmith evals</strong></td><td>Datasets + LLM-judge / custom evaluators tied to traces</td><td>Natural fit if already on LangChain/LangGraph</td></tr>
+          <tr><td><strong>Langfuse</strong></td><td>Open-source: eval scores attached to traces, human annotation queues</td><td>Self-hostable</td></tr>
+          <tr><td><strong>promptfoo</strong></td><td>Config-driven eval runner, red-teaming, CI-friendly</td><td>Open-source, runs local</td></tr>
+          <tr><td><strong>Ragas / DeepEval</strong></td><td>Metric libraries (faithfulness, relevance, tool-correctness)</td><td>Code-level, pytest-style</td></tr>
+          <tr><td><strong>SWE-bench / GAIA / τ-bench</strong></td><td>Public agent benchmarks (coding, assistant, tool-use)</td><td>For comparing models/harnesses, not your app</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div>Build the eval set from real failures: every production incident becomes a test case. 20 realistic tasks beat 500 synthetic ones.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Tracing & observability</div>
+        <div class="step-subtitle">See every step of every run</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>A trace records the full tree of one agent run: each model call (prompt, response, tokens, latency, cost), each tool call (args, result, duration), and nesting for sub-agents. Without traces, agent debugging is guesswork.</p>
+      <table class="decision-table">
+        <thead><tr><th>Technology</th><th>What it does</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>LangSmith</strong></td><td>Hosted tracing for LLM apps; step-level spans, playground replay</td><td>Works beyond LangChain via SDK</td></tr>
+          <tr><td><strong>Langfuse</strong></td><td>Open-source tracing + cost tracking + sessions</td><td>OTel-compatible, self-host or cloud</td></tr>
+          <tr><td><strong>OpenTelemetry GenAI</strong></td><td>Vendor-neutral standard: spans/attributes for LLM + tool calls</td><td>Export to Grafana, Datadog, Honeycomb…</td></tr>
+          <tr><td><strong>Arize Phoenix</strong></td><td>Open-source traces + eval visualization, drift analysis</td><td>Good local-first debugging</td></tr>
+          <tr><td><strong>W&B Weave</strong></td><td>Trace + eval tracking with experiment lineage</td><td>Natural if already on W&B</td></tr>
+          <tr><td><strong>Helicone / Portkey</strong></td><td>Proxy-level logging, caching, cost dashboards</td><td>Zero-code: swap the base URL</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>What to log:</strong> full prompts/completions, tool args/results, token counts, latency per span, model + params, and a stable <code>trace_id</code> linking the whole run.</li>
+        <li><strong>What to watch:</strong> cost per task, p95 turns per task, tool-error rate, loops (same tool + same args repeated).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Loop engineering</div>
+        <div class="step-subtitle">Designing the cycle the agent lives in</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Loop engineering is tuning the reason→act→observe cycle itself: what enters context each turn, how results are formatted, when to stop, when to retry, when to escalate. Most agent quality gains come from here, not from prompts.</p>
+      <ul>
+        <li><strong>Stop conditions:</strong> model stops calling tools (natural done) + hard caps (max turns, max tokens, max cost) + explicit <code>finish</code>/<code>ask_human</code> tools.</li>
+        <li><strong>Context management:</strong> compact or summarize old turns as the window fills; keep the goal and recent tool results, drop stale middle history.</li>
+        <li><strong>Result shaping:</strong> truncate huge tool outputs, return errors as readable text (not stack-trace dumps) so the model can self-correct.</li>
+        <li><strong>Loop detection:</strong> hash recent tool calls; identical call twice in a row → inject a nudge or abort.</li>
+        <li><strong>Verification steps:</strong> force a check turn after mutations (run tests after edit, re-query after write) — "trust but verify" built into the loop.</li>
+        <li><strong>Retry/backoff:</strong> transient tool failures retry automatically; repeated failure gets surfaced to the model as context, not hidden.</li>
+        <li><strong>Model routing:</strong> cheap model for classification/summarization turns, big model for planning/coding turns.</li>
+      </ul>
+      <table class="decision-table">
+        <thead><tr><th>Technology</th><th>What it does</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>LangGraph</strong></td><td>Agent as a graph: nodes, conditional edges, cycles, checkpoints, human-in-loop interrupts</td><td>The default for custom loop control</td></tr>
+          <tr><td><strong>OpenAI Agents SDK</strong></td><td>Lightweight loop + handoffs between agents + guardrail hooks</td><td>Successor to Swarm</td></tr>
+          <tr><td><strong>Claude Agent SDK</strong></td><td>Production loop from Claude Code: context compaction, permissions, sub-agents built in</td><td>Harness-grade defaults out of the box</td></tr>
+          <tr><td><strong>CrewAI / AutoGen</strong></td><td>Multi-agent orchestration: roles, conversations, delegation</td><td>Higher-level, less loop control</td></tr>
+          <tr><td><strong>Temporal / Cloudflare Workflows</strong></td><td>Durable execution: loop survives crashes, waits days for human input</td><td>For long-running production agents</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Agent harness</div>
+        <div class="step-subtitle">Everything around the model — see the Harness Engineering tab for the deep dive</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The harness is the production system wrapping the loop: tool registry, context assembly, permission gates, sandboxing, logging, eval hooks. Same model + better harness = dramatically better agent.</p>
+      <table class="decision-table">
+        <thead><tr><th>Technology</th><th>Role in the harness</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MCP (Model Context Protocol)</strong></td><td>Standard for exposing tools/data to any agent — write a tool server once, every MCP client can use it</td><td>"USB for LLM tools"</td></tr>
+          <tr><td><strong>Claude Agent SDK / OpenAI Agents SDK</strong></td><td>Prebuilt harness: loop, permissions, context compaction, sub-agents</td><td>Start here before rolling your own</td></tr>
+          <tr><td><strong>Docker / Firecracker / E2B / Cloudflare Sandbox</strong></td><td>Sandboxed execution for agent-run code and shell commands</td><td>Never run agent code on the host</td></tr>
+          <tr><td><strong>Guardrails AI / NeMo Guardrails</strong></td><td>Input/output validation, policy enforcement on model responses</td><td>Schema + safety checks</td></tr>
+          <tr><td><strong>Redis / Postgres / vector DB</strong></td><td>Agent memory: session state, long-term facts, artifact storage</td><td>Memory is a harness feature, not a model feature</td></tr>
+          <tr><td><strong>LiteLLM / OpenRouter</strong></td><td>Model gateway: routing, fallbacks, budgets, one API across providers</td><td>Central point for cost caps</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>The harness is the security boundary: permission gates for destructive actions, sandbox for execution, allowlists for network/file access. Prompt-level "please be careful" is not a control.</div></div>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-title">Questions about agents</div>
+        <div class="step-subtitle">Common interview / conceptual questions</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="qa-grid">
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">When should you use an agent instead of a workflow/chain?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Only when the path can't be predetermined — the number and order of steps depends on intermediate results. If you can draw the flowchart in advance, build a workflow: cheaper, faster, testable. Agents trade predictability for flexibility.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How do you debug an agent that fails intermittently?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Traces first: find failing runs, diff them against passing runs at the step level (which tool call diverged, what was in context). Then turn the failure into an eval case and iterate on the loop/prompt until it passes without breaking the rest of the set.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">Single agent vs. multi-agent — how do you choose?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Start single. Go multi when one context window can't hold the task (research fan-out) or when parallelism matters. Multi-agent costs more tokens and adds coordination failure modes — it's an optimization, not a default.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">What metrics define a "good" agent in production?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Task success rate (verified, not self-reported), cost per completed task, p95 turns/latency, human-intervention rate, and tool-error rate. Track them per task type — an aggregate number hides which capability regressed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-agents -->
+
+<div id="tab-n8n" class="tab-panel" role="tabpanel">
+<div class="build-page">
+
+  <div class="build-intro">
+    <strong>n8n</strong> — open-source, node-based workflow automation tool. Drag-and-drop canvas where each node is a step (trigger, HTTP call, transform, AI model, condition); connects apps/APIs without writing a full backend. Increasingly used as the orchestration layer around LLM calls (AI Agent node, LangChain nodes) for exactly the kind of ops/automation work covered above.
+  </div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Core concepts</div>
+        <div class="step-subtitle">The vocabulary every n8n workflow shares</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Workflow:</strong> a canvas of connected nodes, saved as JSON. Executes when its trigger fires; each run produces an execution record.</li>
+        <li><strong>Trigger node:</strong> starts a workflow — Webhook (HTTP in), Schedule/Cron, manual, or app-event triggers (e.g. new row in Airtable, new email). A workflow has exactly one trigger (or a few, on newer versions with multi-trigger).</li>
+        <li><strong>Regular node:</strong> does the work — HTTP Request, Set/Edit Fields, IF/Switch, Code (JS/Python), database nodes, app-specific nodes (Slack, Gmail, Notion…).</li>
+        <li><strong>Items & data structure:</strong> data flows between nodes as an array of items, each <code>{ json: {...}, binary?: {...} }</code>. Most nodes run once per item automatically (implicit loop) unless "Execute Once" is set.</li>
+        <li><strong>Expressions:</strong> <code>{{ $json.field }}</code> pulls data from the current item; <code>{{ $node["NodeName"].json.field }}</code> reaches back to any upstream node's output.</li>
+        <li><strong>Credentials:</strong> stored, encrypted, reusable auth configs (API key, OAuth2, basic auth) — attached to a node, not hardcoded into it.</li>
+        <li><strong>Sub-workflow:</strong> one workflow calls another via the Execute Workflow node — for reuse and for isolating a piece of logic (e.g. a shared "send Slack alert" workflow).</li>
+        <li><strong>AI Agent node:</strong> n8n's LangChain-based node — wraps a chat model + tools (other n8n nodes, exposed as tools) + memory in an agent loop, all configured visually.</li>
+      </ul>
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Typical automation workflow</div>
+        <div class="arch-row">
+          <div class="arch-box amber"><span class="box-icon">⚡</span><span class="box-label">Trigger</span><span class="box-sub">webhook / cron</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box blue"><span class="box-icon">🔧</span><span class="box-label">Fetch / transform</span><span class="box-sub">HTTP, Set, Code</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box coral"><span class="box-icon">🧠</span><span class="box-label">AI Agent node</span><span class="box-sub">LLM + tools</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box teal"><span class="box-icon">🔀</span><span class="box-label">IF / Switch</span><span class="box-sub">route on result</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box green"><span class="box-icon">📤</span><span class="box-label">Action</span><span class="box-sub">Slack, DB, email</span></div>
+        </div>
+      </div>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>n8n vs. Zapier/Make:</strong> n8n is self-hostable (fair-code license) and lets you drop into raw JS/Python (Code node) whenever a no-code node can't express the logic — the escape hatch is what makes it viable for real engineering work, not just marketing ops.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Workflow strategies</div>
+        <div class="step-subtitle">Patterns for building maintainable automations</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Split into sub-workflows:</strong> keep each workflow focused on one job; call shared logic (notifications, logging, auth refresh) via Execute Workflow instead of copy-pasting nodes everywhere.</li>
+        <li><strong>Idempotency keys:</strong> for anything triggered by a webhook or queue, dedupe on a stable ID (order id, message id) before acting — webhooks can and will fire more than once.</li>
+        <li><strong>Batching:</strong> use Split In Batches (Loop Over Items) for large datasets to respect API rate limits and keep memory bounded, instead of processing thousands of items as one giant item array.</li>
+        <li><strong>Static Data / external store for state:</strong> workflow-level static data (or a DB node) to persist a cursor/checkpoint across scheduled runs — e.g. "last synced timestamp" — so restarts don't reprocess everything.</li>
+        <li><strong>Environment separation:</strong> separate credentials + webhook URLs per environment (dev/staging/prod); use n8n's environment variables (<code>$env</code>) rather than hardcoding endpoints in nodes.</li>
+        <li><strong>Version control:</strong> export workflows as JSON, commit to git; n8n source control (Enterprise) syncs workflows to a git repo directly for review/rollback.</li>
+        <li><strong>Naming + notes:</strong> name nodes for what they do, not their type ("Fetch overdue invoices" not "HTTP Request1"); use Sticky Notes to document non-obvious branches for the next person.</li>
+      </ul>
+      <table class="decision-table">
+        <thead><tr><th>Pattern</th><th>When to use</th><th>Node(s)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Fan-out / fan-in</strong></td><td>Process N items in parallel, then aggregate</td><td>Split In Batches + Merge</td></tr>
+          <tr><td><strong>Error workflow</strong></td><td>Centralized handling for any workflow's failures</td><td>Error Trigger (set per-workflow in settings)</td></tr>
+          <tr><td><strong>Wait for external event</strong></td><td>Pause until a form is filled / approval given</td><td>Wait node (webhook resume mode)</td></tr>
+          <tr><td><strong>Rate-limited polling</strong></td><td>No webhook available from the source system</td><td>Schedule Trigger + dedupe on last-seen ID</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Logging & observability</div>
+        <div class="step-subtitle">Knowing what actually happened on every run</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Execution list:</strong> every run is stored (success/error/waiting) with full input/output per node — the built-in trace. Click any node in a past execution to see exactly what data it received and produced.</li>
+        <li><strong>Execution data pruning:</strong> self-hosted n8n prunes old executions on a schedule (<code>EXECUTIONS_DATA_MAX_AGE</code>) — ship anything you need long-term to external storage, don't rely on n8n as the system of record.</li>
+        <li><strong>Explicit logging nodes:</strong> write structured log lines to an external sink (Postgres table, Datadog/Elastic via HTTP Request, or a Google Sheet for low-volume cases) at key checkpoints — don't rely solely on the execution log UI for anything you need to query or alert on.</li>
+        <li><strong>Error workflow:</strong> set a dedicated workflow as the "Error Workflow" in a workflow's settings — it receives the failed execution's data (workflow name, node, error message) and can post to Slack/PagerDuty, independent of the failing workflow's own logic.</li>
+        <li><strong>$execution / $workflow variables:</strong> <code>$execution.id</code>, <code>$workflow.id</code>, <code>$workflow.name</code> — attach these to every external log line so a Slack alert links straight back to the exact execution.</li>
+        <li><strong>Metrics to watch:</strong> failure rate per workflow, execution duration (p95), queue depth (queue mode), webhook response time, and count of "stuck" waiting executions.</li>
+      </ul>
+      <div class="tip-box warn"><span class="tip-box-icon">⚠️</span><div>By default n8n stores full input/output data for every node on every execution — including anything sensitive (API keys in headers, PII in payloads). Use "Save Manual Executions" / data-saving settings and node-level "Save Execution Progress" carefully, and scrub secrets before they hit a log sink you don't control.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Human-in-the-loop</div>
+        <div class="step-subtitle">Pausing a workflow for a person</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Wait node (webhook resume):</strong> the workflow pauses and persists its state; it resumes when a specific URL is called (e.g. an "Approve" link in a Slack/email message) — the standard way to build approval gates.</li>
+        <li><strong>Form Trigger / n8n Forms:</strong> generates a hosted form (approve/reject, free-text feedback) the workflow waits on — good for non-technical approvers who shouldn't touch Slack buttons or webhooks directly.</li>
+        <li><strong>Slack/Teams interactive messages:</strong> post a message with Approve/Reject buttons; the button's callback hits a Webhook Trigger that resumes (or restarts) the relevant workflow with the decision.</li>
+        <li><strong>Timeout handling:</strong> Wait nodes support a time limit — branch on timeout vs. response so an unanswered approval doesn't hang forever (auto-reject, escalate, or retry the ping).</li>
+        <li><strong>AI Agent + human checkpoint:</strong> common pattern — agent drafts an action (email, refund, DB write), workflow pauses at a Wait/Form node for a human to approve, only then executes the actual side-effecting node.</li>
+      </ul>
+      <div class="tip-box info"><span class="tip-box-icon">💡</span><div><strong>Why HITL matters here:</strong> n8n workflows commonly hold real credentials to production systems (billing, CRM, email). Any AI-generated action with real-world consequence — money moving, external communication, data deletion — should gate through a Wait/approval node before the mutating node runs, same principle as agent guardrails above.</div></div>
+    </div>
+  </div>
+
+  <div class="step-connector">↓</div>
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Error handling & retry</div>
+        <div class="step-subtitle">Making workflows survive flaky APIs</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Node-level retry:</strong> every node has "Retry On Fail" with a configurable retry count and wait-between-tries — first line of defense for transient HTTP/API failures.</li>
+        <li><strong>Continue on Fail:</strong> per-node setting to let the workflow keep running past an error, routing the error output down a separate connection instead of halting the whole execution.</li>
+        <li><strong>Error Trigger / Error Workflow:</strong> catches unhandled failures at the workflow level, independent of per-node retry — the safety net for anything the node-level retry didn't cover.</li>
+        <li><strong>Try/Catch shape:</strong> wrap risky nodes with an IF checking the previous node's success, or use the node's dedicated error output branch, to route failures to cleanup/notification logic instead of leaving them unhandled.</li>
+        <li><strong>Idempotent retries:</strong> retries must be safe to repeat — pair retry with the idempotency-key pattern (above) so a retried "create invoice" call doesn't create a duplicate invoice.</li>
+        <li><strong>Exponential backoff:</strong> not built-in per se — implement via a Wait node with an increasing delay expression, or a Code node computing backoff, inside a loop that re-attempts a failed call.</li>
+        <li><strong>Queue mode:</strong> in production (queue mode, multiple workers via Redis + Bull), a failed execution can be requeued independent of the web process — better resilience than the default single-process mode.</li>
+      </ul>
+      <table class="decision-table">
+        <thead><tr><th>Failure type</th><th>Handle with</th></tr></thead>
+        <tbody>
+          <tr><td>Transient API error (5xx, timeout)</td><td>Node-level Retry On Fail, small fixed or backoff delay</td></tr>
+          <tr><td>Rate limit (429)</td><td>Retry with backoff + reduce batch size / add Wait between batches</td></tr>
+          <tr><td>Bad input data (won't succeed on retry)</td><td>Continue on Fail → route to a dead-letter log, don't retry blindly</td></tr>
+          <tr><td>Whole-workflow crash</td><td>Error Workflow → alert + persisted state for manual resume</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="build-divider">
+
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Interview questions on n8n</div>
+        <div class="step-subtitle">Common conceptual / practical questions</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="qa-grid">
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How does n8n differ from Zapier or Make?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Self-hostable (own your data/infra), fair-code licensed (source-available, free self-hosted with some enterprise features gated), and has a Code node for raw JS/Python — you're never fully boxed into the no-code nodes. Zapier/Make are pure SaaS with less low-level control.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How do you handle a webhook that might fire twice for the same event?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Extract a stable idempotency key from the payload (event id, order id), check it against a store (DB row, Redis set) before acting, and short-circuit if already processed. Never assume a webhook provider guarantees exactly-once delivery.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How would you add a human approval step before an agent sends an email or issues a refund?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Have the AI Agent node produce the drafted action as data (not execute it directly), route it into a Wait node in webhook-resume mode paired with a Slack/Form message containing Approve/Reject, and only wire the actual send/refund node after the resume — gated on the approver's response.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">A workflow calling a flaky third-party API keeps failing intermittently — what do you do?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Turn on Retry On Fail with a few attempts and a delay on that node first. If it's rate-limit related, add backoff and reduce batch size via Split In Batches. Wrap the node with Continue on Fail so unrecoverable errors route to a dead-letter/alert path instead of halting the whole execution, and set a workflow-level Error Workflow as the final backstop.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How do you debug a failing execution in production?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Open the execution in the Executions list — n8n shows the exact input/output JSON at every node for that run, so you can see precisely where data diverged from expectations. Pair with external structured logs (tagged with <code>$execution.id</code>) for anything pruned or needing longer retention/alerting than n8n's own execution history provides.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How do you scale n8n for high-volume production workloads?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Switch to queue mode: a Redis-backed queue with separate worker processes pulling executions off it, decoupled from the webhook-receiving main process. Scale workers horizontally, and separate the trigger/webhook tier from execution tier so a burst of incoming events doesn't block processing.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+            <span class="card-title">How do you keep secrets out of logs when nodes log full input/output by default?</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            <p>Use n8n credentials (encrypted, referenced not embedded) rather than plain expressions for secrets, tune execution-data-saving settings to limit what's persisted, and scrub/redact sensitive fields in a Set/Code node before anything is written to an external log sink you don't fully control.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /build-page -->
+</div><!-- /tab-n8n -->
 
 <!-- ============ MODAL: EMBEDDING MODEL EXAMPLES ============ -->
 <div id="embeddingModelsModal" class="modal-overlay" onclick="if(event.target===this) closeModal('embeddingModelsModal')">
