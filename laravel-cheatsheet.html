@@ -336,6 +336,25 @@
     <button class="chip" onclick="csChip('policy',this)">Policies</button>
     <button class="chip" onclick="csChip('observer',this)">Observers</button>
     <button class="chip" onclick="csChip('factory',this)">Factories</button>
+    <button class="chip" onclick="csChip('facade',this)">Facades</button>
+    <button class="chip" onclick="csChip('service container',this)">Service container</button>
+    <button class="chip" onclick="csChip('N+1',this)">N+1</button>
+    <button class="chip" onclick="csChip('route model binding',this)">Route binding</button>
+    <button class="chip" onclick="csChip('scope',this)">Scopes</button>
+    <button class="chip" onclick="csChip('accessor',this)">Accessors</button>
+    <button class="chip" onclick="csChip('cast',this)">Casts</button>
+    <button class="chip" onclick="csChip('soft delet',this)">Soft deletes</button>
+    <button class="chip" onclick="csChip('transaction',this)">Transactions</button>
+    <button class="chip" onclick="csChip('validat',this)">Validation</button>
+    <button class="chip" onclick="csChip('csrf',this)">CSRF</button>
+    <button class="chip" onclick="csChip('rate limit',this)">Rate limiting</button>
+    <button class="chip" onclick="csChip('sanctum',this)">Sanctum</button>
+    <button class="chip" onclick="csChip('cache',this)">Caching</button>
+    <button class="chip" onclick="csChip('event',this)">Events</button>
+    <button class="chip" onclick="csChip('trait',this)">Traits</button>
+    <button class="chip" onclick="csChip('collection',this)">Collections</button>
+    <button class="chip" onclick="csChip('mock',this)">Mocking</button>
+    <button class="chip" onclick="csChip('RefreshDatabase',this)">DB testing</button>
   </div>
   <p class="no-results" id="noResultsCheatsheet" style="display:none">No matches — try another keyword.</p>
 <main class="page">
@@ -352,13 +371,14 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
-        <p>IoC container — resolves dependencies automatically via reflection.</p>
+        <p>A big box that knows how to build any class for you — instead of you manually creating every dependency by hand, you tell the container once how to build something, and it hands over a ready-made instance whenever it's needed.</p>
         <ul>
           <li><strong>Bind:</strong> <code>$app->bind(Interface::class, ConcreteClass::class)</code></li>
           <li><strong>Singleton:</strong> <code>$app->singleton(Cache::class, RedisCache::class)</code> — one instance per lifecycle</li>
           <li><strong>Instance:</strong> bind a pre-built object</li>
           <li>Type-hint in constructor → auto-injected; no manual wiring needed</li>
           <li>Resolve manually: <code>app(Service::class)</code> or <code>resolve(Service::class)</code></li>
+          <li><strong>Example:</strong> a controller type-hints <code>PaymentGateway $gateway</code> in its constructor — Laravel sees it needs a <code>PaymentGateway</code>, checks the container for how to build one (maybe it's bound to <code>StripeGateway</code>), and hands over a ready instance automatically, without the controller ever writing <code>new StripeGateway()</code></li>
         </ul>
       </div>
     </div>
@@ -371,12 +391,13 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
-        <p>Bootstrap point for the framework — register bindings, event listeners, middleware.</p>
+        <p>The setup file for a piece of the app — where a package or feature tells Laravel "here's what I need registered before the app can use me."</p>
         <ul>
           <li><code>register()</code> — bind things into container; no side effects here</li>
           <li><code>boot()</code> — run after all providers registered; safe to use other bindings</li>
           <li>Register in <code>config/app.php</code> → <code>providers</code> array</li>
           <li>Deferred providers (<code>$defer = true</code>) — only loaded when binding is requested</li>
+          <li><strong>Example:</strong> a <code>PaymentServiceProvider</code>'s <code>register()</code> binds <code>PaymentGateway</code> to <code>StripeGateway</code>, and its <code>boot()</code> registers a Blade directive like <code>@price(...)</code> — both run automatically on every request, before any controller executes</li>
         </ul>
       </div>
     </div>
@@ -389,12 +410,14 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>The step-by-step path a request takes from the moment it hits the server to the moment a response goes back to the browser.</p>
         <ul>
           <li><code>public/index.php</code> → loads autoloader → bootstraps app</li>
           <li>HTTP kernel: global middleware pipeline → route middleware → controller</li>
           <li>Kernel handles request → sends response → terminates</li>
           <li>Console kernel for Artisan commands; same bootstrapping path</li>
           <li>Events fired: <code>RequestHandled</code> after response sent</li>
+          <li><strong>Example:</strong> a browser requests <code>/posts/5</code> → <code>index.php</code> boots the app → the request passes through global middleware (e.g. <code>TrimStrings</code>) then route middleware (e.g. <code>auth</code>) → the router calls <code>PostController@show</code> → the returned view is sent back as HTML → the kernel terminates and fires <code>RequestHandled</code></li>
         </ul>
       </div>
     </div>
@@ -407,13 +430,14 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
-        <p>Static-looking proxies to container bindings — easy to use, still testable.</p>
+        <p>A short, static-looking name that secretly calls a real object from the container behind the scenes — you get the convenience of a static call without giving up testability.</p>
         <ul>
           <li><code>Cache::get('key')</code>, <code>DB::table('users')</code>, <code>Log::info('msg')</code></li>
           <li>Under the hood: <code>__callStatic</code> resolves the container binding</li>
           <li>Test with: <code>Cache::fake()</code>, <code>Queue::fake()</code>, <code>Event::fake()</code></li>
           <li>Real-time facades: <code>use Facades\App\Services\MyService;</code></li>
           <li>Prefer injection over facades in services for explicitness</li>
+          <li><strong>Example:</strong> calling <code>Cache::get('user.5')</code> looks like a plain static method, but it actually resolves the <code>cache</code> binding from the container and calls <code>get()</code> on that real object — which is why <code>Cache::fake()</code> can swap it for a test double without changing the calling code at all</li>
         </ul>
       </div>
     </div>
@@ -426,12 +450,14 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Environment-specific settings (DB password, API keys, debug mode) live outside the codebase in <code>.env</code>, so the same code runs differently on your laptop vs. production without editing PHP files.</p>
         <ul>
           <li><code>.env</code> → loaded into <code>$_ENV</code> / <code>env()</code> helper</li>
           <li>Never call <code>env()</code> outside <code>config/</code> files — config cache breaks it</li>
           <li>Read config: <code>config('app.name')</code>, set: <code>config(['app.name' => 'Foo'])</code></li>
           <li>Cache config: <code>php artisan config:cache</code> — required in production</li>
           <li><code>APP_ENV=production</code> — gates debug mode, exception detail</li>
+          <li><strong>Example:</strong> <code>.env</code> sets <code>MAIL_MAILER=smtp</code> locally but <code>MAIL_MAILER=ses</code> in production; <code>config/mail.php</code> reads it via <code>env('MAIL_MAILER')</code> once, and everywhere else in the app just calls <code>config('mail.mailer')</code> — no code change needed to deploy the same app to a different environment</li>
         </ul>
       </div>
     </div>
@@ -452,6 +478,25 @@
       </div>
     </div>
 
+    <div class="card open" data-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="true">
+        <div class="card-icon" style="background:#eeedfe">🧩</div>
+        <span class="card-title">Traits & collections</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Traits share reusable logic across unrelated classes (PHP composition, not inheritance); Collections wrap arrays with a fluent, chainable API.</p>
+        <ul>
+          <li><strong>Trait example:</strong> <code>SoftDeletes</code>, <code>HasFactory</code>, <code>Notifiable</code> — mixed into a model without extending a base class</li>
+          <li>Custom trait: <code>trait Sluggable { public function slug() {...} }</code>, then <code>use Sluggable;</code> inside any model</li>
+          <li>Eloquent queries return a <code>Collection</code>: <code>$posts->pluck('title')</code>, <code>$posts->groupBy('author_id')</code>, <code>$posts->filter()->map()</code></li>
+          <li><code>LazyCollection</code> — same API, processes huge datasets without loading everything into memory (used by <code>chunk()</code>/cursor)</li>
+          <li><strong>Example:</strong> <code>Post::all()->where('status', 'published')->sortByDesc('created_at')->take(5)</code> chains straight off the collection returned by the query — no loop, no raw SQL, just readable method calls that filter, sort, and slice the in-memory results</li>
+        </ul>
+      </div>
+    </div>
+
   </div>
 
   <!-- HTTP -->
@@ -468,7 +513,7 @@
       <div class="card-body">
         <p>Maps an incoming URL + HTTP verb to the controller method that should handle it.</p>
         <ul>
-          <li><strong>Example:</strong> a GET to <code>/posts/5</code> matches <code>/posts/{post}</code> and calls the controller's <code>show</code> method, with <code>{post}</code> auto-resolved to the Post with id 5</li>
+          <li><strong>Example:</strong> a GET to <code>/posts/5</code> matches <code>/posts/{post}</code> and calls the controller's <code>show</code> method, with <code>{post}</code> auto-resolved to the Post with id 5 — this is <strong>route model binding</strong> (implicit); explicit form: <code>Route::model('post', Post::class)</code></li>
           <li><code>Route::resource()</code> registers all 7 CRUD routes (index, create, store, show, edit, update, destroy) for a controller in one line instead of writing each manually</li>
           <li>Routes can be grouped under shared middleware/prefix, and named so URLs can be generated by name instead of hardcoded path</li>
         </ul>
@@ -673,13 +718,13 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Verifying who a user is (login) and remembering that they're logged in across requests (session or token).</p>
         <ul>
           <li><strong>Laravel Breeze</strong> — minimal session-based auth (Blade/Vue/React starters)</li>
           <li><strong>Jetstream</strong> — Breeze + teams, 2FA, API tokens (Livewire or Inertia)</li>
           <li><strong>Sanctum</strong> — SPA cookies + API token auth (no OAuth overhead)</li>
           <li><strong>Passport</strong> — full OAuth2 server with authorization codes</li>
         </ul>
-        <p>Verifying who a user is (login) and remembering that they're logged in across requests (session or token).</p>
         <p><strong>Example:</strong> <code>Auth::attempt()</code> checks an email/password pair against the database — if it matches, the user is logged in and <code>Auth::user()</code> returns them on every later request; a route wrapped in <code>auth</code> middleware then blocks anyone who isn't logged in.</p>
       </div>
     </div>
@@ -829,6 +874,7 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Testing traits that keep the database clean between tests, plus assertions to check what actually landed in it — so tests don't leave leftover rows that break the next test.</p>
         <ul>
           <li><strong>RefreshDatabase</strong> — rolls back after each test (migrations run once per suite)</li>
           <li><strong>DatabaseTransactions</strong> — wraps each test in a transaction, faster; careful with jobs that need separate connections</li>
@@ -837,6 +883,7 @@
           <li><code>$this->assertDatabaseCount('posts', 5)</code></li>
           <li>Use <code>.env.testing</code> → separate SQLite / test DB to avoid data loss</li>
           <li>Set <code>DB_CONNECTION=sqlite</code>, <code>DB_DATABASE=:memory:</code> for fast in-memory tests</li>
+          <li><strong>Example:</strong> a test class uses <code>RefreshDatabase</code>, creates a post via the factory, POSTs to publish it, then calls <code>$this->assertDatabaseHas('posts', ['status' => 'published'])</code> — after the test finishes, Laravel rolls the whole transaction back so the next test starts from an empty table</li>
         </ul>
       </div>
     </div>
@@ -900,6 +947,7 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>The common web attacks (forged form submissions, injected SQL, injected scripts) and the built-in Laravel feature that already guards against each one.</p>
         <ul>
           <li><strong>CSRF:</strong> auto-protected on web routes via <code>VerifyCsrfToken</code>; add <code>@csrf</code> in forms; exempt API routes</li>
           <li><strong>Mass assignment:</strong> use <code>$fillable</code> or <code>$guarded</code>; never <code>Model::create($request->all())</code> without whitelisting</li>
@@ -908,6 +956,7 @@
           <li><strong>Rate limiting:</strong> <code>Route::middleware('throttle:60,1')</code>; custom limiters via <code>RateLimiter::for()</code></li>
           <li><strong>Passwords:</strong> <code>Hash::make()</code> (bcrypt/argon2); never store plain; <code>Hash::check()</code> to verify</li>
           <li><strong>Signed URLs:</strong> <code>URL::signedRoute()</code> for unsubscribe / email action links</li>
+          <li><strong>Example:</strong> without <code>$fillable</code>, a malicious user could POST an extra <code>is_admin=1</code> field to a form and silently promote themselves — setting <code>protected $fillable = ['title', 'body']</code> on the model means any other field in the request is simply ignored on <code>Model::create()</code></li>
         </ul>
       </div>
     </div>
@@ -928,6 +977,35 @@
     <button class="btn" onclick="qaFilterBy('jobs')">Queues</button>
     <button class="btn" onclick="qaFilterBy('testing')">Testing</button>
   </div>
+  <div class="chips">
+    <span class="chips-label">Quick:</span>
+    <button class="chip" onclick="qaChip('MVC',this)">MVC</button>
+    <button class="chip" onclick="qaChip('service container',this)">Service container</button>
+    <button class="chip" onclick="qaChip('dependency injection',this)">Dependency injection</button>
+    <button class="chip" onclick="qaChip('facade',this)">Facades</button>
+    <button class="chip" onclick="qaChip('artisan',this)">Artisan</button>
+    <button class="chip" onclick="qaChip('blade',this)">Blade</button>
+    <button class="chip" onclick="qaChip('migration',this)">Migrations</button>
+    <button class="chip" onclick="qaChip('N+1',this)">N+1</button>
+    <button class="chip" onclick="qaChip('relationship',this)">Relationships</button>
+    <button class="chip" onclick="qaChip('mass assignment',this)">Mass assignment</button>
+    <button class="chip" onclick="qaChip('accessor',this)">Accessors</button>
+    <button class="chip" onclick="qaChip('soft delet',this)">Soft deletes</button>
+    <button class="chip" onclick="qaChip('route model binding',this)">Route binding</button>
+    <button class="chip" onclick="qaChip('validat',this)">Validation</button>
+    <button class="chip" onclick="qaChip('middleware',this)">Middleware</button>
+    <button class="chip" onclick="qaChip('csrf',this)">CSRF</button>
+    <button class="chip" onclick="qaChip('policy',this)">Policies</button>
+    <button class="chip" onclick="qaChip('sanctum',this)">Sanctum</button>
+    <button class="chip" onclick="qaChip('queue',this)">Queues</button>
+    <button class="chip" onclick="qaChip('event',this)">Events</button>
+    <button class="chip" onclick="qaChip('cache',this)">Caching</button>
+    <button class="chip" onclick="qaChip('collection',this)">Collections</button>
+    <button class="chip" onclick="qaChip('trait',this)">Traits</button>
+    <button class="chip" onclick="qaChip('resource',this)">API resources</button>
+    <button class="chip" onclick="qaChip('RefreshDatabase',this)">DB testing</button>
+    <button class="chip" onclick="qaChip('mock',this)">Mocking</button>
+  </div>
   <div class="search-wrap" style="max-width:900px;margin:0 auto 0.75rem">
     <input type="text" class="search-input" id="searchQA" placeholder="🔍 Search interview questions…" oninput="qaSearch(this.value)">
   </div>
@@ -943,12 +1021,11 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Think of the container as a big box that knows how to build any class for you. Instead of writing <code>new SomeClass()</code> everywhere and manually feeding it its dependencies, you ask the container for the class and it hands you a ready-to-use instance — building whatever that class needs along the way.</p>
         <ul>
-          <li>IoC container — resolves class dependencies automatically via reflection</li>
-          <li>Constructor type-hints → container injects the correct implementation</li>
-          <li>Bind interface to implementation: swap a real mailer for a fake without touching business code</li>
-          <li>Powers every major framework feature (controllers, jobs, middleware, etc.)</li>
-          <li>Key for testability: bind mocks/fakes to the container in tests</li>
+          <li><strong>Example:</strong> a controller says <code>function __construct(Mailer $mailer)</code> — Laravel sees it needs a <code>Mailer</code> and automatically creates and hands one over, no manual wiring</li>
+          <li>You can also tell the container "whenever someone asks for this interface, give them that specific class" — handy for swapping a real service for a fake one in tests</li>
+          <li>It matters because nearly everything in Laravel (controllers, jobs, middleware) gets its dependencies this way, so classes stay simple and easy to test</li>
         </ul>
       </div>
     </div>
@@ -961,10 +1038,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>A service provider is a setup file — think of <code>register()</code> as "announce what I have" and <code>boot()</code> as "now actually use what everyone announced."</p>
         <ul>
-          <li><code>register()</code>: bind things into the container — no other services available yet</li>
-          <li><code>boot()</code>: all providers registered; safe to resolve other bindings, define routes, observe models, register view composers</li>
-          <li>Rule: only bind in <code>register()</code>, do everything else in <code>boot()</code></li>
+          <li><code>register()</code> runs first: only bind things into the container here — don't try to use another service yet, it might not exist</li>
+          <li><code>boot()</code> runs after every provider has registered, so it's safe to use anything: define routes, register a Blade directive, listen for a model event</li>
+          <li><strong>Example:</strong> a provider's <code>register()</code> binds <code>PaymentGateway</code> to <code>StripeGateway</code>; its <code>boot()</code> then safely does something like registering a view composer, knowing every other binding already exists</li>
+          <li>Simple rule to remember: bind in <code>register()</code>, do everything else in <code>boot()</code></li>
         </ul>
       </div>
     </div>
@@ -977,13 +1056,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>It's when your code accidentally runs way more database queries than it needs to — one query to get a list, then one extra query per item in that list to get related data.</p>
         <ul>
-          <li>N+1: fetching N records then running 1 extra query per record to load a relation → N+1 queries total</li>
-          <li>Example: <code>Post::all()</code> then <code>$post->user</code> in a loop → 1 + N queries</li>
-          <li>Fix: eager loading — <code>Post::with('user')->get()</code> → 2 queries total</li>
-          <li><code>withCount('comments')</code> — single query with COUNT subselect</li>
-          <li>Detect: <code>DB::enableQueryLog()</code>, Debugbar, Telescope, or <code>preventLazyLoading()</code> in dev</li>
-          <li><code>Model::preventLazyLoading(!app()->isProduction())</code> — throws on lazy-loaded relations in dev</li>
+          <li><strong>Example:</strong> <code>Post::all()</code> loads 100 posts (1 query); then looping over them and reading <code>$post->user</code> each time fires 100 more queries — 101 total for something that should take 2</li>
+          <li><strong>Fix:</strong> eager loading — <code>Post::with('user')->get()</code> — tells Eloquent upfront "grab the users too," so it fetches everything in just 2 queries</li>
+          <li>How to spot it: watch the query count in Laravel Telescope or Debugbar while browsing the app — a page doing hundreds of near-identical queries is the tell</li>
+          <li>Laravel can even help catch it for you: <code>Model::preventLazyLoading()</code> throws an error in development the moment this pattern happens</li>
         </ul>
       </div>
     </div>
@@ -996,11 +1074,11 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>A scope is just a shortcut name for a filter you'd otherwise type out by hand every time.</p>
         <ul>
-          <li>Local scope: reusable named constraint on a model — <code>Post::published()->get()</code></li>
-          <li>Global scope: constraint always applied to all queries on that model (e.g. soft delete)</li>
-          <li>Raw query builder: cross-table queries, reporting, or complex subqueries that don't belong on a model</li>
-          <li>Prefer scopes when the filter is model-domain logic; raw builder for infrastructure/reporting queries</li>
+          <li><strong>Example:</strong> instead of writing <code>Post::where('status', 'published')</code> in ten different places, define a <code>published</code> scope once and call <code>Post::published()->get()</code> anywhere</li>
+          <li>A global scope goes further and applies automatically to every query on that model, without you calling it — soft deletes work this way</li>
+          <li>Use a scope when the filter is a concept that belongs to the model itself (like "published"); reach for plain query builder methods for one-off reporting or cross-table queries that don't really describe the model</li>
         </ul>
       </div>
     </div>
@@ -1013,11 +1091,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>It stops a user from sneaking extra fields into a form submission and having them silently saved to the database.</p>
         <ul>
-          <li><code>$fillable</code>: allowlist of columns that can be set via <code>create()</code> / <code>fill()</code></li>
-          <li><code>$guarded</code>: denylist — everything else is fillable; <code>$guarded = []</code> disables protection entirely</li>
-          <li>Attack: attacker passes <code>is_admin=1</code> in form body → model sets it without protection</li>
-          <li>Always use <code>$request->validated()</code> from FormRequest, not <code>$request->all()</code></li>
+          <li><strong>The risk:</strong> if a controller does <code>Post::create($request->all())</code>, an attacker could add a hidden field like <code>is_admin=1</code> to their request, and it would get saved right along with the legit fields</li>
+          <li><strong>The fix:</strong> <code>protected $fillable = ['title', 'body']</code> on the model — only those two columns can ever be set via mass assignment; anything else in the request is silently ignored</li>
+          <li><code>$guarded</code> is the reverse — everything is fillable except what's listed; <code>$guarded = []</code> turns protection off entirely (avoid this)</li>
+          <li>Best practice: use <code>$request->validated()</code> from a Form Request instead of <code>$request->all()</code>, so only fields that passed validation ever reach the model</li>
         </ul>
       </div>
     </div>
@@ -1030,13 +1109,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>It's Laravel automatically turning an ID in the URL into a full model instance, so you don't have to write the lookup query yourself.</p>
         <ul>
-          <li>Laravel resolves <code>{post}</code> param to a <code>Post</code> model instance automatically</li>
-          <li>Looks up by primary key by default; 404 if not found</li>
-          <li>Custom key: <code>Route::get('/posts/{post:slug}', ...)</code> — resolves by <code>slug</code></li>
-          <li>Custom resolution: override <code>getRouteKeyName()</code> on the model</li>
-          <li>Explicit binding: <code>Route::model('post', Post::class)</code> or <code>Route::bind('post', fn ($v) => ...)</code></li>
-          <li>Scoped binding: <code>/users/{user}/posts/{post}</code> — post must belong to user</li>
+          <li><strong>Example:</strong> a route <code>/posts/{post}</code> and a controller method <code>show(Post $post)</code> — when someone visits <code>/posts/5</code>, Laravel runs <code>Post::findOrFail(5)</code> for you behind the scenes and hands the controller a real <code>Post</code> object, already loaded</li>
+          <li>If no post with that id exists, Laravel automatically returns a 404 page — no manual "if not found" check needed</li>
+          <li>You can bind by a different column instead of the id: <code>Route::get('/posts/{post:slug}', ...)</code> looks the post up by its <code>slug</code></li>
+          <li>This is called "implicit" binding because it just works from the type-hint; "explicit" binding (<code>Route::model()</code>) is the manual, more customizable version of the same idea</li>
         </ul>
       </div>
     </div>
@@ -1049,11 +1127,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Both run before your controller code, but they answer different questions.</p>
         <ul>
-          <li><strong>Middleware:</strong> cross-cutting concerns that run before/after the controller — auth, rate limiting, CORS, logging</li>
-          <li><strong>Form request:</strong> encapsulates validation + authorization for a specific action; tightly coupled to the route</li>
-          <li>Middleware runs across many routes; form request is per-action</li>
-          <li>Use middleware for structural checks; form request for input-level rules</li>
+          <li><strong>Middleware</strong> asks "should this request even be allowed through at all?" — checks that apply broadly, like "is the user logged in", "are they making too many requests", "is their CSRF token valid"</li>
+          <li><strong>Form request</strong> asks "is the data in this specific request good enough to use?" — validation rules and authorization for one particular action, like creating a post</li>
+          <li><strong>Example:</strong> an <code>auth</code> middleware blocks any logged-out user from reaching <code>/posts/create</code> at all; a <code>StorePostRequest</code> then checks that the <code>title</code> field on that specific form was actually filled in</li>
+          <li>Rule of thumb: middleware for "can this request happen"; form request for "is this request's data valid"</li>
         </ul>
       </div>
     </div>
@@ -1066,11 +1145,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Both answer "is this user allowed to do this?" — they're just two ways of writing that check.</p>
         <ul>
-          <li><strong>Gates:</strong> simple closures for actions not tied to a model — <code>'admin-panel'</code>, <code>'manage-settings'</code></li>
-          <li><strong>Policies:</strong> class grouping all authorization logic for one model — auto-discovered, injected in FormRequest, usable in Blade</li>
-          <li>Both registered in service providers; policies preferred when you have a model</li>
-          <li><code>$this->authorize('update', $post)</code> → dispatches to <code>PostPolicy::update()</code></li>
+          <li><strong>Gate:</strong> a simple closure for a permission that isn't about one specific model — e.g. <code>'access-admin-panel'</code></li>
+          <li><strong>Policy:</strong> a whole class that groups every permission check for one model together — e.g. a <code>PostPolicy</code> with <code>update</code>, <code>delete</code>, <code>view</code> methods</li>
+          <li><strong>Example:</strong> a <code>PostPolicy::update()</code> method returns true only if the logged-in user owns the post; calling <code>$this->authorize('update', $post)</code> in a controller runs that check and automatically throws a 403 error if it fails</li>
+          <li>Simple rule: got a model? Use a policy. No model involved? Use a gate.</li>
         </ul>
       </div>
     </div>
@@ -1083,11 +1163,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Both let a mobile app or API client prove who they are — they just differ in how much complexity you need.</p>
         <ul>
-          <li><strong>Sanctum:</strong> simple token-based auth for SPAs and mobile apps; session-cookie for same-domain SPAs; API tokens for mobile</li>
-          <li><strong>Passport:</strong> full OAuth2 — authorization codes, refresh tokens, client credentials; needed when issuing tokens to third-party apps</li>
-          <li>Default choice: Sanctum — less complexity, handles 90% of cases</li>
-          <li>Choose Passport only when you genuinely need OAuth2 grant flows for external clients</li>
+          <li><strong>Sanctum:</strong> the simple option — a mobile app gets a token once, sends it with every request; a same-domain single-page app just uses regular secure cookies. No OAuth setup needed.</li>
+          <li><strong>Passport:</strong> a full OAuth2 server — used when a completely separate third-party app (not owned by you) needs to log in on behalf of your users, with its own authorization flow</li>
+          <li><strong>Example:</strong> your own iOS app calling your own API → Sanctum. A third-party company wants to build an app that logs into your platform on their users' behalf → Passport.</li>
+          <li>Default advice: reach for Sanctum first — it covers most real-world apps without the extra complexity</li>
         </ul>
       </div>
     </div>
@@ -1100,14 +1181,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>A queue lets slow work happen in the background instead of making the user sit and wait for it.</p>
         <ul>
-          <li>Job serialized → pushed to queue backend (Redis, SQS, database)</li>
-          <li>Worker polls, unserializes, calls <code>handle()</code>; if throws → retry up to <code>$tries</code></li>
-          <li>After exhausting retries → job moved to failed_jobs table</li>
-          <li><code>failed(Throwable $e)</code> method — notify, log, compensate</li>
-          <li>Retry manually: <code>php artisan queue:retry {id}</code></li>
-          <li><code>$backoff</code> — delay between retries; exponential: return array <code>[10, 30, 60]</code></li>
-          <li>Idempotency: jobs may run twice (at-least-once) — design <code>handle()</code> to be safe to repeat</li>
+          <li><strong>Example:</strong> instead of charging a credit card inline (slow), the controller dispatches a <code>ProcessPayment</code> job — the request finishes instantly, and a separate background worker process picks the job up moments later and actually does the charge</li>
+          <li>If a job throws an error, Laravel automatically retries it up to a set number of times (<code>$tries</code>) before giving up</li>
+          <li>Once retries run out, the job is saved to a <code>failed_jobs</code> table so you can inspect what went wrong and retry it manually with <code>php artisan queue:retry</code></li>
+          <li>A job may occasionally run more than once (network hiccups etc.), so it's good practice to write the job's logic so running it twice causes no harm — e.g. checking "has this order already been charged?" first</li>
         </ul>
       </div>
     </div>
@@ -1120,11 +1199,11 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Both traits make sure each test starts with a clean database instead of leftover data from the last test — they just go about it slightly differently.</p>
         <ul>
-          <li><strong>RefreshDatabase:</strong> runs migrations fresh before suite, wraps each test in a transaction and rolls back — state isolation guaranteed</li>
-          <li><strong>DatabaseTransactions:</strong> wraps each test in a transaction, rolls back — no migration run; faster, but won't catch migration issues</li>
-          <li>Both give clean state per test; DatabaseTransactions faster for large suites</li>
-          <li>Gotcha: DatabaseTransactions breaks jobs/events that open their own DB connection (they won't see test's uncommitted data)</li>
+          <li><strong>RefreshDatabase:</strong> runs your migrations fresh at the start of the test suite, then wraps each individual test in a transaction that gets rolled back — the safest, most common choice</li>
+          <li><strong>DatabaseTransactions:</strong> only wraps each test in a transaction, without re-running migrations — a bit faster, but assumes your schema is already up to date</li>
+          <li>Gotcha worth knowing: if a test triggers a queued job or event that opens its own database connection, that code won't see the test's uncommitted data — it'll look like the data isn't there yet</li>
         </ul>
       </div>
     </div>
@@ -1137,12 +1216,12 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>You don't want a test to actually run a slow background job — you just want to prove your code tried to queue it, similar to mocking any other side-effecting dependency.</p>
         <ul>
-          <li>Call <code>Queue::fake()</code> before the action — replaces the queue with an in-memory fake</li>
-          <li>After action: <code>Queue::assertPushed(ProcessPayment::class)</code></li>
-          <li>Assert with conditions: <code>Queue::assertPushed(ProcessPayment::class, fn ($job) => $job->order->id === $order->id)</code></li>
-          <li><code>Queue::assertNotPushed()</code>, <code>Queue::assertCount(2)</code></li>
-          <li>Do NOT use <code>Queue::fake()</code> when you want the job to actually run during the test — just omit it</li>
+          <li><strong>Example:</strong> call <code>Queue::fake()</code> at the start of the test — this swaps the real queue for an in-memory fake that just records what got pushed</li>
+          <li>Trigger the action being tested, then check <code>Queue::assertPushed(ProcessPayment::class)</code> to confirm the job was dispatched</li>
+          <li>You can be more specific: <code>Queue::assertPushed(ProcessPayment::class, fn ($job) => $job->order->id === $order->id)</code> checks it was dispatched with the right data</li>
+          <li>If you actually want the job's code to run during the test (not just check it was queued), simply don't call <code>Queue::fake()</code></li>
         </ul>
       </div>
     </div>
@@ -1155,13 +1234,13 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>The first rule: measure before you guess. Find out what's actually slow before changing anything.</p>
         <ul>
-          <li><strong>Identify first:</strong> Telescope, Debugbar, <code>DB::getQueryLog()</code>, APM (Datadog/New Relic)</li>
-          <li><strong>DB:</strong> fix N+1 with eager loading, add missing indexes, use <code>select()</code> to avoid <code>SELECT *</code>, cache heavy queries</li>
-          <li><strong>Caching:</strong> <code>Cache::remember()</code> for computed data; route/config cache in prod</li>
-          <li><strong>Queues:</strong> move slow work off request path (email, PDF, 3rd-party API)</li>
-          <li><strong>Octane:</strong> boot app once, serve many requests in-process (Swoole/RoadRunner) — watch memory leaks</li>
-          <li><strong>Code-level:</strong> <code>php artisan optimize</code>, OPcache enabled, PHP 8.3+</li>
+          <li><strong>Find the bottleneck:</strong> tools like Laravel Telescope or Debugbar show you exactly which queries and requests are slow</li>
+          <li><strong>Database is the usual suspect:</strong> fix N+1 queries with eager loading, add a missing index, avoid pulling more columns than you need</li>
+          <li><strong>Cache what doesn't change often:</strong> <code>Cache::remember()</code> for expensive computed data; cache config/routes in production with <code>php artisan optimize</code></li>
+          <li><strong>Move slow work off the request:</strong> sending an email or calling a third-party API inside a queued job means the user isn't stuck waiting for it</li>
+          <li>Beyond that, more advanced tools like Laravel Octane exist to make the app itself boot faster under heavy traffic, but the database and caching fixes above solve most everyday slowness</li>
         </ul>
       </div>
     </div>
@@ -1174,12 +1253,188 @@
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
+        <p>Instead of actually removing a row from the database, "deleting" it just marks it as deleted — so it can be recovered later.</p>
         <ul>
-          <li>Adds <code>deleted_at</code> column; <code>delete()</code> sets timestamp instead of removing row</li>
-          <li>Queries auto-exclude soft-deleted rows via global scope</li>
-          <li><code>withTrashed()</code> includes them; <code>onlyTrashed()</code> only deleted; <code>restore()</code> recovers</li>
-          <li><strong>When to avoid:</strong> high-write tables where dead rows bloat indexes; when GDPR requires true erasure; when uniqueness constraints conflict with soft-deleted rows</li>
-          <li>Alternative: archive table, audit log, or event sourcing</li>
+          <li><strong>How:</strong> adding the <code>SoftDeletes</code> trait means calling <code>$post->delete()</code> just fills in a <code>deleted_at</code> timestamp instead of removing the row</li>
+          <li>Normal queries automatically skip soft-deleted rows, as if they were really gone — <code>withTrashed()</code> shows them again, and <code>restore()</code> un-deletes one</li>
+          <li><strong>Example:</strong> a user "deletes" their account — the row stays with a <code>deleted_at</code> value, so support can restore it later if it was a mistake</li>
+          <li><strong>When to avoid it:</strong> when you legally must permanently erase data, or on a table with a huge amount of writes where keeping old "deleted" rows around slows things down over time</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">15</span>
+        <span class="card-title">What is MVC and how does Laravel implement it?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>MVC is a way of splitting an app into three clear jobs, so each piece only has to worry about one thing.</p>
+        <ul>
+          <li><strong>Model:</strong> represents the data — an Eloquent class like <code>Post</code> knows how to read/write posts and holds rules about what a post is</li>
+          <li><strong>View:</strong> what the user actually sees — a Blade template that just displays data, with no business logic in it</li>
+          <li><strong>Controller:</strong> the middleman — receives the request, asks the model for data, and picks which view (or JSON response) to return</li>
+          <li><strong>Example:</strong> visiting <code>/posts/5</code> hits <code>PostController@show</code>, which asks the <code>Post</code> model to fetch post 5, then hands that data to a <code>posts/show.blade.php</code> view to display it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">16</span>
+        <span class="card-title">What is a Facade and why use one over the real class?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A facade is a short, easy-to-type name that secretly calls a real object from the container — you get the convenience of a static call, without actually losing testability.</p>
+        <ul>
+          <li><strong>Example:</strong> <code>Cache::get('user.5')</code> looks like a plain static method call, but behind the scenes it grabs the real cache object from the container and calls <code>get()</code> on it</li>
+          <li>Because it's really just a proxy, it stays swappable in tests: <code>Cache::fake()</code> replaces the real cache with a fake one, with no change to the code being tested</li>
+          <li>Trade-off worth knowing: facades are convenient in controllers and routes, but inside a service class it's often clearer (and more testable) to inject the real dependency through the constructor instead</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">17</span>
+        <span class="card-title">What is dependency injection and why does it matter?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Instead of a class building its own tools, the tools it needs are handed to it from the outside — usually through the constructor.</p>
+        <ul>
+          <li><strong>Without it:</strong> a class writes <code>new StripeGateway()</code> itself, so it's permanently glued to that one specific class</li>
+          <li><strong>With it:</strong> the class just says "I need something that can charge a payment" via a constructor type-hint, and Laravel's container supplies the actual implementation</li>
+          <li><strong>Why it matters:</strong> in a test, you can hand the class a fake payment gateway instead of the real one — no real credit card gets charged, and the test stays fast and reliable</li>
+          <li><strong>Example:</strong> <code>function __construct(PaymentGateway $gateway)</code> — in production Laravel injects the real Stripe integration; in a test, you inject a fake one that just pretends to succeed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">18</span>
+        <span class="card-title">What is Blade and how does it differ from plain PHP?</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Blade is Laravel's templating language for writing HTML pages that mix in dynamic data — a cleaner, safer shorthand for plain PHP inside your views.</p>
+        <ul>
+          <li><strong>Example:</strong> <code>{{ $post->title }}</code> prints a value and automatically escapes it, so if the title accidentally contains HTML or a script tag, it's shown as plain text instead of being executed — this quietly prevents a whole class of XSS attacks</li>
+          <li>Directives replace clunky PHP tags: <code>@if</code>/<code>@endif</code>, <code>@foreach</code>, <code>@include('partial')</code> read almost like plain English compared to <code>&lt;?php if (...): ?&gt;</code></li>
+          <li>Layout inheritance lets one shared <code>layout.blade.php</code> define the page shell (header, footer), while individual pages just fill in the middle with <code>@section</code></li>
+          <li>Despite all this, Blade templates still compile down to plain, cached PHP under the hood — no performance cost for the nicer syntax</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">19</span>
+        <span class="card-title">Explain the main Eloquent relationship types</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A relationship is just a method on a model that tells Eloquent how to fetch connected data from another table.</p>
+        <ul>
+          <li><strong>hasOne:</strong> "I have exactly one of these" — a <code>User</code> hasOne <code>Profile</code></li>
+          <li><strong>belongsTo:</strong> the flip side — a <code>Profile</code> belongsTo a <code>User</code> (this table holds the foreign key pointing back)</li>
+          <li><strong>hasMany:</strong> "I have many of these" — a <code>User</code> hasMany <code>Posts</code></li>
+          <li><strong>belongsToMany:</strong> a many-to-many link through a middle table — a <code>Post</code> belongsToMany <code>Tags</code>, since one post can have many tags and one tag can belong to many posts</li>
+          <li><strong>Example:</strong> once <code>hasMany</code> is defined on the <code>User</code> model, calling <code>$user->posts</code> automatically fetches every post that belongs to that user — no manual query needed</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">20</span>
+        <span class="card-title">What are accessors and mutators?</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>They let a model quietly reshape a value on the way in or out, without changing what's actually stored in the database.</p>
+        <ul>
+          <li><strong>Accessor:</strong> changes a value when it's read — e.g. a <code>name</code> field is always returned capitalized, even though it's stored however the user typed it</li>
+          <li><strong>Mutator:</strong> changes a value when it's set — e.g. a password is automatically hashed the moment it's assigned, before it ever touches the database</li>
+          <li><strong>Example:</strong> defining a mutator for <code>password</code> means every place in the app that does <code>$user->password = $plainText</code> ends up storing a hash — nobody has to remember to hash it manually each time</li>
+          <li>Not the same as <code>$casts</code> — casts just convert simple types (like a date string into a real date object); accessors/mutators run any custom logic you write</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="db">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">21</span>
+        <span class="card-title">What is a Laravel Collection and why not just use an array?</span>
+        <span class="tag tag-db">Eloquent</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A Collection is just an array with a lot of handy, chainable methods built on top — every Eloquent query result comes back as one automatically.</p>
+        <ul>
+          <li><strong>Example:</strong> <code>$posts->where('status', 'published')->sortByDesc('created_at')->take(5)</code> reads top to bottom, filtering, sorting, and slicing in one readable chain — the array equivalent would need nested function calls that are much harder to follow</li>
+          <li>Comes with built-in helpers you'd otherwise have to write yourself: <code>pluck('title')</code> (grab just one column), <code>groupBy('author_id')</code>, <code>avg('price')</code></li>
+          <li>Bottom line: it does everything a plain array does, plus a toolbox of extra convenience methods on top</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">22</span>
+        <span class="card-title">What is a trait and how does Laravel use them?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>A trait is a chunk of reusable code you can mix into any class, even classes that aren't related to each other — PHP classes can only extend one parent, so traits are how you share behavior beyond that limit.</p>
+        <ul>
+          <li><strong>Example:</strong> adding <code>use HasFactory;</code> to a model instantly gives it factory support for tests, without that model needing to extend some special base class</li>
+          <li>Laravel ships several ready-made ones: <code>SoftDeletes</code> (adds the soft-delete behavior), <code>Notifiable</code> (lets a model receive notifications)</li>
+          <li>You can write your own too: <code>trait Sluggable { public function slug() {...} }</code>, then any model that does <code>use Sluggable;</code> gets that method for free</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="http">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">23</span>
+        <span class="card-title">What is an API Resource and why not just return the model?</span>
+        <span class="tag tag-http">HTTP</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>An API Resource is a small class that decides exactly which fields get sent out as JSON, instead of exposing the whole database row.</p>
+        <ul>
+          <li><strong>The problem it solves:</strong> returning a model directly from a controller dumps every single column — including ones that should never leave the server, like a password hash or an internal admin flag</li>
+          <li><strong>Example:</strong> a <code>PostResource</code> only outputs <code>id</code>, <code>title</code>, and <code>author</code> — even though the <code>Post</code> model in the database has 20 columns, the API consumer only ever sees those three</li>
+          <li>Bonus: if you rename a database column later, you only update the resource — every API consumer's JSON response shape stays the same</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" data-qa-tag="core">
+      <div class="card-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="q-num">24</span>
+        <span class="card-title">How does Laravel's cache system work and when do you use it?</span>
+        <span class="tag tag-core">Core</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <p>Caching saves the result of something slow so the next request can reuse it instantly, instead of redoing the same expensive work over and over.</p>
+        <ul>
+          <li><strong>Example:</strong> <code>Cache::remember('posts.all', 3600, fn () => Post::all())</code> runs the query once, stores the result for an hour, and every request during that hour gets the saved list instantly instead of hitting the database again</li>
+          <li>Where it's stored is swappable through config — files, Redis, or the database — the code calling <code>Cache::</code> doesn't need to change either way</li>
+          <li><strong>The catch:</strong> if the underlying data changes, the cached copy goes stale until it expires or you manually clear it with <code>Cache::forget('key')</code> — forgetting this step is a very common source of bugs</li>
         </ul>
       </div>
     </div>
@@ -1299,6 +1554,14 @@ function qaSearch(val) {
   document.getElementById('noResultsQA').style.display = any || !q ? 'none' : '';
   document.querySelectorAll('.qa-page-filters .btn').forEach(b => b.classList.remove('active'));
   document.querySelector('.qa-page-filters .btn').classList.add('active');
+}
+
+// Q&A chips
+function qaChip(keyword, el) {
+  document.getElementById('searchQA').value = keyword;
+  document.querySelectorAll('#tab-qa .chip').forEach(ch => ch.classList.remove('active'));
+  el.classList.add('active');
+  qaSearch(keyword);
 }
 
 // Keyboard support

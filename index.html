@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interview Cheatsheets</title>
+<meta name="description" content="Interview cheatsheets: frontend, backend, cloud, AI engineering and security." />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-hover: #d0d0cc;
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --text-faint: #9e9e9b;
+    --accent-purple-bg: #eeedfe;
+    --accent-purple-text: #3c3489;
+    --accent-teal-bg: #e1f5ee;
+    --accent-teal-text: #085041;
+    --accent-coral-bg: #faece7;
+    --accent-coral-text: #712b13;
+    --accent-blue-bg: #e6f1fb;
+    --accent-blue-text: #0c447c;
+    --accent-pink-bg: #fbeaf0;
+    --accent-pink-text: #72243e;
+    --accent-amber-bg: #fef3e2;
+    --accent-amber-text: #7a4b00;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .wrap { max-width: 1000px; margin: 0 auto; }
+
+  header { margin-bottom: 1.75rem; }
+  h1 { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.01em; }
+  header p { color: var(--text-muted); margin-top: .35rem; }
+
+  .search {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: .7rem .9rem;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .search:focus { outline: 2px solid var(--accent-blue-bg); border-color: var(--accent-blue-text); }
+
+  section { margin-top: 2rem; }
+  h2 {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-faint);
+    font-weight: 600;
+    margin-bottom: .75rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: .75rem;
+  }
+
+  .card {
+    display: block;
+    padding: 1rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover, .card:focus-visible { border-color: var(--border-hover); transform: translateY(-1px); }
+  .card strong { display: block; font-weight: 600; }
+  .card span { display: block; font-size: .85rem; color: var(--text-muted); margin-top: .25rem; }
+
+  .tag {
+    display: inline-block;
+    font-size: .7rem;
+    font-weight: 600;
+    padding: .15rem .5rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: .5rem;
+  }
+  .purple { background: var(--accent-purple-bg); color: var(--accent-purple-text); }
+  .teal   { background: var(--accent-teal-bg);   color: var(--accent-teal-text); }
+  .coral  { background: var(--accent-coral-bg);  color: var(--accent-coral-text); }
+  .blue   { background: var(--accent-blue-bg);   color: var(--accent-blue-text); }
+  .pink   { background: var(--accent-pink-bg);   color: var(--accent-pink-text); }
+  .amber  { background: var(--accent-amber-bg);  color: var(--accent-amber-text); }
+
+  .empty { display: none; color: var(--text-muted); margin-top: 2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Interview Cheatsheets</h1>
+    <p>Quick-reference notes for frontend, backend, cloud, AI and security interviews.</p>
+    <input class="search" id="q" type="search" placeholder="Filter cheatsheets… (press / to focus)" aria-label="Filter cheatsheets" autocomplete="off" />
+  </header>
+
+  <section>
+    <h2>Frontend</h2>
+    <div class="grid">
+      <a class="card" href="javascript-cheatsheet.html"><i class="tag amber">JS</i><strong>JavaScript</strong><span>Closures, async, traps, patterns</span></a>
+      <a class="card" href="typescript-cheatsheet.html"><i class="tag blue">TS</i><strong>TypeScript</strong><span>Types, generics, utility types</span></a>
+      <a class="card" href="react-cheatsheet.html"><i class="tag blue">React</i><strong>React.js</strong><span>Rendering, state, TanStack Query, React Native</span></a>
+      <a class="card" href="nextjs-interview-qa.html"><i class="tag purple">Next</i><strong>Next.js</strong><span>Interview Q&amp;A</span></a>
+      <a class="card" href="vue-cheatsheet.html"><i class="tag teal">Vue</i><strong>Vue.js &amp; Nuxt</strong><span>Reactivity, composition API, Nuxt</span></a>
+      <a class="card" href="frontend-cheatsheet.html"><i class="tag purple">Arch</i><strong>Frontend Architecture</strong><span>Patterns, performance, SEO</span></a>
+      <a class="card" href="accessibility-cheatsheet.html"><i class="tag teal">a11y</i><strong>Accessibility</strong><span>WCAG, ARIA, testing</span></a>
+      <a class="card" href="threejs-webgl-cheatsheet.html"><i class="tag pink">3D</i><strong>Three.js &amp; WebGL</strong><span>Scenes, shaders, video streaming</span></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Backend</h2>
+    <div class="grid">
+      <a class="card" href="backend-cheatsheet.html"><i class="tag coral">Backend</i><strong>Backend Fundamentals</strong><span>APIs, databases, scaling</span></a>
+      <a class="card" href="node-cheatsheet.html"><i class="tag teal">Node</i><strong>Node.js</strong><span>Event loop, Express, Nest.js</span></a>
+      <a class="card" href="python-cheatsheet.html"><i class="tag blue">Py</i><strong>Python</strong><span>Language core and ecosystem</span></a>
+      <a class="card" href="laravel-cheatsheet.html"><i class="tag coral">PHP</i><strong>Laravel</strong><span>Eloquent, queues, architecture</span></a>
+      <a class="card" href="spring-boot-cheatsheet.html"><i class="tag amber">Java</i><strong>Java / Spring Boot</strong><span>DI, JPA, REST</span></a>
+      <a class="card" href="wordpress-cheatsheet.html"><i class="tag blue">WP</i><strong>WordPress</strong><span>Themes, plugins, hooks</span></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cloud &amp; Infra</h2>
+    <div class="grid">
+      <a class="card" href="aws-cheatsheet.html"><i class="tag amber">AWS</i><strong>AWS</strong><span>Core services, Bedrock, real examples</span></a>
+      <a class="card" href="webnetworking-k8s-cheatsheet.html"><i class="tag purple">K8s</i><strong>Web Networking &amp; Kubernetes</strong><span>HTTP, DNS, K8s 101, MongoDB</span></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>AI &amp; Security</h2>
+    <div class="grid">
+      <a class="card" href="ai-engineering-cheatsheet.html"><i class="tag pink">AI</i><strong>AI Engineering</strong><span>RAG, agents, evaluation, diffusion</span></a>
+      <a class="card" href="reim.html"><i class="tag pink">Agent</i><strong>Reimbursement Agent</strong><span>AI Engineer case study</span></a>
+      <a class="card" href="websecurity-cheatsheet.html"><i class="tag coral">Sec</i><strong>Web Security</strong><span>OWASP, auth, headers</span></a>
+    </div>
+  </section>
+
+  <p class="empty" id="empty">No cheatsheet matches.</p>
+</div>
+
+<script>
+  const q = document.getElementById('q');
+  const empty = document.getElementById('empty');
+  const sections = [...document.querySelectorAll('section')];
+
+  q.addEventListener('input', () => {
+    const term = q.value.trim().toLowerCase();
+    let total = 0;
+    for (const s of sections) {
+      let visible = 0;
+      for (const card of s.querySelectorAll('.card')) {
+        const match = !term || card.textContent.toLowerCase().includes(term);
+        card.hidden = !match;
+        if (match) visible++;
+      }
+      s.hidden = visible === 0;
+      total += visible;
+    }
+    empty.style.display = total ? 'none' : 'block';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  });
+</script>
+</body>
+</html>
